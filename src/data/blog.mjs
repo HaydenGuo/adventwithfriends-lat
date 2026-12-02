@@ -1,7 +1,7 @@
 export const BLOG_POSTS = [
   {
     slug: 'what-is-a-friends-online-advent-calendar',
-    title: 'What Is a Friends Online Advent Calendar (and Why People Love It)?',
+    title: 'What Is a Friends Online Advent Calendar?',
     description:
       'Learn how a collaborative online advent calendar works, why friends fill 24 winter windows with notes instead of chocolate, and the best ways to use one.',
     publishedAt: '2026-12-02',
@@ -50,9 +50,9 @@ export const BLOG_POSTS = [
   },
   {
     slug: 'how-our-online-advent-calendar-works',
-    title: 'How Our Online Advent Calendar Works: No Sign-Up, Time Zones, and Privacy',
+    title: 'How Our Online Advent Calendar Works',
     description:
-      'A behind-the-scenes look at how we keep your calendar private before each December day arrives, how 10-character codes beat blocked links, and how owner recovery works.',
+      'How we keep your calendar private until each December day arrives, how 10-character codes work, and how owner recovery works.',
     publishedAt: '2026-12-02',
     readTime: '5 min read',
     summary:

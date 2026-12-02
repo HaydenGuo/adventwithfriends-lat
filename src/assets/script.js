@@ -659,7 +659,7 @@
           window.location.href = cfg.googleLoginUrl + sep + 'next=' + encodeURIComponent(nextUrl);
           return;
         }
-        notice.textContent = 'Google sign-in will go live once Google OAuth is bound in GeFeiSites. Calendars you create are already saved in this browser.';
+        notice.textContent = 'Google sign-in will go live soon. Calendars you create are already saved in this browser.';
         notice.hidden = false;
       });
 
