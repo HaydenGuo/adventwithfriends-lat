@@ -78,12 +78,26 @@ function extractPage(source, entry) {
   const schemaMatches = [
     ...headContent.matchAll(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi),
   ];
+  let publishedDate = null;
+  let authorName = null;
+  for (const m of schemaMatches) {
+    try {
+      const parsed = JSON.parse(m[1].trim());
+      if (parsed.datePublished) publishedDate = parsed.datePublished;
+      if (parsed.author?.name) authorName = parsed.author.name;
+    } catch {}
+  }
   const schemaHtml = schemaMatches
     .map((m) => `<script type="application/ld+json" data-awf-schema>${m[1].trim()}</script>`)
     .join('\n');
 
   const bodyAttributes = bodyMatch[1] || '';
-  const bodyInner = bodyMatch[2];
+  const replaceBrandMark = (html) =>
+    html.replace(
+      /<span class="awf-brand-mark" aria-hidden="true"><span class="awf-brand-pane"><\/span><\/span>/g,
+      '{{@icon}}',
+    );
+  const bodyInner = replaceBrandMark(bodyMatch[2]);
 
   let beforeTool = bodyInner;
   let afterTool = '';
@@ -128,6 +142,8 @@ function extractPage(source, entry) {
     content: {
       language: 'en',
       image: ogImageMatch ? unescapeAttr(ogImageMatch[1]) : '',
+      ...(publishedDate ? { published: publishedDate, modified: publishedDate } : {}),
+      ...(authorName ? { author: authorName } : {}),
       extraHead: extraHeadLines.join('\n'),
       schemaHtml,
       bodyAttributes,
@@ -228,11 +244,16 @@ export function exportMigration(projectRoot = root) {
 
   const redirects = [];
   const settings = {
-    siteName: siteConfig.brandName,
-    domain: siteConfig.domain,
-    defaultLanguage: 'en',
-    pvuvEnabled: true,
-    customHeadExtra: '',
+    trailing_slash: false,
+    pvuv_inject: true,
+    comments: 'off',
+    owner_name: siteConfig.brandName,
+    viewport_fit: 'cover',
+    rss: true,
+  };
+  const brand = {
+    icon_svg: fs.readFileSync(path.join(projectRoot, 'src/assets/favicon.svg'), 'utf8'),
+    share_svg: fs.readFileSync(path.join(projectRoot, 'src/assets/og-winter-windows.svg'), 'utf8'),
   };
 
   const runtime = {
@@ -269,6 +290,7 @@ export function exportMigration(projectRoot = root) {
     'tools.json': tools,
     'redirects.json': redirects,
     'settings.json': settings,
+    'brand.json': brand,
     'runtime.json': runtime,
     'manifest.json': manifest,
   })) {

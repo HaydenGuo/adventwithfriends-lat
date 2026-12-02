@@ -21,6 +21,7 @@ const output = path.join(root, '.tmp/gefeisites-gateway');
 fs.mkdirSync(output, { recursive: true });
 
 const assetsDir = path.join(output, 'assets');
+fs.rmSync(assetsDir, { recursive: true, force: true });
 fs.mkdirSync(assetsDir, { recursive: true });
 
 const rootResolved = path.resolve(root);

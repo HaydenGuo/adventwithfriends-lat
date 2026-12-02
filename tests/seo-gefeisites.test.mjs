@@ -193,8 +193,10 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
     assert.equal(page.noindex, shouldNoindex, `Incorrect noindex flag in pages.json for ${page.path}`);
   }
 
-  assert.equal(settings.domain, 'adventwithfriends.lat');
-  assert.equal(settings.defaultLanguage, 'en');
-  assert.equal(settings.pvuvEnabled, true);
-  assert.equal(settings.customHeadExtra, '');
+  assert.equal(settings.trailing_slash, false);
+  assert.equal(settings.pvuv_inject, true);
+  assert.equal(settings.comments, 'off');
+  assert.equal(settings.owner_name, 'Advent With Friends');
+  assert.equal(settings.viewport_fit, 'cover');
+  assert.equal(settings.rss, true);
 });
