@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { ALL_MESSAGES, MESSAGE_GROUPS } from '../src/data/messages.mjs';
+import { BLOG_POSTS } from '../src/data/blog.mjs';
+import { PAGES } from '../src/pages/render.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const distDir = path.join(root, 'dist');
+const migrationDir = path.join(root, '.tmp', 'gefeisites-migration');
+const origin = 'https://adventwithfriends.lat';
+
+const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+
+function distHtmlPath(pagePath) {
+  const clean = pagePath.replace(/^\/+/, '').replace(/\/+$/, '');
+  return path.join(distDir, clean ? path.join(clean, 'index.html') : 'index.html');
+}
+
+function readDistHtml(pagePath) {
+  return fs.readFileSync(distHtmlPath(pagePath), 'utf8');
+}
+
+test('messages data provides 4 groups x 6 warm notes <= 180 chars', () => {
+  assert.equal(MESSAGE_GROUPS.length, 4);
+  assert.deepEqual(
+    MESSAGE_GROUPS.map((g) => g.id),
+    ['memories', 'inside-jokes', 'gratitude', 'holiday-wishes'],
+  );
+  assert.equal(ALL_MESSAGES.length, 24);
+  for (const item of ALL_MESSAGES) {
+    assert(item.text.length > 20 && item.text.length <= 180, `Note out of range: ${item.id} (${item.text.length})`);
+  }
+});
+
+test('all 11 HTML files exist in dist with valid HTTP-ready structure', () => {
+  assert.equal(PAGES.length, 11);
+  for (const page of PAGES) {
+    const filePath = distHtmlPath(page.path);
+    assert(fs.existsSync(filePath), `Missing built HTML: ${filePath}`);
+    const html = fs.readFileSync(filePath, 'utf8');
+    assert(html.startsWith('<!DOCTYPE html>'), `Missing DOCTYPE on ${page.path}`);
+    assert(/<html lang="en">/i.test(html), `Missing <html lang="en"> on ${page.path}`);
+    assert(/<title>[^<]+<\/title>/i.test(html), `Missing <title> on ${page.path}`);
+    assert(/<meta\s+name="description"\s+content="[^"]+"/i.test(html), `Missing description on ${page.path}`);
+    assert(/<h1[^>]*>[\s\S]+?<\/h1>/i.test(html), `Missing <h1> on ${page.path}`);
+    assert(!/<meta[^>]+http-equiv="Content-Security-Policy"/i.test(html), `Unexpected CSP meta on ${page.path}`);
+  }
+});
+
+test('home page matches exact Title, H1, and Meta Description', () => {
+  const html = readDistHtml('/');
+  const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1];
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, '').trim();
+  const desc = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1];
+
+  assert.equal(title, 'Free Online Advent Calendar for Friends');
+  assert.equal(h1, 'Make an Advent Calendar Your Friends Fill');
+  assert.equal(
+    desc,
+    'Create a free online Advent calendar, share one link, and let friends leave surprise notes behind 24 doors.',
+  );
+  assert(html.includes('data-gf-mode="home"'));
+});
+
+test('8 public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
+  const publicPages = PAGES.filter((p) => !p.noindex);
+  assert.equal(publicPages.length, 8);
+
+  const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.length, 8);
+
+  const expectedUrls = publicPages.map((p) => (p.path === '/' ? `${origin}/` : `${origin}${p.path}`));
+  assert.deepEqual(new Set(locs), new Set(expectedUrls));
+
+  for (const page of publicPages) {
+    const html = readDistHtml(page.path);
+    const expectedCanonical = page.path === '/' ? `${origin}/` : `${origin}${page.path}`;
+    const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1];
+    assert.equal(canonical, expectedCanonical, `Canonical mismatch on ${page.path}`);
+    assert(!/name="robots"[^>]*noindex/i.test(html), `Unexpected noindex on public page ${page.path}`);
+  }
+});
+
+test('3 functional pages have noindex, nofollow, are excluded from sitemap, and not blocked in robots.txt', () => {
+  const privatePages = PAGES.filter((p) => p.noindex);
+  assert.deepEqual(
+    privatePages.map((p) => p.path),
+    ['/calendar', '/code', '/recover'],
+  );
+
+  const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+  const robots = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
+
+  assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+  assert(!/Disallow:\s*\/(calendar|code|recover)/i.test(robots), 'robots.txt must not Disallow functional noindex pages');
+
+  for (const page of privatePages) {
+    const html = readDistHtml(page.path);
+    assert(
+      /<meta\s+name="robots"\s+content="noindex,\s*nofollow"\s*\/?>/i.test(html),
+      `Missing noindex, nofollow on ${page.path}`,
+    );
+    assert(!/<link\s+rel="canonical"/i.test(html), `noindex page ${page.path} should not emit canonical`);
+    assert(!sitemap.includes(`${origin}${page.path}`), `sitemap.xml must exclude ${page.path}`);
+  }
+
+  const calendarHtml = readDistHtml('/calendar');
+  assert(calendarHtml.includes('id="awf-messages-data"'), 'Missing embedded awf-messages-data on /calendar');
+  assert(calendarHtml.includes("Help Light Up a Friend&#39;s Advent Calendar") || calendarHtml.includes("Help Light Up a Friend's Advent Calendar"));
+  const embeddedMatch = calendarHtml.match(/<script\s+type="application\/json"\s+id="awf-messages-data">([\s\S]*?)<\/script>/i);
+  assert(embeddedMatch, 'Could not parse embedded awf-messages-data JSON');
+  const embeddedJson = JSON.parse(embeddedMatch[1]);
+  assert.equal(embeddedJson.categories.length, 4);
+  assert.equal(embeddedJson.categories.reduce((sum, g) => sum + g.messages.length, 0), 24);
+
+  const distMessages = JSON.parse(fs.readFileSync(path.join(distDir, 'messages.json'), 'utf8'));
+  assert.equal(distMessages.categories.length, 4);
+});
+
+test('both blog articles include valid Article JSON-LD', () => {
+  assert.equal(BLOG_POSTS.length, 2);
+  for (const post of BLOG_POSTS) {
+    const html = readDistHtml(`/blog/${post.slug}`);
+    const match = html.match(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i);
+    assert(match, `Missing JSON-LD on /blog/${post.slug}`);
+    const data = JSON.parse(match[1]);
+    assert.equal(data['@type'], 'Article');
+    assert.equal(data.headline, post.title);
+    assert.equal(data.description, post.description);
+    assert.equal(data.datePublished, post.publishedAt);
+  }
+});
+
+test('zero forbidden internal links or legacy/payment strings across all dist HTML', () => {
+  const forbiddenLinks = [/href="\/demo\b/i, /href="\/templates\b/i, /href="\/guides\b/i, /href="\/for-/i, /href="\/advent-calendar-prompts\b/i, /href="\/my-calendars\b/i, /\/advent-calendar-messages\?t=/i];
+  const forbiddenStrings = ['snowflake', 'paypal', 'stripe', 'refund', 'ginger', 'candy', 'adventwithfriends.com', 'deco-my-tree', 'deco my tree'];
+
+  for (const page of PAGES) {
+    const html = readDistHtml(page.path);
+    for (const pattern of forbiddenLinks) {
+      assert(!pattern.test(html), `Forbidden link ${pattern} found on ${page.path}`);
+    }
+    const lower = html.toLowerCase();
+    for (const term of forbiddenStrings) {
+      assert(!lower.includes(term), `Forbidden term "${term}" found on ${page.path}`);
+    }
+  }
+});
+
+test('gefeisites migration export verifies payloadSha256, limits, tools, settings, and noindex flags', () => {
+  const readJson = (name) => JSON.parse(fs.readFileSync(path.join(migrationDir, name), 'utf8'));
+  const manifest = readJson('manifest.json');
+  const pages = readJson('pages.json');
+  const tools = readJson('tools.json');
+  const redirects = readJson('redirects.json');
+  const settings = readJson('settings.json');
+  const runtime = readJson('runtime.json');
+  const theme = Object.fromEntries(
+    ['advent.html', 'style.css', 'script.js'].map((name) => [
+      name,
+      fs.readFileSync(path.join(migrationDir, 'theme', name), 'utf8'),
+    ]),
+  );
+
+  assert.equal(
+    sha256(JSON.stringify({ pages, tools, theme, redirects, resources: manifest.resources, settings, runtime })),
+    manifest.payloadSha256,
+  );
+  assert.equal(manifest.domain, 'adventwithfriends.lat');
+  assert.equal(pages.length, 11);
+  assert.equal(tools.length, 4);
+  assert.deepEqual(
+    tools.map((t) => t.key),
+    ['awf-home', 'awf-calendar', 'awf-code', 'awf-recover'],
+  );
+
+  assert(Buffer.byteLength(theme['style.css'], 'utf8') <= 300_000);
+  assert(Buffer.byteLength(theme['script.js'], 'utf8') <= 100_000);
+
+  for (const tool of tools) {
+    assert(Buffer.byteLength(tool.html, 'utf8') <= 60_000, `${tool.key} exceeds 60,000 bytes`);
+    assert(!/<script\b/i.test(tool.html), `${tool.key} HTML contains <script>`);
+    assert(tool.js.includes('globalThis.AdventRuntime('), `${tool.key} JS must call globalThis.AdventRuntime`);
+  }
+
+  for (const page of pages) {
+    const shouldNoindex = ['/calendar', '/code', '/recover'].includes(page.path);
+    assert.equal(page.noindex, shouldNoindex, `Incorrect noindex flag in pages.json for ${page.path}`);
+  }
+
+  assert.equal(settings.domain, 'adventwithfriends.lat');
+  assert.equal(settings.defaultLanguage, 'en');
+  assert.equal(settings.pvuvEnabled, true);
+  assert.equal(settings.customHeadExtra, '');
+});

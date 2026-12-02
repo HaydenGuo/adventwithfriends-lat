@@ -1,0 +1,22 @@
+{
+  "name": "adventwithfriends-lat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free collaborative online advent calendar for friends (Direction B: Cozy Lit Windows, GeFeiSites + Cloudflare Worker + D1).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "export:gefeisites": "npm run build && node scripts/export-gefeisites.mjs",
+    "build:gateway": "npm run export:gefeisites && node scripts/build-gefeisites-gateway.mjs",
+    "import:gefeisites": "node scripts/import-gefeisites.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "test:api": "node --test tests/api.test.mjs",
+    "test:seo": "node --test tests/seo-gefeisites.test.mjs",
+    "test:quick": "npm run test:api",
+    "test:release": "npm run test",
+    "test": "npm run build:gateway && npm run test:api && npm run test:seo"
+  }
+}

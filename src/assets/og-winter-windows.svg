@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Advent With Friends — 24 winter windows for your friends to fill">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A1822"/>
+      <stop offset="100%" stop-color="#2B2838"/>
+    </linearGradient>
+    <radialGradient id="windowGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#FFE4A3"/>
+      <stop offset="100%" stop-color="#F6C36B"/>
+    </radialGradient>
+    <radialGradient id="houseHalo" cx="50%" cy="55%" r="50%">
+      <stop offset="0%" stop-color="#F6C36B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F6C36B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Dusk Night Sky -->
+  <rect width="1200" height="630" fill="url(#sky)"/>
+  <circle cx="850" cy="340" r="310" fill="url(#houseHalo)"/>
+
+  <!-- Stars & Winter Sky -->
+  <g fill="#EEDCC9" opacity="0.65">
+    <circle cx="110" cy="95" r="2.2"/>
+    <circle cx="240" cy="68" r="1.6"/>
+    <circle cx="420" cy="112" r="2.0"/>
+    <circle cx="565" cy="78" r="1.5"/>
+    <circle cx="715" cy="54" r="2.4"/>
+    <circle cx="1015" cy="88" r="2.2"/>
+    <circle cx="1120" cy="145" r="1.8"/>
+    <circle cx="620" cy="195" r="1.5"/>
+    <circle cx="1075" cy="270" r="1.7"/>
+  </g>
+  <circle cx="1065" cy="105" r="26" fill="#F6C36B" opacity="0.9"/>
+  <circle cx="1076" cy="99" r="24" fill="#1F1D28"/>
+
+  <!-- Snowy Ground -->
+  <path d="M0 545 Q300 518 620 538 T1200 530 L1200 630 L0 630 Z" fill="#EEDCC9" opacity="0.95"/>
+  <path d="M0 572 Q350 555 720 575 T1200 564 L1200 630 L0 630 Z" fill="#FBF6EE"/>
+
+  <!-- Winter Brick House (Right Side) -->
+  <g transform="translate(650, 120)">
+    <!-- Chimney -->
+    <rect x="335" y="34" width="38" height="72" rx="3" fill="#5A2A23"/>
+    <rect x="329" y="28" width="50" height="10" rx="3" fill="#EEDCC9"/>
+
+    <!-- House Body -->
+    <path d="M35 160 L230 22 L425 160 L425 426 L35 426 Z" fill="#6E352C"/>
+    <rect x="35" y="160" width="390" height="266" fill="#6E352C"/>
+
+    <!-- Pitched Snow Roof -->
+    <path d="M12 168 L230 12 L448 168 L430 185 L230 42 L30 185 Z" fill="#EEDCC9"/>
+    <path d="M26 164 L230 18 L434 164" fill="none" stroke="#FBF6EE" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- Attic Window -->
+    <path d="M204 146 V110 A26 26 0 0 1 256 110 V146 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="4"/>
+    <line x1="230" y1="84" x2="230" y2="146" stroke="#6E352C" stroke-width="3"/>
+    <line x1="204" y1="120" x2="256" y2="120" stroke="#6E352C" stroke-width="3"/>
+
+    <!-- Window Grid (4x3 cozy lit & unlit windows) -->
+    <!-- Row 1 -->
+    <g>
+      <path d="M72 246 V208 A22 22 0 0 1 116 208 V246 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M156 246 V208 A22 22 0 0 1 200 208 V246 Z" fill="#3B2B33" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M260 246 V208 A22 22 0 0 1 304 208 V246 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M344 246 V208 A22 22 0 0 1 388 208 V246 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="3.5"/>
+    </g>
+    <!-- Row 2 -->
+    <g>
+      <path d="M72 326 V288 A22 22 0 0 1 116 288 V326 Z" fill="#3B2B33" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M156 326 V288 A22 22 0 0 1 200 288 V326 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M260 326 V288 A22 22 0 0 1 304 288 V326 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M344 326 V288 A22 22 0 0 1 388 288 V326 Z" fill="#3B2B33" stroke="#EEDCC9" stroke-width="3.5"/>
+    </g>
+    <!-- Row 3 + Front Door -->
+    <g>
+      <path d="M72 404 V366 A22 22 0 0 1 116 366 V404 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M156 404 V366 A22 22 0 0 1 200 366 V404 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M260 404 V366 A22 22 0 0 1 304 366 V404 Z" fill="#3B2B33" stroke="#EEDCC9" stroke-width="3.5"/>
+      <path d="M344 404 V366 A22 22 0 0 1 388 366 V404 Z" fill="url(#windowGlow)" stroke="#EEDCC9" stroke-width="3.5"/>
+    </g>
+
+    <!-- Stone Sills -->
+    <g fill="#EEDCC9">
+      <rect x="67" y="246" width="54" height="6" rx="2"/>
+      <rect x="151" y="246" width="54" height="6" rx="2"/>
+      <rect x="255" y="246" width="54" height="6" rx="2"/>
+      <rect x="339" y="246" width="54" height="6" rx="2"/>
+
+      <rect x="67" y="326" width="54" height="6" rx="2"/>
+      <rect x="151" y="326" width="54" height="6" rx="2"/>
+      <rect x="255" y="326" width="54" height="6" rx="2"/>
+      <rect x="339" y="326" width="54" height="6" rx="2"/>
+
+      <rect x="67" y="404" width="54" height="6" rx="2"/>
+      <rect x="151" y="404" width="54" height="6" rx="2"/>
+      <rect x="255" y="404" width="54" height="6" rx="2"/>
+      <rect x="339" y="404" width="54" height="6" rx="2"/>
+    </g>
+  </g>
+
+  <!-- Brand Typography (Left Side) -->
+  <g transform="translate(88, 178)">
+    <rect x="0" y="0" width="212" height="36" rx="18" fill="#6E352C" stroke="#F6C36B" stroke-width="1.5"/>
+    <text x="106" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#F6C36B" letter-spacing="0.06em">DECEMBER 1 – 24</text>
+
+    <text x="0" y="106" font-family="'Lora', Georgia, serif" font-size="56" font-weight="700" fill="#FBF6EE">Advent With</text>
+    <text x="0" y="172" font-family="'Lora', Georgia, serif" font-size="56" font-weight="700" fill="#F6C36B">Friends</text>
+
+    <text x="0" y="232" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="24" font-weight="500" fill="#EEDCC9">24 winter windows for your friends to fill</text>
+    <text x="0" y="268" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="22" font-weight="400" fill="#C9BEC4">— free, no sign-up</text>
+
+    <text x="0" y="330" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" font-weight="500" fill="#F6C36B">adventwithfriends.lat</text>
+  </g>
+</svg>
