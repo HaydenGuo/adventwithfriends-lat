@@ -102,7 +102,7 @@ for (const staging of [true, false]) {
               pattern: `${siteConfig.domain}/*`,
               ...(siteConfig.cloudflare?.zoneId
                 ? { zone_id: siteConfig.cloudflare.zoneId }
-                : {}),
+                : { zone_name: siteConfig.domain }),
             },
           ],
         }),
