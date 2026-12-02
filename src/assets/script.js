@@ -587,6 +587,7 @@
     }
 
     readAuthSession();
+    window.addEventListener('load', readAuthSession, { once: true });
 
     function closeLoginModal() {
       if (activeBackdrop && activeBackdrop.parentNode) {

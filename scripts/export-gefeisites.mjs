@@ -173,8 +173,8 @@ export function buildAnalyticsHead(siteConfig) {
   assert(/^G-[A-Z0-9]+$/.test(measurementId), 'Invalid GA4 measurement ID');
   const siteOrigin = new URL(siteConfig.origin).origin;
 
-  // The stream's enhanced measurement is disabled in GA4. send_page_view alone
-  // does not disable history-based pageviews, which can expose calendar codes.
+  // History-based pageviews and optional enhanced events are disabled in GA4.
+  // send_page_view alone does not disable automatic history-based pageviews.
   return `<script>
 (function () {
   if (window.location.origin !== ${JSON.stringify(siteOrigin)}) return;

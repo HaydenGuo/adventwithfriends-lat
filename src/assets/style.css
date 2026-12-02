@@ -12,26 +12,26 @@
   /* Warm Reading Paper tokens */
   --paper-bg: #FBF7F0;
   --paper-surface: #FFFFFF;
-  --paper-surface-alt: #F5EFE4;
+  --paper-surface-alt: color-mix(in srgb, var(--paper-bg) 96%, var(--paper-accent));
   --paper-ink: #241E1C;
   --paper-ink-muted: #655952;
-  --paper-border: #E8DFD1;
+  --paper-border: color-mix(in srgb, var(--paper-bg) 90%, var(--paper-ink));
   --paper-accent: #8E3B2E;
-  --paper-accent-hover: #742E23;
+  --paper-accent-hover: color-mix(in srgb, var(--paper-accent) 80%, var(--color-shadow));
   --paper-sage: #2B5443;
   --color-shadow: #000000;
   --color-danger: #9E2A2B;
-  --color-danger-ink: #7D1C1D;
-  --color-warning-ink: #5C4309;
+  --color-danger-ink: color-mix(in srgb, var(--color-danger) 78%, var(--color-shadow));
+  --color-warning-ink: var(--paper-ink);
 
   /* Architectural Theme defaults (Brick Dusk) */
   --awf-sky-top: #1B1924;
-  --awf-sky-bottom: #2B2736;
+  --awf-sky-bottom: color-mix(in srgb, var(--awf-sky-top) 94%, var(--paper-bg));
   --awf-facade: #6E352C;
   --awf-trim: #EEDCC9;
   --awf-amber: #F6C36B;
-  --awf-amber-core: #FFE2A3;
-  --awf-amber-edge: #D6973D;
+  --awf-amber-core: color-mix(in srgb, var(--awf-amber) 62%, var(--paper-surface));
+  --awf-amber-edge: color-mix(in srgb, var(--awf-amber) 70%, var(--paper-accent));
 
   /* Radii & Shadows */
   --radius-sm: 6px;
@@ -46,21 +46,21 @@
 /* Architectural Theme Variants */
 [data-theme="brick"] {
   --awf-sky-top: #1B1924;
-  --awf-sky-bottom: #2B2736;
+  --awf-sky-bottom: color-mix(in srgb, var(--awf-sky-top) 94%, var(--paper-bg));
   --awf-facade: #6E352C;
   --awf-trim: #EEDCC9;
 }
 
 [data-theme="pine"] {
   --awf-sky-top: #101D19;
-  --awf-sky-bottom: #1D322C;
+  --awf-sky-bottom: color-mix(in srgb, var(--awf-sky-top) 91%, var(--awf-trim));
   --awf-facade: #4A3328;
   --awf-trim: #D9E5DC;
 }
 
 [data-theme="frost"] {
   --awf-sky-top: #171F29;
-  --awf-sky-bottom: #263240;
+  --awf-sky-bottom: color-mix(in srgb, var(--awf-sky-top) 90%, var(--awf-trim));
   --awf-facade: #4B5666;
   --awf-trim: #E8EEF5;
 }
