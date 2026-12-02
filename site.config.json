@@ -13,6 +13,7 @@
   "cloudflare": {
     "accountId": "90f956ff44a33806f2fd5d40d0a68d68",
     "workerName": "adventwithfriends-lat",
-    "d1DatabaseName": "adventwithfriends-lat"
+    "d1DatabaseName": "adventwithfriends-lat",
+    "d1DatabaseId": "aea373bc-e645-4fa1-a3cd-ca37d1932a9b"
   }
 }
