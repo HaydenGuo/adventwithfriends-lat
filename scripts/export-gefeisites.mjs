@@ -167,6 +167,51 @@ function getSourceSha(projectRoot) {
   }
 }
 
+export function buildAnalyticsHead(siteConfig) {
+  const measurementId = siteConfig.analytics?.ga4MeasurementId;
+  if (!measurementId) return '';
+  assert(/^G-[A-Z0-9]+$/.test(measurementId), 'Invalid GA4 measurement ID');
+  const siteOrigin = new URL(siteConfig.origin).origin;
+
+  // The stream's enhanced measurement is disabled in GA4. send_page_view alone
+  // does not disable history-based pageviews, which can expose calendar codes.
+  return `<script>
+(function () {
+  if (window.location.origin !== ${JSON.stringify(siteOrigin)}) return;
+
+  function cleanUrl(value) {
+    if (!value) return '';
+    try {
+      var url = new URL(value);
+      return url.origin + url.pathname;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  var page = {
+    page_location: cleanUrl(window.location.href),
+    page_referrer: cleanUrl(document.referrer)
+  };
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag('set', page);
+  window.gtag('js', new Date());
+  window.gtag('config', ${JSON.stringify(measurementId)}, {
+    send_page_view: false,
+    page_location: page.page_location,
+    page_referrer: page.page_referrer
+  });
+  window.gtag('event', 'page_view', page);
+
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=${measurementId}';
+  document.head.appendChild(script);
+})();
+</script>`;
+}
+
 export function exportMigration(projectRoot = root) {
   const distDir = path.join(projectRoot, 'dist');
   const targetDir = path.join(projectRoot, '.tmp', 'gefeisites-migration');
@@ -248,6 +293,7 @@ export function exportMigration(projectRoot = root) {
     owner_name: siteConfig.brandName,
     viewport_fit: 'cover',
     rss: true,
+    head_html: buildAnalyticsHead(siteConfig),
   };
   const brand = {
     icon_svg: fs.readFileSync(path.join(projectRoot, 'src/assets/favicon.svg'), 'utf8'),

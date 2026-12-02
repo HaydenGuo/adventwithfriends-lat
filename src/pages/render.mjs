@@ -140,7 +140,7 @@ function renderHomePage() {
         <div class="awf-panel">
           <span class="awf-eyebrow">100% Free &bull; No Sign-Up Required</span>
           <h1>Make an Advent Calendar Your Friends Fill</h1>
-          <p class="awf-lead">Create a cozy winter house with 24 numbered windows, share one link or a 10-character code, and let your friends tuck surprise notes inside for you to open each day from December 1 to 24.</p>
+          <p class="awf-lead">Create a free online Advent calendar for friends. Share one link so they can leave surprise notes behind 24 windows, then open one each day from December 1 to 24.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
             <a class="btn awf-btn-dusk" href="/code">Have a 10-char code?</a>
             <a class="btn awf-btn-dusk" href="/advent-calendar-messages">Browse 24 message ideas</a>
@@ -178,7 +178,7 @@ function renderHomePage() {
           <svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><path d="M13 30 V18 A7 7 0 0 1 27 18 V30 Z" fill="#F6C36B" stroke="#EEDCC9" stroke-width="2"/></svg>
         </div>
         <h3>3. Friends light up empty windows</h3>
-        <p>Friends pick any open window from 1 to 24, leave a note up to 200 characters, and watch that dark glass glow warm amber.</p>
+        <p>Friends pick an empty window that’s still available for notes, leave a message up to 200 characters, and watch that dark glass glow warm amber.</p>
       </article>
       <article class="paper-card">
         <div aria-hidden="true" style="margin-bottom: 12px;">
@@ -262,6 +262,7 @@ function renderMessagesPage() {
     <p style="font-weight: 600; color: var(--paper-accent); margin-bottom: 8px;">Copy-Ready Inspiration</p>
     <h1>24 Advent Calendar Messages for Friends</h1>
     <p>Stuck staring at a blank December window? Every note below fits neatly within our 200-character limit. Copy one as-is or tweak it with your own inside details.</p>
+    <p>Copy a note, go back to the invite your friend sent, and paste it into an available window. If you only have a share code, <a href="/code">open the calendar with that code</a>.</p>
     <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;" aria-label="Message categories">
       ${MESSAGE_GROUPS.map((g) => `<a class="btn btn-secondary awf-btn-sm" href="#${escapeHtml(g.id)}">${escapeHtml(g.title)}</a>`).join('\n      ')}
     </div>
@@ -421,20 +422,21 @@ function renderPrivacyPage() {
       <ul>
         <li><strong>Calendar details:</strong> Your calendar title, chosen winter house style, IANA timezone, 10-character share code, and a cryptographic hash of your private owner recovery code.</li>
         <li><strong>Friend notes:</strong> The door number (1–24), optional sender display name, and short message text (up to 200 characters) submitted by visitors to your calendar.</li>
-        <li><strong>Browser sessions:</strong> Random session tokens stored in your browser so the calendar owner can manage their house and each note writer can edit or delete their own note without an email login.</li>
-        <li><strong>Basic usage telemetry:</strong> Aggregate page-view metrics via privacy-respecting site analytics and essential technical logs needed to prevent spam and abuse.</li>
+        <li><strong>Browser sessions:</strong> Random session tokens stored in your browser so the calendar owner can manage their house and each note writer can review or delete their own note without an email login.</li>
+        <li><strong>Optional Google account:</strong> If you choose Google sign-in, Google provides your email address, name, and profile picture for your site account. Your calendar owner access continues to use its separate browser session and private recovery code.</li>
+        <li><strong>Usage analytics:</strong> PVUV and Google Analytics measure page views and interactions, including browser, device, and referral information. Google Analytics may use cookies to distinguish visits. Essential technical logs also help prevent spam and abuse.</li>
       </ul>
 
       <h2>2. Information We Do Not Collect</h2>
       <ul>
-        <li>We do not require names, email addresses, passwords, or social logins to create or fill a calendar.</li>
+        <li>You can use a display name and create or fill a calendar without an email address, password, or social login.</li>
         <li>We collect zero billing, card, or financial details because the service is completely free.</li>
         <li>We do not sell personal data or share notes with third-party ad networks or data brokers.</li>
       </ul>
 
       <h2>3. Note Privacy &amp; Deletion Controls</h2>
-      <p>Before December <code>n</code> at 00:00 in the calendar’s configured timezone, unread note bodies are kept on our server and omitted from browser responses. Anyone with your share link or 10-character code can view unlocked doors and light up empty windows, so only share your calendar with people you want to participate.</p>
-      <p>Writers can edit or delete their own notes from their browser session, and calendar owners can remove individual notes or delete an entire calendar at any time (including after restoring access via <a href="/recover">owner recovery</a>).</p>
+      <p>Calendar owners can read a note after December <code>n</code> at 00:00 in the calendar’s configured timezone. Writers can review their own notes from the browser used to submit them. Other visitors can see which windows are filled and leave notes in empty windows. Share your calendar link or 10-character code with the people you want to invite.</p>
+      <p>Writers can delete their own notes from their browser session, and calendar owners can remove individual notes or delete an entire calendar at any time (including after restoring access via <a href="/recover">owner recovery</a>).</p>
 
       <h2>4. Contact</h2>
       <p>For privacy questions or removal requests, email <a href="mailto:contact@adventwithfriends.lat">contact@adventwithfriends.lat</a>.</p>
@@ -522,7 +524,7 @@ function renderCodePage() {
         <h2>Tips for typing it</h2>
         <ul>
           <li>Spaces, dashes, and uppercase or lowercase letters are ignored automatically.</li>
-          <li>Our unambiguous ${SHARE_ID_LENGTH}-character alphabet (<code>${escapeHtml(SHARE_ID_ALPHABET)}</code>) never uses <code>0</code>, <code>O</code>, <code>1</code>, or <code>I</code>, so you will not mix up look-alike characters.</li>
+          <li>The character set we use for ${SHARE_ID_LENGTH}-character codes (<code>${escapeHtml(SHARE_ID_ALPHABET)}</code>) never uses <code>0</code>, <code>O</code>, <code>1</code>, or <code>I</code>, so you will not mix up look-alike characters.</li>
         </ul>
       </article>
     </div>

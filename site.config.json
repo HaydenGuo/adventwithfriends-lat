@@ -5,6 +5,9 @@
   "origin": "https://adventwithfriends.lat",
   "contactEmail": "contact@adventwithfriends.lat",
   "year": 2026,
+  "analytics": {
+    "ga4MeasurementId": "G-QD2J4XPVWN"
+  },
   "gefeisites": {
     "engineHost": "gefeisites.lonelyelec.workers.dev",
     "engineOrigin": "https://gefeisites.lonelyelec.workers.dev",

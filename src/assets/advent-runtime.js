@@ -941,7 +941,7 @@
     panel.appendChild(el('h1', { textContent: 'Make an Advent Calendar Your Friends Fill', style: 'font-size:clamp(1.65rem,3vw,2.2rem);margin-bottom:10px;' }));
     panel.appendChild(el('p', {
       className: 'awf-lead',
-      textContent: 'Share one link. Friends pick any dark window and tuck a warm note behind the glass for you to open each day of December.'
+      textContent: 'Create a free online Advent calendar for friends. Share one link so they can leave surprise notes behind 24 windows, then open one each day from December 1 to 24.'
     }));
 
     var form = el('form', { className: 'awf-form-stack', novalidate: true });

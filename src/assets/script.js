@@ -568,6 +568,25 @@
     document.documentElement.dataset.awfLoginBound = '1';
 
     var activeBackdrop = null;
+    var authSession = null;
+
+    function readAuthSession() {
+      var auth = window.GF;
+      if (!auth || typeof auth.me !== 'function') return Promise.resolve(null);
+      return Promise.resolve().then(function () {
+        return auth.me();
+      }).then(function (session) {
+        authSession = session;
+        document.querySelectorAll('[data-awf-login]').forEach(function (trigger) {
+          trigger.textContent = session && session.logged_in ? 'Account' : 'Log in';
+        });
+        return session;
+      }).catch(function () {
+        return null;
+      });
+    }
+
+    readAuthSession();
 
     function closeLoginModal() {
       if (activeBackdrop && activeBackdrop.parentNode) {
@@ -617,6 +636,15 @@
       lead.style.margin = '0 0 16px';
       lead.style.color = 'var(--paper-ink-muted)';
       lead.textContent = 'Optional — you can create calendars and light windows without signing in.';
+      var logoutRequested = Boolean(authSession && authSession.logged_in);
+
+      function showAccount(session) {
+        var member = session.member || {};
+        title.textContent = 'Your account';
+        lead.textContent = 'Signed in as ' + (member.name || member.email || 'a Google member') + '.';
+        gText.textContent = 'Log out';
+        logoutRequested = true;
+      }
 
       var googleBtn = document.createElement('button');
       googleBtn.type = 'button';
@@ -645,6 +673,7 @@
       gText.textContent = 'Continue with Google';
       googleBtn.appendChild(gSvg);
       googleBtn.appendChild(gText);
+      if (logoutRequested) showAccount(authSession);
 
       var notice = document.createElement('div');
       notice.className = 'awf-alert awf-alert-warn';
@@ -652,6 +681,19 @@
       notice.hidden = true;
 
       googleBtn.addEventListener('click', function () {
+        notice.hidden = true;
+        var auth = window.GF;
+        if (logoutRequested && auth && typeof auth.logout === 'function') {
+          googleBtn.disabled = true;
+          Promise.resolve().then(function () {
+            return auth.logout();
+          }).catch(function () {
+            googleBtn.disabled = false;
+            notice.textContent = 'Could not sign out. Please try again.';
+            notice.hidden = false;
+          });
+          return;
+        }
         var cfg = window.__awfAuthConfig;
         if (cfg && cfg.googleLoginUrl) {
           var nextUrl = window.location.pathname + window.location.search;
@@ -659,8 +701,29 @@
           window.location.href = cfg.googleLoginUrl + sep + 'next=' + encodeURIComponent(nextUrl);
           return;
         }
-        notice.textContent = 'Google sign-in will go live soon. Calendars you create are already saved in this browser.';
-        notice.hidden = false;
+        if (!auth || typeof auth.login !== 'function') {
+          notice.textContent = 'Google sign-in is unavailable right now. You can continue without an account.';
+          notice.hidden = false;
+          return;
+        }
+        googleBtn.disabled = true;
+        readAuthSession().then(function (session) {
+          googleBtn.disabled = false;
+          if (!session || session.off) {
+            notice.textContent = 'Google sign-in is unavailable right now. You can continue without an account.';
+            notice.hidden = false;
+            return;
+          }
+          if (session.logged_in) {
+            showAccount(session);
+            return;
+          }
+          auth.login();
+        }).catch(function () {
+          googleBtn.disabled = false;
+          notice.textContent = 'Could not start Google sign-in. Please try again.';
+          notice.hidden = false;
+        });
       });
 
       var divider = document.createElement('div');

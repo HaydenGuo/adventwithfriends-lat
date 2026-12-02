@@ -41,6 +41,9 @@ export const BLOG_POSTS = [
         <li><strong>Active group chats:</strong> Drop one link in the chat so everyone claims a couple of windows and tries to make the owner laugh on their assigned morning.</li>
         <li><strong>Partners or siblings:</strong> Pair big holiday plans with twenty-four small daily reasons you appreciate each other.</li>
       </ul>
+      <p>
+        For example, a former housemate can share a calendar in an eight-person group chat. Each friend chooses up to three empty windows and leaves a memory from living together, a small thank-you, or a December wish. The calendar owner opens the messages as their dates arrive, with everyone contributing to the same gift. <a href="/">Create a calendar for your group</a> and send its invitation to the friends you want to include.
+      </p>
 
       <h2>Ready to Start Your Own?</h2>
       <p>
@@ -69,7 +72,10 @@ export const BLOG_POSTS = [
         Instead, when you create a winter house on <a href="/">our home page</a>, your browser receives an owner session automatically, along with a <strong>separate private recovery code</strong>.
       </p>
       <p>
-        That recovery code is never placed on your public share link or inside open-graph previews. Friends who visit your share URL can fill open windows, and writers can edit or remove their own note from their browser session, while only you—via your browser session or the <a href="/recover">owner recovery page</a>—can manage calendar-wide settings, close submissions, or remove a calendar.
+        That recovery code is kept separate from your public share link and open-graph previews. Friends who visit your share URL can fill available empty windows and remove notes they wrote from the same browser session. The owner can remove individual notes or delete the calendar using their owner session.
+      </p>
+      <p>
+        If you switch devices, open <a href="/recover">Restore owner access</a>, enter the calendar’s share code and your private recovery code, then submit the form. Your current browser receives a fresh owner session. Keep the recovery code private when sending invitations.
       </p>
 
       <h2>Why 10-Character Codes Beat Broken In-App Links</h2>
@@ -80,6 +86,9 @@ export const BLOG_POSTS = [
       <p>
         Our code alphabet uses only unambiguous characters (<code>2-9</code> and <code>A-Z</code> without <code>0</code>, <code>O</code>, <code>1</code>, or <code>I</code>), and our <a href="/code">code lookup page</a> automatically ignores spaces, dashes, and letter case. Friends can type a code like <code>7K4M 9P2X QW</code> on any browser and jump straight to your house.
       </p>
+      <p>
+        Received a code in a chat? <a href="/code">Enter your friend’s calendar code</a>, choose Open winter house, and select an empty window to write your note. The share code opens the invitation. The separate recovery code restores owner controls.
+      </p>
 
       <h2>Server-Side Timezone Locking and Late-Fill Rules</h2>
       <p>
@@ -88,9 +97,12 @@ export const BLOG_POSTS = [
       </p>
       <ul>
         <li><strong>True midnight unlocks:</strong> Door <code>n</code> opens at <strong>00:00 on December <code>n</code></strong> in the calendar's configured timezone.</li>
-        <li><strong>Zero early leaks:</strong> Before a door unlocks, the server never sends its note body to the browser—only the door number, lit status, and optional sender name.</li>
+        <li><strong>Private until the date arrives:</strong> Before a door unlocks, the server withholds its note body from the calendar owner and unrelated visitors. A writer can review their own note from the browser they used to send it.</li>
         <li><strong>Late-fill friendly through December 24:</strong> If a friend shows up on December 10 and fills an empty door from December 4, they still can—friends may fill any empty window through the end of <strong>December 24</strong>. Notes left on already-unlocked doors open right away.</li>
       </ul>
+      <p>
+        To check a window’s date, open the calendar and read the timezone shown above the house. Return when that date reaches midnight in the displayed timezone, then open the lit window. If a window is still sealed, <a href="/help">check the unlock and late-fill rules</a> before asking your friend to resend their note.
+      </p>
 
       <h2>100% Free With No Account Wall</h2>
       <p>
