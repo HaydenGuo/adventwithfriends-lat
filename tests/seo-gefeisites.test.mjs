@@ -15,6 +15,26 @@ const origin = 'https://adventwithfriends.lat';
 
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
+test('production routes preserve APIs and runtime assets while CMS serves pages and auth', () => {
+  const gatewayDir = path.join(root, '.tmp/gefeisites-gateway');
+  const config = JSON.parse(fs.readFileSync(path.join(gatewayDir, 'wrangler.production.json'), 'utf8'));
+  const runtime = JSON.parse(fs.readFileSync(path.join(gatewayDir, 'runtime.json'), 'utf8'));
+  assert.deepEqual(config.routes.map((route) => route.pattern), [
+    'adventwithfriends.lat/api',
+    'adventwithfriends.lat/api/*',
+    'adventwithfriends.lat/advent-runtime.*',
+    'adventwithfriends.lat/favicon.svg',
+    'adventwithfriends.lat/messages.json',
+    'adventwithfriends.lat/og-winter-windows.svg',
+  ]);
+  for (const [name, metadata] of Object.entries(runtime.files)) {
+    const bytes = fs.readFileSync(path.join(gatewayDir, 'assets', name.slice(1)));
+    assert.equal(sha256(bytes), metadata.sha256);
+  }
+  assert(runtime.files['/advent-runtime.a16cab3225e1.js'], 'Keep runtime referenced by cached v2 pages');
+  assert.equal(config.d1_databases[0].database_id, 'aea373bc-e645-4fa1-a3cd-ca37d1932a9b');
+});
+
 function distHtmlPath(pagePath) {
   const clean = pagePath.replace(/^\/+/, '').replace(/\/+$/, '');
   return path.join(distDir, clean ? path.join(clean, 'index.html') : 'index.html');

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +40,22 @@ for (const resource of resources) {
   fs.mkdirSync(path.dirname(destPath), { recursive: true });
   fs.copyFileSync(sourcePath, destPath);
 }
+
+// Cached CMS pages can still reference a previously published runtime.
+const compatibilityDir = path.join(root, 'src/assets/compat');
+for (const name of fs.readdirSync(compatibilityDir)) {
+  assert(/^advent-runtime\.[a-f0-9]{12}\.js$/.test(name));
+  const bytes = fs.readFileSync(path.join(compatibilityDir, name));
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  assert(name === `advent-runtime.${hash.slice(0, 12)}.js`);
+  fs.writeFileSync(path.join(assetsDir, name), bytes);
+  runtime.files[`/${name}`] = {
+    sha256: hash,
+    bytes: bytes.length,
+    type: 'text/javascript; charset=utf-8',
+  };
+}
+runtime.version = createHash('sha256').update(JSON.stringify(runtime.files)).digest('hex');
 
 fs.writeFileSync(
   path.join(output, 'worker.mjs'),
@@ -98,13 +115,16 @@ for (const staging of [true, false]) {
       ? {}
       : {
           routes: [
-            {
-              pattern: `${siteConfig.domain}/*`,
-              ...(siteConfig.cloudflare?.zoneId
-                ? { zone_id: siteConfig.cloudflare.zoneId }
-                : { zone_name: siteConfig.domain }),
-            },
-          ],
+            '/api',
+            '/api/*',
+            '/advent-runtime.*',
+            ...Object.keys(runtime.files).filter((name) => !name.startsWith('/advent-runtime.')),
+          ].map((resourcePath) => ({
+            pattern: `${siteConfig.domain}${resourcePath}`,
+            ...(siteConfig.cloudflare?.zoneId
+              ? { zone_id: siteConfig.cloudflare.zoneId }
+              : { zone_name: siteConfig.domain }),
+          })),
         }),
   };
 
