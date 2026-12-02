@@ -95,12 +95,7 @@ function extractPage(source, entry) {
     .join('\n');
 
   const bodyAttributes = bodyMatch[1] || '';
-  const replaceBrandMark = (html) =>
-    html.replace(
-      /<span class="awf-brand-mark" aria-hidden="true"><span class="awf-brand-pane"><\/span><\/span>/g,
-      '{{@icon}}',
-    );
-  const bodyInner = replaceBrandMark(bodyMatch[2]);
+  const bodyInner = bodyMatch[2];
 
   let beforeTool = bodyInner;
   let afterTool = '';

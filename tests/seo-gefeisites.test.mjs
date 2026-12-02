@@ -191,6 +191,7 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
   for (const page of pages) {
     const shouldNoindex = ['/calendar', '/code', '/recover'].includes(page.path);
     assert.equal(page.noindex, shouldNoindex, `Incorrect noindex flag in pages.json for ${page.path}`);
+    assert(!JSON.stringify(page.content).includes('{{@'), `Unrendered template directive in page content for ${page.path}`);
   }
 
   assert.equal(settings.trailing_slash, false);

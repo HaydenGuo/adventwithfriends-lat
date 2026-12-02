@@ -203,6 +203,36 @@ function renderHomePage() {
       </div>
     </div>
   </div>
+</section>
+
+<section class="paper-section" aria-labelledby="about-calendar-heading">
+  <div class="container prose">
+    <h2 id="about-calendar-heading">An Online Advent Calendar Made by Your Friends</h2>
+    <p>An Advent calendar counts down the days from December 1 to Christmas Eve with a small surprise each day. Here, that surprise is a message from someone you know. Your calendar starts as a winter house with 24 empty windows. Friends choose a numbered window, add their name, and leave a short note. Each filled window glows, giving you something to look forward to as December unfolds.</p>
+    <p>You can make an online Advent calendar for friends who live nearby or across different countries. Share it with your group chat, old classmates, family, or the people you wish you saw more often. Everyone contributes to the same house, so a collection of little memories becomes a gift you can return to throughout the month.</p>
+
+    <h2>Start With a Name, a Theme, and a Timezone</h2>
+    <p>Use the creator above to name your calendar and choose one of three house themes. Brick Dusk has warm brick and cream window frames, Pine Cabin brings forest greens and timber, and Frost Stone uses cool winter shades. Choose the timezone where you want your daily surprises to open. That setting belongs to the calendar, so friends in other countries follow the same schedule.</p>
+    <p>After creating your house, save your private recovery code somewhere you can find it again. It restores owner access if you change devices or lose your browser session. Send friends the share link or the separate 10-character calendar code. Keep the recovery code for yourself, because it gives access to owner controls.</p>
+
+    <h2>Help Friends Find Something Personal to Write</h2>
+    <p>A note can be as simple as a moment you still laugh about, a thank-you for something small, or a wish for the year ahead. Mention the rainy walk, the perfectly timed phone call, or the snack everyone argued over. A specific detail gives your friend a reason to smile when that window opens.</p>
+    <p>Each message has room for 200 characters, with a sender name of up to 40 characters. One browser can fill up to three windows on the same calendar. Invite several friends and let them pick different dates. If you need a starting point, browse the <a href="/advent-calendar-messages">24 Advent calendar message ideas</a> or use the inspiration button while writing a note.</p>
+
+    <h2>Open Your December Windows</h2>
+    <p>Window 1 unlocks at midnight on December 1 in your calendar’s timezone, window 2 on December 2, and so on through window 24. Return to your house to read the messages whose dates have arrived. Unlocked notes remain available to revisit, so missing a day still leaves you time to catch up.</p>
+    <p>Friends can keep filling empty windows through December 24 in the calendar’s timezone. If someone fills an earlier date after it has unlocked, you can read that note when you refresh. A late start can still become a shared December tradition. Send the link with a short invitation explaining who the calendar is for and asking friends to choose an empty window.</p>
+
+    <h2>Questions Before You Create</h2>
+    <h3>Is this Advent calendar free?</h3>
+    <p>Yes. Creating a calendar, choosing a house theme, sharing it, leaving notes, and reading your daily surprises are free. You can create your first house directly on this page.</p>
+    <h3>Do friends need an account?</h3>
+    <p>Friends can open your link and leave a note without signing up. You can also create and manage a calendar using your browser session and private recovery code. Save that code when your house is ready.</p>
+    <h3>Who can read the messages?</h3>
+    <p>The calendar owner can read a note once its date unlocks. A friend can review the notes written from their own browser. Other visitors can see which windows are filled, while the message contents stay private. Anyone with the share link can visit the house and fill available windows, so share it with the people you want to invite.</p>
+    <h3>What if my friend only sent a code?</h3>
+    <p>Go to <a href="/code">Enter Code</a> and type the 10-character code. Spaces, dashes, and letter case are handled automatically. If you need to restore your own calendar controls, use <a href="/recover">Owner Recovery</a> with both your calendar code and private recovery code. The <a href="/help">help page</a> explains sharing, window dates, and recovery in more detail.</p>
+  </div>
 </section>`;
 }
 
