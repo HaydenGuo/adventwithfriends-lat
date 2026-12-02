@@ -317,7 +317,7 @@ function renderHelpPage() {
 
     <div class="paper-card" style="margin-top: 32px; text-align: center;">
       <h2>Still need a hand or want to start a new house?</h2>
-      <p>Create a free 24-door winter calendar or reach us at <a href="mailto:hello@adventwithfriends.lat">hello@adventwithfriends.lat</a>.</p>
+      <p>Create a free 24-door winter calendar or reach us at <a href="mailto:contact@adventwithfriends.lat">contact@adventwithfriends.lat</a>.</p>
       <a class="btn awf-btn-paper-primary" href="/">Create a winter house</a>
     </div>
   </div>
@@ -437,7 +437,7 @@ function renderPrivacyPage() {
       <p>Writers can edit or delete their own notes from their browser session, and calendar owners can remove individual notes or delete an entire calendar at any time (including after restoring access via <a href="/recover">owner recovery</a>).</p>
 
       <h2>4. Contact</h2>
-      <p>For privacy questions or removal requests, email <a href="mailto:hello@adventwithfriends.lat">hello@adventwithfriends.lat</a>.</p>
+      <p>For privacy questions or removal requests, email <a href="mailto:contact@adventwithfriends.lat">contact@adventwithfriends.lat</a>.</p>
     </article>
   </div>
 </section>`;
@@ -466,7 +466,7 @@ function renderTermsPage() {
 
       <h2>3. Ownership, Moderation &amp; Takedowns</h2>
       <p>You keep ownership of the messages you write. By submitting a note to a shared calendar, you grant Advent With Friends permission to store and display that note to visitors of that calendar according to its December unlock schedule.</p>
-      <p>Calendar owners may delete individual notes or close and delete their entire calendar. We also reserve the right to remove abusive calendars or notes that violate these terms. To report abuse or request a takedown, contact <a href="mailto:hello@adventwithfriends.lat">hello@adventwithfriends.lat</a>.</p>
+      <p>Calendar owners may delete individual notes or close and delete their entire calendar. We also reserve the right to remove abusive calendars or notes that violate these terms. To report abuse or request a takedown, contact <a href="mailto:contact@adventwithfriends.lat">contact@adventwithfriends.lat</a>.</p>
 
       <h2>4. Availability</h2>
       <p>While we aim to keep every winter house reachable throughout the holiday season, we cannot guarantee uninterrupted uptime and recommend keeping a copy of any messages you wish to preserve permanently.</p>
@@ -682,7 +682,7 @@ export function renderAllPages({
     } else if (entry.path === '/terms') {
       title = 'Terms of Service | Advent With Friends';
       description =
-        'Terms of Service for Advent With Friends: 100% free collaborative winter calendars, community guidelines, and reporting via hello@adventwithfriends.lat.';
+        'Terms of Service for Advent With Friends: 100% free collaborative winter calendars, community guidelines, and reporting via contact@adventwithfriends.lat.';
       bodyHtml = renderTermsPage();
     } else if (entry.path === '/calendar') {
       title = 'Open an Advent Calendar';
