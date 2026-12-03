@@ -920,39 +920,45 @@ main {
 
 .awf-fairy-light {
   display: block;
-  width: 7px;
-  height: 10px;
-  margin-top: 14px;
+  width: 9px;
+  height: 12px;
+  margin-top: 13px;
   border-radius: 45% 45% 50% 50%;
   background: var(--awf-amber-core);
-  box-shadow: 0 0 6px var(--awf-amber), 0 0 14px var(--awf-amber);
-  animation: awf-twinkle 2.4s ease-in-out infinite;
+  box-shadow: 0 0 8px var(--awf-amber), 0 0 18px var(--awf-amber);
+  animation: awf-twinkle 1.6s ease-in-out infinite;
   will-change: opacity, transform, filter;
 }
 
 .awf-fairy-light:nth-child(2n) {
-  animation-duration: 2.9s;
-  animation-delay: -0.9s;
+  animation-duration: 2.0s;
+  animation-delay: -0.7s;
 }
 
 .awf-fairy-light:nth-child(3n) {
   background: var(--paper-accent);
-  box-shadow: 0 0 7px var(--paper-accent), 0 0 14px var(--awf-amber-glow);
-  animation-duration: 2.1s;
-  animation-delay: -1.5s;
+  box-shadow: 0 0 9px var(--paper-accent), 0 0 20px var(--awf-amber-glow);
+  animation-duration: 1.4s;
+  animation-delay: -1.1s;
+}
+
+.awf-fairy-light:nth-child(4n) {
+  background: var(--paper-sage);
+  box-shadow: 0 0 9px var(--paper-sage), 0 0 18px var(--awf-amber-core);
+  animation-duration: 1.8s;
+  animation-delay: -0.35s;
 }
 
 .awf-fairy-light:nth-child(5n) {
   background: var(--paper-bg);
-  box-shadow: 0 0 6px var(--paper-bg), 0 0 15px var(--awf-amber);
-  animation-duration: 3.3s;
-  animation-delay: -0.4s;
+  box-shadow: 0 0 8px var(--paper-bg), 0 0 20px var(--awf-amber);
+  animation-duration: 2.2s;
+  animation-delay: -0.95s;
 }
 
 @keyframes awf-twinkle {
-  0%, 100% { opacity: 1; transform: scale(1.06); filter: brightness(1.18); }
-  45% { opacity: 0.42; transform: scale(0.9); filter: brightness(0.75); }
-  70% { opacity: 0.88; transform: scale(1); filter: brightness(1.05); }
+  0%, 100% { opacity: 1; transform: scale(1.16); filter: brightness(1.3); }
+  50% { opacity: 0.22; transform: scale(0.8); filter: brightness(0.6); }
 }
 
 .awf-snow-canvas {
@@ -961,12 +967,7 @@ main {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 40;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .awf-fairy-light { animation: none; }
-  .awf-snow-canvas { display: none; }
+  z-index: 90;
 }
 
 .awf-facade-plaque {

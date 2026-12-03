@@ -40,39 +40,36 @@ function canonicalUrl(origin, pagePath) {
 }
 
 function winterHouseHeroSvg() {
-  return `<svg class="hero-house-svg" viewBox="0 0 420 290" role="img" aria-label="Illustrated Brick Dusk winter house with glowing amber windows">
-  <defs>
-    <linearGradient id="awf-hero-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1E1C27"/>
-      <stop offset="100%" stop-color="#2C293A"/>
-    </linearGradient>
-    <radialGradient id="awf-hero-glow" cx="50%" cy="50%" r="60%">
-      <stop offset="0%" stop-color="#FFE6AC"/>
-      <stop offset="100%" stop-color="#F6C36B"/>
-    </radialGradient>
-  </defs>
-  <rect width="420" height="290" rx="18" fill="url(#awf-hero-sky)"/>
-  <circle cx="52" cy="44" r="1.5" fill="#EEDCC9" opacity="0.75"/>
-  <circle cx="118" cy="28" r="1.8" fill="#F6C36B" opacity="0.8"/>
-  <circle cx="344" cy="46" r="16" fill="#F6C36B" opacity="0.9"/>
-  <circle cx="352" cy="42" r="15" fill="#211F2B"/>
-  <path d="M0 256 Q120 242 230 252 T420 248 L420 290 L0 290 Z" fill="#EEDCC9"/>
-  <rect x="292" y="54" width="24" height="44" rx="2" fill="#5A2A23"/>
-  <rect x="288" y="50" width="32" height="7" rx="2" fill="#EEDCC9"/>
-  <path d="M76 124 L210 34 L344 124 L344 256 L76 256 Z" fill="#6E352C"/>
-  <path d="M60 128 L210 26 L360 128 L348 140 L210 46 L72 140 Z" fill="#EEDCC9"/>
-  <path d="M194 114 V90 A16 16 0 0 1 226 90 V114 Z" fill="url(#awf-hero-glow)" stroke="#EEDCC9" stroke-width="2.5"/>
-  <g stroke="#EEDCC9" stroke-width="2.5">
-    <path d="M104 176 V150 A15 15 0 0 1 134 150 V176 Z" fill="url(#awf-hero-glow)"/>
-    <path d="M162 176 V150 A15 15 0 0 1 192 150 V176 Z" fill="#3B2B33"/>
-    <path d="M228 176 V150 A15 15 0 0 1 258 150 V176 Z" fill="url(#awf-hero-glow)"/>
-    <path d="M286 176 V150 A15 15 0 0 1 316 150 V176 Z" fill="url(#awf-hero-glow)"/>
-    <path d="M104 234 V208 A15 15 0 0 1 134 208 V234 Z" fill="#3B2B33"/>
-    <path d="M162 234 V208 A15 15 0 0 1 192 208 V234 Z" fill="url(#awf-hero-glow)"/>
-    <path d="M228 234 V208 A15 15 0 0 1 258 208 V234 Z" fill="url(#awf-hero-glow)"/>
-    <path d="M286 234 V208 A15 15 0 0 1 316 208 V234 Z" fill="#3B2B33"/>
-  </g>
-</svg>`;
+  const lights = Array.from({ length: 22 }, () => '<span class="awf-fairy-light"></span>').join('');
+  const sampleNames = { 1: 'Maya', 3: 'Sam', 4: 'Lin', 7: 'Theo', 11: 'Nora', 14: 'Jules', 19: 'Kai', 24: 'Bea' };
+  const windows = Array.from({ length: 24 }, (_, idx) => {
+    const day = idx + 1;
+    const sender = sampleNames[day];
+    if (sender) {
+      return `<div class="awf-window awf-window--unlocked" aria-hidden="true"><div class="awf-window-frame"><span class="awf-window-day">${day}</span><span class="awf-window-picture"></span></div><span class="awf-window-label">${sender}</span></div>`;
+    }
+    return `<div class="awf-window awf-window--empty" aria-hidden="true"><div class="awf-window-frame"><span class="awf-window-day">${day}</span></div><span class="awf-window-label">Dec ${day}</span></div>`;
+  }).join('');
+  return `<div class="awf-house" aria-label="Brick Dusk winter house preview with 24 windows">
+  <div class="awf-roof">
+    <svg class="awf-roof-svg" viewBox="0 0 760 54" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="610" y="6" width="36" height="28" rx="2" fill="var(--awf-roof)"/>
+      <rect x="605" y="3" width="46" height="6" rx="2" fill="var(--awf-trim)"/>
+      <polygon points="380,4 756,52 4,52" fill="var(--awf-roof)"/>
+      <polyline points="4,52 380,4 756,52" fill="none" stroke="var(--awf-snow)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="380" cy="31" r="10" fill="var(--awf-amber)" opacity="0.88"/>
+      <circle cx="380" cy="31" r="10" fill="none" stroke="var(--awf-trim)" stroke-width="2"/>
+    </svg>
+    <div class="awf-garland" aria-hidden="true">${lights}</div>
+  </div>
+  <div class="awf-facade">
+    <div class="awf-facade-plaque">
+      <h2 class="awf-house-title">Your Winter House (Preview)</h2>
+      <span class="awf-lit-pill">8 / 24 windows lit</span>
+    </div>
+    <div class="awf-windows-grid">${windows}</div>
+  </div>
+</div>`;
 }
 
 function renderHeader(currentPath) {
