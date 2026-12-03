@@ -212,8 +212,9 @@ function renderHomePage() {
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 16px;">
         <a href="/advent-calendar-messages">See 24 copy-ready friend messages &rarr;</a>
-        <a href="/blog/how-our-online-advent-calendar-works#unlock-and-late-fill-rules">Read unlock &amp; privacy rules &rarr;</a>
-        <a href="/blog">Read our December guides &rarr;</a>
+        <a href="/blog/how-to-make-an-advent-calendar-online-2026">Watch the 2026 video tutorial &rarr;</a>
+        <a href="/blog/find-and-open-my-advent-calendar">Find &amp; open my advent calendar &rarr;</a>
+        <a href="/blog/online-vs-lego-advent-calendar-2026">2026 online vs. LEGO advent calendars &rarr;</a>
       </div>
     </div>
   </div>
@@ -221,9 +222,9 @@ function renderHomePage() {
 
 <section class="paper-section" aria-labelledby="about-calendar-heading">
   <div class="container prose">
-    <h2 id="about-calendar-heading">An Online Advent Calendar Made by Your Friends</h2>
-    <p>An Advent calendar counts down the days from December 1 to Christmas Eve with a small surprise each day. Here, that surprise is a message from someone you know. Your calendar starts as a winter house with 24 empty windows. Friends choose a numbered window, add their name, and leave a short note. Each filled window glows, giving you something to look forward to as December unfolds.</p>
-    <p>You can make an online Advent calendar for friends who live nearby or across different countries. Share it with your group chat, old classmates, family, or the people you wish you saw more often. Everyone contributes to the same house, so a collection of little memories becomes a gift you can return to throughout the month.</p>
+    <h2 id="about-calendar-heading">An Online Advent Calendar Made by Your Friends (2026)</h2>
+    <p>An Advent calendar counts down the days from December 1 to Christmas Eve with a small surprise each day. Unlike store-bought boxed advent calendars, here that surprise is a personal message from someone you know. Your 2026 advent calendar online starts as a cozy winter house with 24 empty windows. Friends choose a numbered window, add their name, and leave a short note. Each filled window glows, giving you something to look forward to as December unfolds.</p>
+    <p>You can make an advent calendar online for friends who live nearby or across different countries. Share it with your group chat, old classmates, family, or the people you wish you saw more often. Everyone contributes to the same house, so a collection of little memories becomes a gift you can return to throughout the month.</p>
 
     <h2>Start With a Name, a Theme, and a Timezone</h2>
     <p>Use the creator above to name your calendar and choose one of three house themes. Brick Dusk has warm brick and cream window frames, Pine Cabin brings forest greens and timber, and Frost Stone uses cool winter shades. Choose the timezone where you want your daily surprises to open. That setting belongs to the calendar, so friends in other countries follow the same schedule.</p>

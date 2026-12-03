@@ -56,8 +56,8 @@ test('messages data provides 4 groups x 6 warm notes <= 180 chars', () => {
   }
 });
 
-test('all 10 HTML files exist in dist with valid HTTP-ready structure', () => {
-  assert.equal(PAGES.length, 10);
+test('all 13 HTML files exist in dist with valid HTTP-ready structure', () => {
+  assert.equal(PAGES.length, 13);
   for (const page of PAGES) {
     const filePath = distHtmlPath(page.path);
     assert(fs.existsSync(filePath), `Missing built HTML: ${filePath}`);
@@ -86,13 +86,13 @@ test('home page matches exact Title, H1, and Meta Description', () => {
   assert(html.includes('data-gf-mode="home"'));
 });
 
-test('7 public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
+test('10 public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
   const publicPages = PAGES.filter((p) => !p.noindex);
-  assert.equal(publicPages.length, 7);
+  assert.equal(publicPages.length, 10);
 
   const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 7);
+  assert.equal(locs.length, 10);
 
   const expectedUrls = publicPages.map((p) => (p.path === '/' ? `${origin}/` : `${origin}${p.path}`));
   assert.deepEqual(new Set(locs), new Set(expectedUrls));
@@ -142,8 +142,8 @@ test('3 functional pages have noindex, nofollow, are excluded from sitemap, and 
   assert.equal(distMessages.categories.length, 4);
 });
 
-test('both blog articles include valid Article JSON-LD', () => {
-  assert.equal(BLOG_POSTS.length, 2);
+test('all blog articles include valid Article JSON-LD', () => {
+  assert.equal(BLOG_POSTS.length, 5);
   for (const post of BLOG_POSTS) {
     const html = readDistHtml(`/blog/${post.slug}`);
     const match = html.match(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i);
@@ -217,7 +217,7 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
     manifest.payloadSha256,
   );
   assert.equal(manifest.domain, 'adventwithfriends.lat');
-  assert.equal(pages.length, 10);
+  assert.equal(pages.length, 13);
   assert.equal(tools.length, 4);
   assert.deepEqual(
     tools.map((t) => t.key),

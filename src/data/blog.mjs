@@ -116,6 +116,142 @@ export const BLOG_POSTS = [
       <p>Check the window number and the timezone above the calendar. Return after midnight on that December date. A lit window means a note has been added, and its unlock date still applies.</p>
       <h3>I cannot find my recovery code</h3>
       <p>Check where you saved it when you created the calendar. If your original browser still has owner controls, keep that session available. For further help, contact <a href="mailto:contact@adventwithfriends.lat">contact@adventwithfriends.lat</a>.</p>
+      <p>Prefer a quick visual walkthrough? Watch our 1-minute <a href="/blog/how-to-make-an-advent-calendar-online-2026">2026 step-by-step video guide</a> or read how to <a href="/blog/find-and-open-my-advent-calendar">find and open my advent calendar</a>.</p>
+    `,
+  },
+  {
+    slug: 'how-to-make-an-advent-calendar-online-2026',
+    title: 'How to Make an Advent Calendar Online for Friends (2026)',
+    description:
+      'Step-by-step 2026 guide to making a free online advent calendar for friends—watch the 1-minute video walkthrough, pick a house style, and share a link.',
+    publishedAt: '2026-12-03',
+    readTime: '4 min read',
+    summary:
+      'Watch our 1-minute video walkthrough and follow five quick steps to make a free 2026 online advent calendar that your friends fill with daily December notes.',
+    bodyHtml: `
+      <p>
+        Want to <strong>make an advent calendar online</strong> for your circle this December without paying for subscriptions or forcing friends to create accounts?
+        In this 2026 walkthrough, you can see the entire flow from start to finish in under one minute—and launch your own 24-window winter house right after.
+      </p>
+
+      <h2>Watch the 1-Minute Video Walkthrough</h2>
+      <div class="video-embed">
+        <iframe
+          src="https://www.youtube.com/embed/gdQ-sAf1_-U"
+          title="How to Make a Free Online Advent Calendar for Friends (2026)"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <p>
+        Prefer watching directly on YouTube? <a href="https://www.youtube.com/watch?v=gdQ-sAf1_-U" target="_blank" rel="noopener">Open the Advent With Friends 2026 tutorial on YouTube &rarr;</a>
+      </p>
+
+      <h2>5 Steps to Make Your 2026 Online Advent Calendar</h2>
+      <ol>
+        <li><strong>Name your winter house:</strong> Open <a href="/">Advent With Friends</a> and type your name (or group name) in the creator card.</li>
+        <li><strong>Pick a cozy facade style:</strong> Preview <strong>Brick Dusk</strong>, <strong>Pine Cabin</strong>, or <strong>Frost Stone</strong> with twinkling roof lights.</li>
+        <li><strong>Confirm your time zone:</strong> Each window unlocks at <code>00:00</code> on its December date in the time zone you choose.</li>
+        <li><strong>Copy your share link or 10-character code:</strong> Drop the link in a group chat, or share the 10-character code for social apps that restrict external links.</li>
+        <li><strong>Save your private recovery code:</strong> Keep the recovery phrase somewhere safe so you can restore owner access from any device later.</li>
+      </ol>
+
+      <h2>How Friends Fill Your Advent Calendar Online</h2>
+      <p>
+        When a friend visits your invite link (or enters your code on <a href="/code">Enter Code</a>), they click any dark window, write a warm note up to 200 characters, add their name, and light up the glass.
+        Notes stay private until each December date arrives in your time zone. If anyone needs inspiration, share our <a href="/advent-calendar-messages">24 copy-ready advent calendar messages</a>.
+      </p>
+
+      <h2>Ready to Build Yours?</h2>
+      <p>
+        Start your <strong>advent calendar 2026</strong> in less than 30 seconds on the <a href="/">homepage creator</a>—100% free, no login required.
+        Comparing digital vs. boxed calendars? Read our <a href="/blog/online-vs-lego-advent-calendar-2026">2026 online vs. LEGO advent calendar guide</a>.
+      </p>
+    `,
+  },
+  {
+    slug: 'find-and-open-my-advent-calendar',
+    title: 'How to Find, Open, and Manage My Advent Calendar',
+    description:
+      'Looking for my advent calendar? Open your 2026 calendar with a 10-character code, restore owner access with your recovery code, or start a new house.',
+    publishedAt: '2026-12-03',
+    readTime: '3 min read',
+    summary:
+      'Quickly jump back into your 2026 advent calendar using your 10-character code, restore owner access on a new browser, or create a fresh winter house.',
+    bodyHtml: `
+      <p>
+        Searching for <strong>my advent calendar</strong> to check newly lit windows or open today’s December surprise?
+        Here are the fastest ways to get right back into your Advent With Friends house—whether you are the calendar owner or a friend returning to leave a note.
+      </p>
+
+      <h2>1. Open My Advent Calendar With a 10-Character Code</h2>
+      <p>
+        Every calendar created on Advent With Friends has a short 10-character share code (for example, <code>7K4M 9P2Q X8</code>).
+        Go to <a href="/code">Enter Code</a>, paste or type your code (spaces, dashes, and letter case are handled automatically), and jump straight to your 24-window house.
+      </p>
+
+      <h2>2. Restore Owner Access on a New Phone or Browser</h2>
+      <p>
+        Because Advent With Friends works without forcing sign-up, your owner session is stored in the browser where you created the house.
+        If you switched devices or cleared cookies, open <a href="/recover">Owner Recovery</a> and enter both your 10-character share code and the private recovery code you saved at creation.
+        Once verified, you will immediately regain full owner controls—including reading unlocked notes and copying your invite link.
+      </p>
+
+      <h2>3. Check When Today’s Window Unlocks</h2>
+      <p>
+        Each window unlocks at midnight (<code>00:00</code>) on its numbered December date in the time zone shown above your winter house.
+        A glowing window means a friend has already left a surprise note behind the glass; if its date has arrived, click the window to read the full message.
+        For complete unlock rules, see <a href="/blog/how-our-online-advent-calendar-works#unlock-and-late-fill-rules">When do doors open?</a>.
+      </p>
+
+      <h2>4. Want to Start a Brand-New 2026 Calendar?</h2>
+      <p>
+        If you have not made one yet—or want to create a second house for another friend group—head to <a href="/">Create a Calendar</a> and build a free 24-window <strong>advent calendar 2026</strong> in 30 seconds.
+        You can also watch our <a href="/blog/how-to-make-an-advent-calendar-online-2026">1-minute setup video</a>.
+      </p>
+    `,
+  },
+  {
+    slug: 'online-vs-lego-advent-calendar-2026',
+    title: '2026 Advent Calendars: Online vs. LEGO Friends Sets',
+    description:
+      'Comparing 2026 advent calendars: physical LEGO and LEGO Friends boxed sets vs. a free online advent calendar filled with daily notes from real friends.',
+    publishedAt: '2026-12-03',
+    readTime: '4 min read',
+    summary:
+      'Should you buy a physical 2026 LEGO or LEGO Friends advent calendar box, or build a free collaborative online advent calendar filled by your real-life friends?',
+    bodyHtml: `
+      <p>
+        Every holiday season, shoppers search for the best <strong>advent calendar 2026</strong> options—from physical toy boxes like the <strong>LEGO advent calendar 2026</strong> and <strong>LEGO Friends advent calendar 2026</strong> to free digital <strong>advent calendars</strong> shared with friends online.
+        Both bring daily December joy, but they solve very different gifting moments.
+      </p>
+
+      <h2>Physical LEGO Advent Calendar 2026 vs. Online Advent Calendar</h2>
+      <p>
+        A boxed <strong>LEGO advent calendar</strong> (such as LEGO Friends, City, or Star Wars sets) is a tangible retail toy kit with 24 miniature builds and figures—great for kids, collectors, or anyone who loves brick-building at home.
+        An <strong>online advent calendar for friends</strong>, by contrast, is a free collaborative countdown where your actual friends, roommates, or family fill 24 digital windows with personal notes, memories, and inside jokes.
+      </p>
+
+      <ul>
+        <li><strong>Price:</strong> Physical LEGO advent calendars typically cost \$30–\$45+ per box plus shipping; <a href="/">Advent With Friends</a> is 100% free with no account required.</li>
+        <li><strong>Long-distance gifting:</strong> Mailing a physical box across states or countries takes time and shipping fees; an online winter house is ready in 30 seconds and works across every time zone.</li>
+        <li><strong>Group participation:</strong> A retail box is pre-packed by a factory; a collaborative online calendar lets an entire group chat light up windows together.</li>
+        <li><strong>Keep both traditions:</strong> Many people enjoy a physical <strong>LEGO Friends advent calendar 2026</strong> at home while also sharing a free digital calendar so long-distance friends can leave daily surprises.</li>
+      </ul>
+
+      <h2>When an Online Advent Calendar Is the Better Pick</h2>
+      <p>
+        Choose a free <strong>advent calendar online</strong> when you want a thoughtful, zero-cost December ritual for college friends, remote coworkers, siblings in different cities, or an active group chat.
+        Even if December has already started, friends can still fill empty windows through December 24—and any earlier date opens right away.
+      </p>
+
+      <h2>Create Your Free 2026 Winter House in 30 Seconds</h2>
+      <p>
+        Ready to try the collaborative approach? <a href="/">Make an advent calendar</a> on our homepage, share one link or 10-character code, and send your friends to our <a href="/advent-calendar-messages">24 message ideas</a> if they want quick inspiration.
+        Need a walkthrough first? Watch our <a href="/blog/how-to-make-an-advent-calendar-online-2026">1-minute 2026 video tutorial</a>.
+      </p>
     `,
   },
 ];
