@@ -10,8 +10,12 @@ export const BLOG_POSTS = [
       'Why turning 24 winter house windows into a shared space for short friend notes beats generic gift exchanges—and how groups use it from December 1 to 24.',
     bodyHtml: `
       <p>
-        Most countdown calendars come from a grocery shelf: twenty-four cardboard flaps hiding identical squares of chocolate for one person.
-        A <strong>friends online advent calendar</strong> flips that idea around. Instead of opening treats picked by a factory, you build a digital house with 24 winter windows, share one link, and invite the people you care about to tuck short surprise notes behind the doors for you to open each day from December 1 through December 24.
+        A <strong>collaborative online advent calendar</strong> is a shared 24-day December countdown that your friends fill for you—not one you write alone in advance.
+        For example, Maya creates a free 24-window house and drops one link into her eight-person friend group chat; each friend claims a few empty windows and tucks a short note behind the glass, and Maya unlocks one glowing window each morning from December 1 to 24 in her calendar’s timezone.
+      </p>
+      <p>
+        Most store-bought countdown calendars come from a grocery shelf with twenty-four cardboard flaps hiding identical squares of chocolate.
+        A friends online advent calendar flips that idea around: instead of factory treats, every window holds a personal memory, joke, or wish written by someone you actually know.
       </p>
 
       <h2>The Cozy Winter Windows Metaphor</h2>
@@ -147,21 +151,29 @@ export const BLOG_POSTS = [
       </div>
       <p>
         Prefer watching directly on YouTube? <a href="https://www.youtube.com/watch?v=gdQ-sAf1_-U" target="_blank" rel="noopener">Open the Advent With Friends 2026 tutorial on YouTube &rarr;</a>
+        &nbsp;&middot;&nbsp;
+        Ready to follow along right now? <a href="/">Create your winter house &rarr;</a>
       </p>
 
       <h2>5 Steps to Make Your 2026 Online Advent Calendar</h2>
       <ol>
-        <li><strong>Name your winter house:</strong> Open <a href="/">Advent With Friends</a> and type your name (or group name) in the creator card.</li>
-        <li><strong>Pick a cozy facade style:</strong> Preview <strong>Brick Dusk</strong>, <strong>Pine Cabin</strong>, or <strong>Frost Stone</strong> with twinkling roof lights.</li>
-        <li><strong>Confirm your time zone:</strong> Each window unlocks at <code>00:00</code> on its December date in the time zone you choose.</li>
-        <li><strong>Copy your share link or 10-character code:</strong> Drop the link in a group chat, or share the 10-character code for social apps that restrict external links.</li>
-        <li><strong>Save your private recovery code:</strong> Keep the recovery phrase somewhere safe so you can restore owner access from any device later.</li>
+        <li><strong>Name your winter house:</strong> Open <a href="/">Advent With Friends</a> and type your name in the <em>Your name</em> field on the left creator card.</li>
+        <li><strong>Pick a cozy facade style:</strong> Click <strong>Brick Dusk</strong>, <strong>Pine Cabin</strong>, or <strong>Frost Stone</strong> to preview the 24-window house and twinkling roof lights live on the right.</li>
+        <li><strong>Confirm your time zone:</strong> Check the <em>Calendar time zone</em> dropdown right above the create button—each window unlocks at <code>00:00</code> on its December date in that time zone, even if your friends live abroad.</li>
+        <li><strong>Copy your share link or 10-character code:</strong> On your new calendar’s dark owner bar, click <strong>Copy link</strong> for group chats or <strong>Copy code</strong> for apps that restrict external links.</li>
+        <li><strong>Save your private recovery code:</strong> Store the separate recovery phrase safely. If you ever switch phones or clear cookies, see <a href="/blog/how-our-online-advent-calendar-works#recover-owner-access">Recover owner access</a> or <a href="/blog/how-our-online-advent-calendar-works#troubleshooting">Troubleshooting</a>.</li>
       </ol>
 
-      <h2>How Friends Fill Your Advent Calendar Online</h2>
+      <h2>Copy-Ready Group Chat Invite Example</h2>
+      <p>Paste this message into your group chat right after copying your link and code:</p>
+      <blockquote>
+        <p><em>“I made a 24-window winter Advent calendar! Pick any dark window and leave a short note for me to open in December (no sign-up needed): [paste your link] — or enter code [XXXX XXXX XX] at adventwithfriends.lat/code”</em></p>
+      </blockquote>
+
+      <h2>Where Friends Fill Your Advent Calendar Online</h2>
       <p>
-        When a friend visits your invite link (or enters your code on <a href="/code">Enter Code</a>), they click any dark window, write a warm note up to 200 characters, add their name, and light up the glass.
-        Notes stay private until each December date arrives in your time zone. If anyone needs inspiration, share our <a href="/advent-calendar-messages">24 copy-ready advent calendar messages</a>.
+        When a friend opens your invite link (or types your code on <a href="/code">Enter Code</a>), they see your 24-window house, click any dark numbered window, fill in <em>From</em> and <em>Your note</em> (up to 200 characters), and click <strong>Light Window</strong>.
+        Each browser can light up to three windows, and notes stay sealed until their December date arrives in your time zone. For quick writing prompts, send them to our <a href="/advent-calendar-messages">24 copy-ready advent calendar messages</a>.
       </p>
 
       <h2>Ready to Build Yours?</h2>
@@ -186,10 +198,10 @@ export const BLOG_POSTS = [
         Here are the fastest ways to get right back into your Advent With Friends house—whether you are the calendar owner or a friend returning to leave a note.
       </p>
 
-      <h2>1. Open My Advent Calendar With a 10-Character Code</h2>
+      <h2>1. Open My Advent Calendar With an Invite Link or 10-Character Code</h2>
       <p>
-        Every calendar created on Advent With Friends has a short 10-character share code (for example, <code>7K4M 9P2Q X8</code>).
-        Go to <a href="/code">Enter Code</a>, paste or type your code (spaces, dashes, and letter case are handled automatically), and jump straight to your 24-window house.
+        If you already have the original invite link from your friend or your own bookmarks, simply open that link directly—no code entry needed.
+        If you only have the 10-character share code (for example, <code>7K4M 9P2Q X8</code>), go to <a href="/code">Enter Code</a>, paste or type it (spaces, dashes, and letter case are handled automatically), and jump straight to the 24-window house.
       </p>
 
       <h2>2. Restore Owner Access on a New Phone or Browser</h2>
@@ -199,10 +211,16 @@ export const BLOG_POSTS = [
         Once verified, you will immediately regain full owner controls—including reading unlocked notes and copying your invite link.
       </p>
 
-      <h2>3. Check When Today’s Window Unlocks</h2>
+      <h2>3. Who Can Read Messages When a Window Lights Up?</h2>
       <p>
-        Each window unlocks at midnight (<code>00:00</code>) on its numbered December date in the time zone shown above your winter house.
-        A glowing window means a friend has already left a surprise note behind the glass; if its date has arrived, click the window to read the full message.
+        A glowing window means a friend has tucked a note behind the glass, while its contents stay private based on your role and the calendar’s timezone schedule:
+      </p>
+      <ul>
+        <li><strong>Calendar owner:</strong> Can open and read any filled window once midnight (<code>00:00</code>) on that December date arrives in the calendar’s timezone.</li>
+        <li><strong>Note writer:</strong> Can review or remove the notes they wrote from the same browser session they used to send them.</li>
+        <li><strong>Other visitors:</strong> Can see which windows are lit and fill remaining empty windows through December 24, but cannot read other friends’ messages—even after a date unlocks.</li>
+      </ul>
+      <p>
         For complete unlock rules, see <a href="/blog/how-our-online-advent-calendar-works#unlock-and-late-fill-rules">When do doors open?</a>.
       </p>
 
@@ -224,27 +242,25 @@ export const BLOG_POSTS = [
       'Should you buy a physical 2026 LEGO or LEGO Friends advent calendar box, or build a free collaborative online advent calendar filled by your real-life friends?',
     bodyHtml: `
       <p>
-        Every holiday season, shoppers search for the best <strong>advent calendar 2026</strong> options—from physical toy boxes like the <strong>LEGO advent calendar 2026</strong> and <strong>LEGO Friends advent calendar 2026</strong> to free digital <strong>advent calendars</strong> shared with friends online.
-        Both bring daily December joy, but they solve very different gifting moments.
+        Pick a physical brick-building box when you are gifting someone in person who loves collecting miniature builds; pick a collaborative <strong>online advent calendar</strong> when you want long-distance friends or a group chat to fill 24 December windows together with personal notes—at zero cost and with zero shipping delay.
       </p>
 
-      <h2>Physical LEGO Advent Calendar 2026 vs. Online Advent Calendar</h2>
+      <h2>Choosing by Real Gifting Scenarios</h2>
       <p>
-        A boxed <strong>LEGO advent calendar</strong> (such as LEGO Friends, City, or Star Wars sets) is a tangible retail toy kit with 24 miniature builds and figures—great for kids, collectors, or anyone who loves brick-building at home.
-        An <strong>online advent calendar for friends</strong>, by contrast, is a free collaborative countdown where your actual friends, roommates, or family fill 24 digital windows with personal notes, memories, and inside jokes.
+        Boxed retail toy sets (like LEGO Friends or themed miniature kits) and shared digital calendars both count down December 1 to 24, yet they work very differently in practice:
       </p>
 
       <ul>
-        <li><strong>Price:</strong> Physical LEGO advent calendars typically cost \$30–\$45+ per box plus shipping; <a href="/">Advent With Friends</a> is 100% free with no account required.</li>
-        <li><strong>Long-distance gifting:</strong> Mailing a physical box across states or countries takes time and shipping fees; an online winter house is ready in 30 seconds and works across every time zone.</li>
-        <li><strong>Group participation:</strong> A retail box is pre-packed by a factory; a collaborative online calendar lets an entire group chat light up windows together.</li>
-        <li><strong>Keep both traditions:</strong> Many people enjoy a physical <strong>LEGO Friends advent calendar 2026</strong> at home while also sharing a free digital calendar so long-distance friends can leave daily surprises.</li>
+        <li><strong>Shipping &amp; distance:</strong> A physical box must be bought ahead of time and mailed if your recipient lives in another city or country. An online winter house on <a href="/">Advent With Friends</a> is ready in 30 seconds and works across every time zone.</li>
+        <li><strong>Who prepares the surprises:</strong> Retail boxes come pre-packed from a factory with identical pieces. A collaborative online calendar is filled by your actual friends, roommates, or family with memories and inside jokes.</li>
+        <li><strong>Group participation:</strong> A boxed set is usually a one-to-one gift. One shared link lets an entire group chat claim empty windows and surprise the same person all month.</li>
+        <li><strong>Easy to combine:</strong> Many families enjoy a physical brick set on the kitchen table while also sharing a free online house so far-away friends can join the countdown.</li>
       </ul>
 
       <h2>When an Online Advent Calendar Is the Better Pick</h2>
       <p>
         Choose a free <strong>advent calendar online</strong> when you want a thoughtful, zero-cost December ritual for college friends, remote coworkers, siblings in different cities, or an active group chat.
-        Even if December has already started, friends can still fill empty windows through December 24—and any earlier date opens right away.
+        Even if December has already started, friends can still fill empty windows through December 24 in the calendar’s timezone—and any earlier date opens right away.
       </p>
 
       <h2>Create Your Free 2026 Winter House in 30 Seconds</h2>

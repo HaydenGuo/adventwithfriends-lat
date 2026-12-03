@@ -274,6 +274,9 @@ function renderMessagesPage() {
 
   return `<section class="paper-section">
   <div class="container">
+    <nav class="awf-breadcrumb" aria-label="Breadcrumb" style="font-size: 0.86rem; color: var(--paper-ink-muted); margin-bottom: 12px;">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Advent Calendar Messages</span>
+    </nav>
     <p style="font-weight: 600; color: var(--paper-accent); margin-bottom: 8px;">Copy-Ready Inspiration</p>
     <h1>24 Advent Calendar Messages for Friends</h1>
     <p>Stuck staring at a blank December window? Every note below fits neatly within our 200-character limit. Copy one as-is or tweak it with your own inside details.</p>
@@ -284,7 +287,16 @@ function renderMessagesPage() {
 
     ${groupsHtml}
 
-    <div class="paper-card" style="margin-top: 40px; text-align: center;">
+    <div class="paper-card" style="margin-top: 36px;">
+      <h2>How to Personalize Advent Calendar Messages for Friends</h2>
+      <ul>
+        <li><strong>Anchor it to one shared memory:</strong> Swap generic holiday lines for a specific trip, rainy walk, late-night snack, or class you survived together.</li>
+        <li><strong>Drop in a nickname or inside detail:</strong> Changing two or three words—like their favorite coffee order or a running joke—makes a template feel unmistakably yours.</li>
+        <li><strong>Keep it crisp (under 200 characters):</strong> Short, warm notes read cleanly inside each December window and leave room for a quick sign-off.</li>
+      </ul>
+    </div>
+
+    <div class="paper-card" style="margin-top: 28px; text-align: center;">
       <h2>Ready to gather notes from your own circle?</h2>
       <p>Set up a 24-window winter house in under a minute and share it with your friends—completely free.</p>
       <a class="btn awf-btn-paper-primary" href="/">Build your own winter house</a>
@@ -446,8 +458,8 @@ function renderTermsPage() {
 
 function renderCalendarPage() {
   const fallbackHtml = `  <div class="awf-panel">
-    <p class="awf-lead">Loading this calendar’s 24 winter windows and timezone schedule…</p>
-    <p>Looking for a different house? <a href="/code">Enter a 10-character code</a> or <a href="/">create your own winter house</a>.</p>
+    <p class="awf-lead">Open a friend’s original invite link to load their 24-window winter house, or <a href="/code">Enter a 10-character code</a> to jump straight in.</p>
+    <p>Do not have a link yet? <a href="/">Create your own winter house</a> in under a minute.</p>
     <noscript><p class="awf-alert awf-alert-warn">JavaScript is required to view windows, leave notes, and unlock December doors.</p></noscript>
   </div>`;
 
@@ -456,7 +468,7 @@ function renderCalendarPage() {
     <div class="container">
       <div style="margin-bottom: 16px;">
         <h1 style="color: #FBF7F0;">Open an Advent Calendar</h1>
-        <p style="color: #EEDCC9; margin: 0;">Pick any dark window to leave a surprise note, or open glowing doors whose December date has arrived.</p>
+        <p style="color: #EEDCC9; margin: 0;">Pick any empty window to leave a surprise note through December 24 in the calendar’s timezone. After a window’s December date arrives, the calendar owner can read it; writers can review their own notes from the same browser, while other visitors’ messages stay private.</p>
       </div>
       ${toolMount('awf-calendar', 'calendar', fallbackHtml)}
       <script type="application/json" id="awf-messages-data">${safeJsonScript({ categories: MESSAGE_GROUPS })}</script>
@@ -525,7 +537,7 @@ function renderRecoverPage() {
       </article>
       <article class="paper-card">
         <h2>Only trying to visit a friend’s house?</h2>
-        <p>You do not need a recovery code to view unlocked doors or write a note. Head to <a href="/code">open a calendar with a code</a> using your friend’s 10-character share code instead.</p>
+        <p>You do not need a recovery code to fill an empty window (through December 24 in the calendar’s timezone) or to review notes you wrote from the same browser. Only the calendar owner can read other friends’ unlocked messages. Head to <a href="/code">open a calendar with a code</a> using your friend’s 10-character share code instead.</p>
       </article>
     </div>
   </div>
@@ -625,6 +637,14 @@ export function renderAllPages({
       title = '24 Advent Calendar Messages for Friends';
       description =
         'Copy-ready advent calendar messages for friends across memories, inside jokes, gratitude, and holiday wishes—all under 200 characters.';
+      schema = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: 'Advent Calendar Messages', item: `${origin}/advent-calendar-messages` },
+        ],
+      };
       bodyHtml = renderMessagesPage();
     } else if (entry.path === '/blog') {
       title = 'Blog | Advent With Friends';
