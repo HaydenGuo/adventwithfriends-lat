@@ -51,6 +51,8 @@ function unescapeAttr(value) {
 }
 
 function extractPage(source, entry) {
+  const htmlLangMatch = source.match(/<html\s+[^>]*lang="([^"]+)"/i);
+  const pageLang = htmlLangMatch ? unescapeAttr(htmlLangMatch[1]) : 'en';
   const headMatch = matchOne(source, /<head>([\s\S]*?)<\/head>/i, `head in ${entry.path}`);
   const bodyMatch = matchOne(source, /<body([^>]*)>([\s\S]*?)<\/body>/i, `body in ${entry.path}`);
   const titleMatch = matchOne(headMatch[1], /<title>([\s\S]*?)<\/title>/i, `title in ${entry.path}`);
@@ -66,7 +68,7 @@ function extractPage(source, entry) {
 
   for (const match of headContent.matchAll(/<link\b[^>]*>/gi)) {
     const tag = match[0];
-    if (/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(tag)) {
+    if (/fonts\.googleapis\.com|fonts\.gstatic\.com|rel="alternate"\s+hreflang=/i.test(tag)) {
       extraHeadLines.push(tag);
     }
   }
@@ -138,7 +140,7 @@ function extractPage(source, entry) {
     tool: entry.toolKey || '',
     status: 'ready',
     content: {
-      language: 'en',
+      language: pageLang,
       image: ogImageMatch ? unescapeAttr(ogImageMatch[1]) : '',
       ...(publishedDate ? { published: publishedDate, modified: publishedDate } : {}),
       ...(authorName ? { author: authorName } : {}),
@@ -229,8 +231,9 @@ export function exportMigration(projectRoot = root) {
     if (tool) tools.push(tool);
   }
 
+  const expectedTools = PAGES.filter((entry) => Boolean(entry.toolKey)).length;
   assert.equal(new Set(pages.map((p) => p.path)).size, pages.length, 'Duplicate page path in export');
-  assert.equal(tools.length, 4, 'Expected exactly 4 tools (awf-home, awf-calendar, awf-code, awf-recover)');
+  assert.equal(tools.length, expectedTools, `Expected exactly ${expectedTools} tools`);
 
   const theme = {
     'advent.html': nativeTemplate,

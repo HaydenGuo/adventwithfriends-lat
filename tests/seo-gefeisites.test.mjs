@@ -6,6 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ALL_MESSAGES, MESSAGE_GROUPS } from '../src/data/messages.mjs';
 import { BLOG_POSTS } from '../src/data/blog.mjs';
+import { LOCALE_BY_CODE, NON_DEFAULT_LOCALES } from '../src/data/locales/index.mjs';
 import { PAGES } from '../src/pages/render.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -56,14 +57,19 @@ test('messages data provides 4 groups x 6 warm notes <= 180 chars', () => {
   }
 });
 
-test('all 13 HTML files exist in dist with valid HTTP-ready structure', () => {
-  assert.equal(PAGES.length, 13);
+test('all HTML files exist in dist with valid HTTP-ready structure', () => {
+  const expectedPages = 13 + NON_DEFAULT_LOCALES.length * 2;
+  assert.equal(PAGES.length, expectedPages);
   for (const page of PAGES) {
     const filePath = distHtmlPath(page.path);
     assert(fs.existsSync(filePath), `Missing built HTML: ${filePath}`);
     const html = fs.readFileSync(filePath, 'utf8');
+    const expectedLang = (LOCALE_BY_CODE[page.locale || 'en'] || LOCALE_BY_CODE.en).htmlLang;
     assert(html.startsWith('<!DOCTYPE html>'), `Missing DOCTYPE on ${page.path}`);
-    assert(/<html lang="en">/i.test(html), `Missing <html lang="en"> on ${page.path}`);
+    assert(
+      html.includes(`<html lang="${expectedLang}">`),
+      `Missing <html lang="${expectedLang}"> on ${page.path}`,
+    );
     assert(/<title>[^<]+<\/title>/i.test(html), `Missing <title> on ${page.path}`);
     assert(/<meta\s+name="description"\s+content="[^"]+"/i.test(html), `Missing description on ${page.path}`);
     assert(/<h1[^>]*>[\s\S]+?<\/h1>/i.test(html), `Missing <h1> on ${page.path}`);
@@ -86,13 +92,14 @@ test('home page matches exact Title, H1, and Meta Description', () => {
   assert(html.includes('data-gf-mode="home"'));
 });
 
-test('10 public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
+test('public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
   const publicPages = PAGES.filter((p) => !p.noindex);
-  assert.equal(publicPages.length, 10);
+  const expectedPublic = 10 + NON_DEFAULT_LOCALES.length * 2;
+  assert.equal(publicPages.length, expectedPublic);
 
   const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 10);
+  assert.equal(locs.length, expectedPublic);
 
   const expectedUrls = publicPages.map((p) => (p.path === '/' ? `${origin}/` : `${origin}${p.path}`));
   assert.deepEqual(new Set(locs), new Set(expectedUrls));
@@ -171,7 +178,10 @@ test('Blog consolidates Help with stable anchors and a permanent redirect', () =
   for (const page of PAGES) {
     const html = readDistHtml(page.path);
     const nav = html.match(/<nav id="awf-site-nav"[\s\S]*?<\/nav>/)?.[0];
-    assert(nav?.includes('>Blog</a>'), `Missing Blog navigation: ${page.path}`);
+    assert(nav?.includes('href="/blog"'), `Missing Blog navigation link: ${page.path}`);
+    if ((page.locale || 'en') === 'en') {
+      assert(nav?.includes('>Blog</a>'), `Missing Blog navigation: ${page.path}`);
+    }
     assert(!/href="\/help(?:["#?])/.test(html), `Old Help link remains: ${page.path}`);
     assert(!nav.includes('>Guides</a>') && !nav.includes('>Help</a>'));
   }
@@ -216,12 +226,20 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
     sha256(JSON.stringify({ pages, tools, theme, redirects, resources: manifest.resources, settings, runtime })),
     manifest.payloadSha256,
   );
+  const expectedPagesCount = 13 + NON_DEFAULT_LOCALES.length * 2;
+  const expectedToolKeys = [
+    'awf-home',
+    ...NON_DEFAULT_LOCALES.map((loc) => `awf-home-${loc.code}`),
+    'awf-calendar',
+    'awf-code',
+    'awf-recover',
+  ];
   assert.equal(manifest.domain, 'adventwithfriends.lat');
-  assert.equal(pages.length, 13);
-  assert.equal(tools.length, 4);
+  assert.equal(pages.length, expectedPagesCount);
+  assert.equal(tools.length, expectedToolKeys.length);
   assert.deepEqual(
     tools.map((t) => t.key),
-    ['awf-home', 'awf-calendar', 'awf-code', 'awf-recover'],
+    expectedToolKeys,
   );
 
   assert(Buffer.byteLength(theme['style.css'], 'utf8') <= 300_000);
@@ -245,4 +263,39 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
   assert.equal(settings.owner_name, 'Advent With Friends');
   assert.equal(settings.viewport_fit, 'cover');
   assert.equal(settings.rss, true);
+});
+
+test('localized pages have reciprocal hreflang links and 24 culturally localized notes <= 200 chars', () => {
+  const exportedPages = JSON.parse(fs.readFileSync(path.join(migrationDir, 'pages.json'), 'utf8'));
+  const homeGroup = ['/', ...NON_DEFAULT_LOCALES.map((loc) => `/${loc.code}`)];
+  const msgGroup = ['/advent-calendar-messages', ...NON_DEFAULT_LOCALES.map((loc) => `/${loc.code}/advent-calendar-messages`)];
+
+  for (const group of [homeGroup, msgGroup]) {
+    for (const p of group) {
+      const html = readDistHtml(p);
+      assert(html.includes('hreflang="x-default"'), `Missing x-default hreflang on ${p}`);
+      assert(html.includes('hreflang="en"'), `Missing en hreflang on ${p}`);
+      for (const loc of NON_DEFAULT_LOCALES) {
+        const expectedHref = p.includes('advent-calendar-messages')
+          ? `${origin}/${loc.code}/advent-calendar-messages`
+          : `${origin}/${loc.code}`;
+        assert(
+          html.includes(`hreflang="${loc.htmlLang}" href="${expectedHref}"`),
+          `Missing reciprocal ${loc.htmlLang} hreflang on ${p}`,
+        );
+      }
+      const exported = exportedPages.find((item) => item.path === p);
+      assert(exported, `Missing exported page ${p}`);
+      assert(exported.content.extraHead.includes('hreflang="x-default"'), `Missing exported hreflang on ${p}`);
+    }
+  }
+
+  for (const loc of NON_DEFAULT_LOCALES) {
+    assert.equal(loc.messagesPage.groups.length, 4, `${loc.code}: expected 4 message groups`);
+    const allNotes = loc.messagesPage.groups.flatMap((g) => g.messages);
+    assert.equal(allNotes.length, 24, `${loc.code}: expected 24 localized messages`);
+    for (const note of allNotes) {
+      assert(note.length > 20 && note.length <= 200, `${loc.code}: note length out of range (${note.length}): ${note}`);
+    }
+  }
 });

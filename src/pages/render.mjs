@@ -1,24 +1,54 @@
 import { BLOG_POSTS } from '../data/blog.mjs';
 import { MESSAGE_GROUPS } from '../data/messages.mjs';
+import {
+  DEFAULT_LOCALE_CODE,
+  LOCALE_BY_CODE,
+  LOCALE_LIST,
+  NON_DEFAULT_LOCALES,
+  buildHreflangLinks,
+  localeHomePath,
+  localeMessagesPath,
+} from '../data/locales/index.mjs';
 import { SHARE_ID_ALPHABET, SHARE_ID_LENGTH } from '../shared/constants.mjs';
 
 export const PAGES = [
-  { path: '/', kind: 'page', noindex: false, toolKey: 'awf-home', mode: 'home' },
-  { path: '/advent-calendar-messages', kind: 'page', noindex: false, toolKey: '', mode: '' },
-  { path: '/blog', kind: 'blog', noindex: false, toolKey: '', mode: '' },
+  { path: '/', kind: 'page', noindex: false, toolKey: 'awf-home', mode: 'home', locale: 'en', pageType: 'home' },
+  { path: '/advent-calendar-messages', kind: 'page', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'messages' },
+  ...NON_DEFAULT_LOCALES.flatMap((loc) => [
+    {
+      path: localeHomePath(loc.code),
+      kind: 'page',
+      noindex: false,
+      toolKey: `awf-home-${loc.code}`,
+      mode: 'home',
+      locale: loc.code,
+      pageType: 'home',
+    },
+    {
+      path: localeMessagesPath(loc.code),
+      kind: 'page',
+      noindex: false,
+      toolKey: '',
+      mode: '',
+      locale: loc.code,
+      pageType: 'messages',
+    },
+  ]),
+  { path: '/blog', kind: 'blog', noindex: false, toolKey: '', mode: '', locale: 'en' },
   ...BLOG_POSTS.map((post) => ({
     path: `/blog/${post.slug}`,
     kind: 'post',
     noindex: false,
     toolKey: '',
     mode: '',
+    locale: 'en',
     postSlug: post.slug,
   })),
-  { path: '/privacy-policy', kind: 'legal', noindex: false, toolKey: '', mode: '' },
-  { path: '/terms', kind: 'legal', noindex: false, toolKey: '', mode: '' },
-  { path: '/calendar', kind: 'tool', noindex: true, toolKey: 'awf-calendar', mode: 'calendar' },
-  { path: '/code', kind: 'tool', noindex: true, toolKey: 'awf-code', mode: 'code' },
-  { path: '/recover', kind: 'tool', noindex: true, toolKey: 'awf-recover', mode: 'recover' },
+  { path: '/privacy-policy', kind: 'legal', noindex: false, toolKey: '', mode: '', locale: 'en' },
+  { path: '/terms', kind: 'legal', noindex: false, toolKey: '', mode: '', locale: 'en' },
+  { path: '/calendar', kind: 'tool', noindex: true, toolKey: 'awf-calendar', mode: 'calendar', locale: 'en' },
+  { path: '/code', kind: 'tool', noindex: true, toolKey: 'awf-code', mode: 'code', locale: 'en' },
+  { path: '/recover', kind: 'tool', noindex: true, toolKey: 'awf-recover', mode: 'recover', locale: 'en' },
 ];
 
 function escapeHtml(value) {
@@ -39,18 +69,25 @@ function canonicalUrl(origin, pagePath) {
   return pagePath === '/' ? `${cleanOrigin}/` : `${cleanOrigin}${pagePath}`;
 }
 
-function winterHouseHeroSvg() {
+function winterHouseHeroSvg(loc = null) {
   const lights = Array.from({ length: 22 }, () => '<span class="awf-fairy-light"></span>').join('');
-  const sampleNames = { 1: 'Maya', 3: 'Sam', 4: 'Lin', 7: 'Theo', 11: 'Nora', 14: 'Jules', 19: 'Kai', 24: 'Bea' };
+  const sampleNames = loc
+    ? loc.home.sampleNames
+    : { 1: 'Maya', 3: 'Sam', 4: 'Lin', 7: 'Theo', 11: 'Nora', 14: 'Jules', 19: 'Kai', 24: 'Bea' };
+  const dayPrefix = loc ? loc.home.dayLabelPrefix : 'Dec';
+  const houseAria = loc ? loc.home.housePreviewAria : 'Brick Dusk winter house preview with 24 windows';
+  const houseTitle = loc ? loc.home.housePreviewTitle : 'Your Winter House (Preview)';
+  const litPill = loc ? loc.home.litPill : '8 / 24 windows lit';
   const windows = Array.from({ length: 24 }, (_, idx) => {
     const day = idx + 1;
     const sender = sampleNames[day];
     if (sender) {
-      return `<div class="awf-window awf-window--unlocked" aria-hidden="true"><div class="awf-window-frame"><span class="awf-window-day">${day}</span><span class="awf-window-picture"></span></div><span class="awf-window-label">${sender}</span></div>`;
+      return `<div class="awf-window awf-window--unlocked" aria-hidden="true"><div class="awf-window-frame"><span class="awf-window-day">${day}</span><span class="awf-window-picture"></span></div><span class="awf-window-label">${escapeHtml(sender)}</span></div>`;
     }
-    return `<div class="awf-window awf-window--empty" aria-hidden="true"><div class="awf-window-frame"><span class="awf-window-day">${day}</span></div><span class="awf-window-label">Dec ${day}</span></div>`;
+    const dayText = dayPrefix.endsWith('/') || dayPrefix.endsWith('月') ? `${dayPrefix}${day}` : `${dayPrefix} ${day}`;
+    return `<div class="awf-window awf-window--empty" aria-hidden="true"><div class="awf-window-frame"><span class="awf-window-day">${day}</span></div><span class="awf-window-label">${escapeHtml(dayText)}</span></div>`;
   }).join('');
-  return `<div class="awf-house" aria-label="Brick Dusk winter house preview with 24 windows">
+  return `<div class="awf-house" aria-label="${escapeHtml(houseAria)}">
   <div class="awf-roof">
     <svg class="awf-roof-svg" viewBox="0 0 760 54" preserveAspectRatio="none" aria-hidden="true">
       <rect x="610" y="6" width="36" height="28" rx="2" fill="var(--awf-roof)"/>
@@ -64,20 +101,43 @@ function winterHouseHeroSvg() {
   </div>
   <div class="awf-facade">
     <div class="awf-facade-plaque">
-      <h2 class="awf-house-title">Your Winter House (Preview)</h2>
-      <span class="awf-lit-pill">8 / 24 windows lit</span>
+      <h2 class="awf-house-title">${escapeHtml(houseTitle)}</h2>
+      <span class="awf-lit-pill">${escapeHtml(litPill)}</span>
     </div>
     <div class="awf-windows-grid">${windows}</div>
   </div>
 </div>`;
 }
 
-function renderHeader(currentPath) {
+function renderLanguageSwitcher(localeCode, pageType) {
+  const active = LOCALE_BY_CODE[localeCode] || LOCALE_BY_CODE[DEFAULT_LOCALE_CODE];
+  const ariaLabel = active.nav ? active.nav.langAria : 'Choose language';
+  const items = LOCALE_LIST.map((loc) => {
+    const href = pageType === 'messages' ? localeMessagesPath(loc.code) : localeHomePath(loc.code);
+    const isCurrent = loc.code === active.code;
+    return `<a href="${href}" class="awf-lang-option${isCurrent ? ' is-current' : ''}" data-awf-set-lang="${escapeHtml(loc.code)}" hreflang="${escapeHtml(loc.htmlLang)}"${isCurrent ? ' aria-current="true"' : ''}><span class="awf-lang-code">${escapeHtml(loc.shortLabel)}</span><span class="awf-lang-name">${escapeHtml(loc.nativeName)}</span><span class="awf-lang-region">${escapeHtml(loc.regionLabel)}</span></a>`;
+  }).join('\n          ');
+
+  return `<div class="awf-lang-picker" data-awf-lang-picker>
+        <button type="button" class="awf-lang-btn" aria-expanded="false" aria-haspopup="menu" aria-label="${escapeHtml(ariaLabel)}">
+          <span class="awf-lang-globe" aria-hidden="true">&#127760;</span>
+          <span>${escapeHtml(active.shortLabel)}</span>
+        </button>
+        <div class="awf-lang-menu" role="menu" hidden>
+          ${items}
+        </div>
+      </div>`;
+}
+
+function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, pageType = '') {
+  const loc = localeCode !== DEFAULT_LOCALE_CODE ? LOCALE_BY_CODE[localeCode] : null;
+  const homeHref = localeHomePath(localeCode);
+  const messagesHref = localeMessagesPath(localeCode);
   const nav = [
-    { href: '/', label: 'Create a Calendar', isCta: true },
-    { href: '/code', label: 'Enter Code' },
-    { href: '/advent-calendar-messages', label: 'Messages' },
-    { href: '/blog', label: 'Blog' },
+    { href: homeHref, label: loc ? loc.nav.create : 'Create a Calendar', isCta: true },
+    { href: '/code', label: loc ? loc.nav.enterCode : 'Enter Code' },
+    { href: messagesHref, label: loc ? loc.nav.messages : 'Messages' },
+    { href: '/blog', label: loc ? loc.nav.blog : 'Blog' },
   ];
   const links = nav
     .map((item) => {
@@ -89,36 +149,47 @@ function renderHeader(currentPath) {
 
   return `<header class="site-header">
     <div class="site-header-inner">
-      <a class="site-brand" href="/">
+      <a class="site-brand" href="${homeHref}">
         <span class="awf-brand-mark" aria-hidden="true"><span class="awf-brand-pane"></span></span>
         <span>Advent With Friends</span>
       </a>
-      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="awf-site-nav" aria-label="Toggle navigation">Menu</button>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="awf-site-nav" aria-label="Toggle navigation">${escapeHtml(loc ? loc.nav.menu : 'Menu')}</button>
       <nav id="awf-site-nav" class="site-nav" aria-label="Main navigation">
         ${links}
       </nav>
-      <button type="button" class="awf-login-btn" data-awf-login="google" aria-haspopup="dialog">Log in</button>
+      ${renderLanguageSwitcher(localeCode, pageType)}
+      <button type="button" class="awf-login-btn" data-awf-login="google" aria-haspopup="dialog">${escapeHtml(loc ? loc.nav.login : 'Log in')}</button>
     </div>
   </header>`;
 }
 
-function renderFooter(siteConfig) {
+function renderFooter(siteConfig, localeCode = DEFAULT_LOCALE_CODE, pageType = '') {
+  const loc = localeCode !== DEFAULT_LOCALE_CODE ? LOCALE_BY_CODE[localeCode] : null;
+  const homeHref = localeHomePath(localeCode);
+  const messagesHref = localeMessagesPath(localeCode);
+  const langLinks = LOCALE_LIST.map((item) => {
+    const href = pageType === 'messages' ? localeMessagesPath(item.code) : localeHomePath(item.code);
+    const active = item.code === localeCode;
+    return `<a href="${href}" data-awf-set-lang="${escapeHtml(item.code)}" hreflang="${escapeHtml(item.htmlLang)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(item.nativeName)}</a>`;
+  }).join(' &middot; ');
+
   return `<footer class="site-footer">
     <div class="site-footer-inner">
       <div>
         <strong>${escapeHtml(siteConfig.brandName)}</strong>
-        <p>24 winter windows for your friends to fill — 100% free, no sign-up required. Questions or takedowns: <a href="mailto:${escapeHtml(siteConfig.contactEmail)}">${escapeHtml(siteConfig.contactEmail)}</a></p>
+        <p>${escapeHtml(loc ? loc.footer.tagline : '24 winter windows for your friends to fill — 100% free, no sign-up required. Questions or takedowns:')} <a href="mailto:${escapeHtml(siteConfig.contactEmail)}">${escapeHtml(siteConfig.contactEmail)}</a></p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">
-        <a href="/">Create</a>
-        <a href="/code">Enter Code</a>
-        <a href="/recover">Owner Recovery</a>
-        <a href="/advent-calendar-messages">Messages</a>
-        <a href="/blog/how-our-online-advent-calendar-works">Help</a>
-        <a href="/blog">Blog</a>
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/terms">Terms of Service</a>
+        <a href="${homeHref}">${escapeHtml(loc ? loc.footer.create : 'Create')}</a>
+        <a href="/code">${escapeHtml(loc ? loc.footer.enterCode : 'Enter Code')}</a>
+        <a href="/recover">${escapeHtml(loc ? loc.footer.recover : 'Owner Recovery')}</a>
+        <a href="${messagesHref}">${escapeHtml(loc ? loc.footer.messages : 'Messages')}</a>
+        <a href="/blog/how-our-online-advent-calendar-works">${escapeHtml(loc ? loc.footer.help : 'Help')}</a>
+        <a href="/blog">${escapeHtml(loc ? loc.footer.blog : 'Blog')}</a>
+        <a href="/privacy-policy">${escapeHtml(loc ? loc.footer.privacy : 'Privacy Policy')}</a>
+        <a href="/terms">${escapeHtml(loc ? loc.footer.terms : 'Terms of Service')}</a>
       </nav>
+      <div class="footer-langs" aria-label="Languages">${langLinks}</div>
       <div>&copy; ${escapeHtml(siteConfig.year)} ${escapeHtml(siteConfig.brandName)}</div>
     </div>
   </footer>`;
@@ -544,6 +615,184 @@ function renderRecoverPage() {
 </section>`;
 }
 
+function renderLocalizedHomePage(loc) {
+  const h = loc.home;
+  const t = loc.themes;
+  const toolKey = `awf-home-${loc.code}`;
+  const messagesHref = localeMessagesPath(loc.code);
+  const fallbackHtml = `  <section class="awf-scene" data-theme="brick">
+    <div class="awf-container">
+      <div class="awf-scene-inner awf-scene-inner--home">
+        <div class="awf-panel">
+          <p class="awf-eyebrow">${escapeHtml(h.eyebrow)}</p>
+          <h1>${escapeHtml(h.h1)}</h1>
+          <p class="awf-lead">${escapeHtml(h.lead)}</p>
+          <div class="awf-form-stack" aria-label="${escapeHtml(h.createBtn)}">
+            <div>
+              <label class="awf-label" for="awf-ssr-name">${escapeHtml(h.nameLabel)}</label>
+              <input id="awf-ssr-name" class="awf-input" type="text" placeholder="${escapeHtml(h.namePlaceholder)}" disabled>
+            </div>
+            <div>
+              <span class="awf-label">${escapeHtml(h.facadeLabel)}</span>
+              <div class="awf-theme-chips">
+                <span class="awf-theme-chip is-selected"><span class="awf-swatches"><span style="background:#2A2633"></span><span style="background:#6E352C"></span><span style="background:#EEDCC9"></span></span><span>${escapeHtml(t.brick.name)}</span></span>
+                <span class="awf-theme-chip"><span class="awf-swatches"><span style="background:#172620"></span><span style="background:#4A3528"></span><span style="background:#DDE6DD"></span></span><span>${escapeHtml(t.pine.name)}</span></span>
+                <span class="awf-theme-chip"><span class="awf-swatches"><span style="background:#232C38"></span><span style="background:#4F5D6B"></span><span style="background:#E6ECF2"></span></span><span>${escapeHtml(t.frost.name)}</span></span>
+              </div>
+            </div>
+            <div>
+              <label class="awf-label" for="awf-ssr-tz">${escapeHtml(h.timezoneLabel)}</label>
+              <select id="awf-ssr-tz" class="awf-select" disabled><option>${escapeHtml(loc.defaultTimezone)}</option></select>
+            </div>
+            <button type="button" class="awf-btn awf-btn-primary awf-btn-full" disabled>${escapeHtml(h.createBtn)}</button>
+          </div>
+          <div class="awf-sub-links">
+            <a href="/code">${escapeHtml(h.haveCode)}</a>
+            <a href="/recover">${escapeHtml(h.recoverLink)}</a>
+          </div>
+          <noscript><p class="awf-alert awf-alert-warn" style="margin-top: 14px;">${escapeHtml(h.noscript)}</p></noscript>
+        </div>
+        ${winterHouseHeroSvg(loc)}
+      </div>
+    </div>
+  </section>`;
+
+  const stepIcons = [
+    '<svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><path d="M10 21 L20 12 L30 21 V31 H10 Z" fill="#6E352C"/><path d="M16 31 V23 A4 4 0 0 1 24 23 V31 Z" fill="#F6C36B"/></svg>',
+    '<svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><rect x="8" y="14" width="24" height="12" rx="4" fill="#6E352C" stroke="#F6C36B" stroke-width="1.5"/><text x="20" y="23" text-anchor="middle" font-family="monospace" font-size="9" fill="#F6C36B">7K4M</text></svg>',
+    '<svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><path d="M13 30 V18 A7 7 0 0 1 27 18 V30 Z" fill="#F6C36B" stroke="#EEDCC9" stroke-width="2"/></svg>',
+    '<svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><rect x="9" y="11" width="22" height="20" rx="3" fill="#6E352C" stroke="#EEDCC9" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-weight="700" fill="#F6C36B">14</text></svg>',
+  ];
+
+  const stepsHtml = h.steps
+    .map(
+      (step, idx) => `<article class="paper-card">
+        <div aria-hidden="true" style="margin-bottom: 12px;">
+          ${stepIcons[idx] || stepIcons[0]}
+        </div>
+        <h3>${escapeHtml(step.title)}</h3>
+        <p>${escapeHtml(step.body)}</p>
+      </article>`,
+    )
+    .join('\n      ');
+
+  const sampleLinksHtml = h.sampleLinks
+    .map((item) => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.text)} &rarr;</a>`)
+    .join('\n        ');
+
+  const faqsHtml = h.faqs
+    .map((faq) => {
+      const answerHtml = faq.a
+        ? escapeHtml(faq.a)
+        : `${escapeHtml(faq.aPrefix)}<a href="${escapeHtml(faq.aLink1Href)}">${escapeHtml(faq.aLink1Text)}</a>${escapeHtml(faq.aMid)}<a href="${escapeHtml(faq.aLink2Href)}">${escapeHtml(faq.aLink2Text)}</a>${escapeHtml(faq.aSuffix)}`;
+      return `    <h3>${escapeHtml(faq.q)}</h3>\n    <p>${answerHtml}</p>`;
+    })
+    .join('\n');
+
+  return `${toolMount(toolKey, 'home', fallbackHtml)}
+
+<section class="paper-section" aria-labelledby="how-it-works-heading">
+  <div class="container">
+    <h2 id="how-it-works-heading">${escapeHtml(h.howHeading)}</h2>
+    <p>${escapeHtml(h.howSub)}</p>
+    <div class="cards-grid">
+      ${stepsHtml}
+    </div>
+
+    <div class="paper-card" style="margin-top: 28px;" aria-labelledby="sample-window-heading">
+      <p class="awf-badge awf-badge-amber" style="display: inline-block; margin-bottom: 10px;">${escapeHtml(h.sampleBadge)}</p>
+      <h2 id="sample-window-heading">${escapeHtml(h.sampleHeading)}</h2>
+      <div class="awf-stationery" style="margin: 16px 0;">
+        <p class="awf-stationery-message">${escapeHtml(h.sampleQuote)}</p>
+        <p class="awf-stationery-from">${h.sampleFrom}</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+        ${sampleLinksHtml}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper-section" aria-labelledby="about-calendar-heading">
+  <div class="container prose">
+    <h2 id="about-calendar-heading">${escapeHtml(h.aboutHeading)}</h2>
+    <p>${escapeHtml(h.aboutP1)}</p>
+    <p>${escapeHtml(h.aboutP2)}</p>
+
+    <h2>${escapeHtml(h.startHeading)}</h2>
+    <p>${escapeHtml(h.startP1)}</p>
+    <p>${escapeHtml(h.startP2)}</p>
+
+    <h2>${escapeHtml(h.writeHeading)}</h2>
+    <p>${escapeHtml(h.writeP1)}</p>
+    <p>${escapeHtml(h.writeP2Prefix)}<a href="${messagesHref}">${escapeHtml(h.writeP2LinkText)}</a>${escapeHtml(h.writeP2Suffix)}</p>
+
+    <h2>${escapeHtml(h.openHeading)}</h2>
+    <p>${escapeHtml(h.openP1)}</p>
+    <p>${escapeHtml(h.openP2)}</p>
+
+    <h2>${escapeHtml(h.faqHeading)}</h2>
+${faqsHtml}
+  </div>
+</section>`;
+}
+
+function renderLocalizedMessagesPage(loc) {
+  const m = loc.messagesPage;
+  const homeHref = localeHomePath(loc.code);
+  const groupsHtml = m.groups
+    .map(
+      (group) => `<section id="${escapeHtml(group.id)}" style="margin-top: 36px;">
+    <h2>${escapeHtml(group.title)}</h2>
+    <p>${escapeHtml(group.description)}</p>
+    <div class="messages-grid">
+      ${group.messages
+        .map(
+          (msg, idx) => `<article class="message-card">
+        <p>${escapeHtml(msg)}</p>
+        <div class="message-card-footer">
+          <span class="awf-mono" style="font-size: 0.8rem; color: var(--paper-ink-muted);">${msg.length}/200 ${escapeHtml(m.charsUnit)}</span>
+          <button type="button" class="btn btn-secondary awf-btn-sm copy-btn" data-copy-text="${escapeHtml(msg)}" data-copied-label="${escapeHtml(m.copiedBtn)}" aria-label="${escapeHtml(m.copyBtn)} ${escapeHtml(group.title)} ${idx + 1}">${escapeHtml(m.copyBtn)}</button>
+        </div>
+      </article>`,
+        )
+        .join('\n      ')}
+    </div>
+  </section>`,
+    )
+    .join('\n\n');
+
+  return `<section class="paper-section">
+  <div class="container">
+    <nav class="awf-breadcrumb" aria-label="Breadcrumb" style="font-size: 0.86rem; color: var(--paper-ink-muted); margin-bottom: 12px;">
+      <a href="${homeHref}">${escapeHtml(m.breadcrumbHome)}</a> <span aria-hidden="true">/</span> <span aria-current="page">${escapeHtml(m.breadcrumbCurrent)}</span>
+    </nav>
+    <p style="font-weight: 600; color: var(--paper-accent); margin-bottom: 8px;">${escapeHtml(m.eyebrow)}</p>
+    <h1>${escapeHtml(m.h1)}</h1>
+    <p>${escapeHtml(m.intro1)}</p>
+    <p>${escapeHtml(m.intro2Prefix)}<a href="/code">${escapeHtml(m.intro2LinkText)}</a>${escapeHtml(m.intro2Suffix)}</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;" aria-label="${escapeHtml(m.breadcrumbCurrent)}">
+      ${m.groups.map((g) => `<a class="btn btn-secondary awf-btn-sm" href="#${escapeHtml(g.id)}">${escapeHtml(g.title)}</a>`).join('\n      ')}
+    </div>
+
+    ${groupsHtml}
+
+    <div class="paper-card" style="margin-top: 36px;">
+      <h2>${escapeHtml(m.tipsHeading)}</h2>
+      <ul>
+        ${m.tips.map((tip) => `<li>${tip}</li>`).join('\n        ')}
+      </ul>
+    </div>
+
+    <div class="paper-card" style="margin-top: 28px; text-align: center;">
+      <h2>${escapeHtml(m.ctaHeading)}</h2>
+      <p>${escapeHtml(m.ctaBody)}</p>
+      <a class="btn awf-btn-paper-primary" href="${homeHref}">${escapeHtml(m.ctaBtn)}</a>
+    </div>
+  </div>
+</section>`;
+}
+
 function buildHead({
   title,
   description,
@@ -556,6 +805,7 @@ function buildHead({
   cssFilename,
   scriptFilename,
   runtimeFilename,
+  hreflangLinks,
   schema,
 }) {
   const lines = [
@@ -566,6 +816,15 @@ function buildHead({
     noindex
       ? '<meta name="robots" content="noindex, nofollow">'
       : `<link rel="canonical" href="${escapeHtml(canonical)}">`,
+  ];
+
+  if (!noindex && Array.isArray(hreflangLinks) && hreflangLinks.length > 0) {
+    for (const item of hreflangLinks) {
+      lines.push(`<link rel="alternate" hreflang="${escapeHtml(item.hreflang)}" href="${escapeHtml(item.href)}">`);
+    }
+  }
+
+  lines.push(
     '<meta property="og:site_name" content="Advent With Friends">',
     `<meta property="og:type" content="${escapeHtml(ogType || 'website')}">`,
     `<meta property="og:title" content="${escapeHtml(ogTitle || title)}">`,
@@ -579,7 +838,7 @@ function buildHead({
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">',
     `<link rel="stylesheet" href="/${escapeHtml(cssFilename)}">`,
     `<script defer src="/${escapeHtml(scriptFilename)}"></script>`,
-  ];
+  );
 
   if (runtimeFilename) {
     lines.push(`<script defer src="/${escapeHtml(runtimeFilename)}"></script>`);
@@ -592,19 +851,23 @@ function buildHead({
   return lines.join('\n  ');
 }
 
-function buildDocument({ headHtml, bodyHtml, currentPath, siteConfig, mode }) {
-  const bodyAttr = mode ? ` data-awf-page="${escapeHtml(mode)}"` : '';
+function buildDocument({ headHtml, bodyHtml, currentPath, siteConfig, mode, localeCode = DEFAULT_LOCALE_CODE, pageType = '' }) {
+  const loc = LOCALE_BY_CODE[localeCode] || LOCALE_BY_CODE[DEFAULT_LOCALE_CODE];
+  const attrs = [];
+  if (mode) attrs.push(`data-awf-page="${escapeHtml(mode)}"`);
+  if (localeCode && localeCode !== DEFAULT_LOCALE_CODE) attrs.push(`data-awf-lang="${escapeHtml(localeCode)}"`);
+  const bodyAttr = attrs.length ? ` ${attrs.join(' ')}` : '';
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escapeHtml(loc.htmlLang)}">
 <head>
   ${headHtml}
 </head>
 <body${bodyAttr}>
-  ${renderHeader(currentPath)}
+  ${renderHeader(currentPath, localeCode, pageType)}
   <main>
     ${bodyHtml}
   </main>
-  ${renderFooter(siteConfig)}
+  ${renderFooter(siteConfig, localeCode, pageType)}
 </body>
 </html>
 `;
@@ -618,8 +881,12 @@ export function renderAllPages({
 }) {
   const origin = (siteConfig?.origin || 'https://adventwithfriends.lat').replace(/\/+$/, '');
   const defaultOgImage = `${origin}/og-winter-windows.svg`;
+  const homeHreflangLinks = buildHreflangLinks(origin, 'home');
+  const messagesHreflangLinks = buildHreflangLinks(origin, 'messages');
 
   const pages = PAGES.map((entry) => {
+    const localeCode = entry.locale || DEFAULT_LOCALE_CODE;
+    const loc = LOCALE_BY_CODE[localeCode] || LOCALE_BY_CODE[DEFAULT_LOCALE_CODE];
     let title = '';
     let description = '';
     let ogTitle = '';
@@ -627,16 +894,19 @@ export function renderAllPages({
     let ogType = 'website';
     let schema = null;
     let bodyHtml = '';
+    let hreflangLinks = null;
 
     if (entry.path === '/') {
       title = 'Free Online Advent Calendar for Friends';
       description =
         'Create a free online Advent calendar, share one link, and let friends leave surprise notes behind 24 doors.';
+      hreflangLinks = homeHreflangLinks;
       bodyHtml = renderHomePage();
     } else if (entry.path === '/advent-calendar-messages') {
       title = '24 Advent Calendar Messages for Friends';
       description =
         'Copy-ready advent calendar messages for friends across memories, inside jokes, gratitude, and holiday wishes—all under 200 characters.';
+      hreflangLinks = messagesHreflangLinks;
       schema = {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -646,6 +916,24 @@ export function renderAllPages({
         ],
       };
       bodyHtml = renderMessagesPage();
+    } else if (localeCode !== DEFAULT_LOCALE_CODE && entry.pageType === 'home') {
+      title = loc.home.title;
+      description = loc.home.description;
+      hreflangLinks = homeHreflangLinks;
+      bodyHtml = renderLocalizedHomePage(loc);
+    } else if (localeCode !== DEFAULT_LOCALE_CODE && entry.pageType === 'messages') {
+      title = loc.messagesPage.title;
+      description = loc.messagesPage.description;
+      hreflangLinks = messagesHreflangLinks;
+      schema = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: loc.messagesPage.breadcrumbHome, item: canonicalUrl(origin, localeHomePath(localeCode)) },
+          { '@type': 'ListItem', position: 2, name: loc.messagesPage.breadcrumbCurrent, item: canonicalUrl(origin, entry.path) },
+        ],
+      };
+      bodyHtml = renderLocalizedMessagesPage(loc);
     } else if (entry.path === '/blog') {
       title = 'Blog | Advent With Friends';
       description =
@@ -705,6 +993,7 @@ export function renderAllPages({
       cssFilename,
       scriptFilename,
       runtimeFilename: entry.toolKey ? runtimeFilename : '',
+      hreflangLinks,
       schema,
     });
 
@@ -714,11 +1003,15 @@ export function renderAllPages({
       currentPath: entry.path,
       siteConfig,
       mode: entry.mode,
+      localeCode,
+      pageType: entry.pageType || '',
     });
 
     return {
       path: entry.path,
       kind: entry.kind,
+      locale: localeCode,
+      htmlLang: loc.htmlLang,
       title,
       description,
       noindex: entry.noindex,

@@ -2610,3 +2610,118 @@ main {
 .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; margin: 18px 0; background: #18141b; border: 1px solid var(--paper-border); }
 .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+/* Language Switcher */
+.awf-lang-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.awf-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--paper-border);
+  border-radius: 999px;
+  background: var(--paper-surface);
+  color: var(--paper-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.awf-lang-btn:hover {
+  background: var(--paper-surface-alt);
+  border-color: var(--paper-ink-muted);
+}
+
+.awf-lang-globe {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.awf-lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  min-width: 228px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.awf-lang-menu[hidden] {
+  display: none;
+}
+
+.awf-lang-option {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--paper-ink);
+  font-size: 0.88rem;
+  transition: background-color 0.12s ease;
+}
+
+.awf-lang-option:hover {
+  background: var(--paper-surface-alt);
+  color: var(--paper-ink);
+}
+
+.awf-lang-option.is-current {
+  background: color-mix(in srgb, var(--paper-accent) 12%, var(--paper-bg));
+  font-weight: 600;
+}
+
+.awf-lang-code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--paper-accent);
+}
+
+.awf-lang-name {
+  white-space: nowrap;
+}
+
+.awf-lang-region {
+  font-size: 0.74rem;
+  color: var(--paper-ink-muted);
+  white-space: nowrap;
+}
+
+.footer-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--paper-ink-muted);
+}
+
+.footer-langs a {
+  color: var(--paper-ink-muted);
+  text-decoration: none;
+}
+
+.footer-langs a:hover,
+.footer-langs a[aria-current="page"] {
+  color: var(--paper-accent);
+  font-weight: 600;
+}
+
+

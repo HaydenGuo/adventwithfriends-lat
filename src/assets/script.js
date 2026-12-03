@@ -109,7 +109,7 @@
       }
 
       copyText(text).then(function () {
-        btn.textContent = 'Copied!';
+        btn.textContent = btn.getAttribute('data-copied-label') || 'Copied!';
         btn.dataset.copied = '1';
         clearTimeout(Number(btn.dataset.awfCopyTimer || 0));
         var timer = setTimeout(function () {
@@ -121,9 +121,55 @@
     });
   }
 
+  function initLanguageSwitcher() {
+    var pickers = document.querySelectorAll('[data-awf-lang-picker]');
+    pickers.forEach(function (picker) {
+      if (picker.dataset.awfLangBound === '1') return;
+      picker.dataset.awfLangBound = '1';
+      var btn = picker.querySelector('.awf-lang-btn');
+      var menu = picker.querySelector('.awf-lang-menu');
+      if (!btn || !menu) return;
+
+      function setOpen(open) {
+        menu.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(menu.hidden);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!menu.hidden && !picker.contains(e.target)) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !menu.hidden) {
+          setOpen(false);
+          btn.focus();
+        }
+      });
+    });
+
+    if (document.documentElement.dataset.awfLangLinksBound !== '1') {
+      document.documentElement.dataset.awfLangLinksBound = '1';
+      document.addEventListener('click', function (e) {
+        var link = e.target && e.target.closest ? e.target.closest('[data-awf-set-lang]') : null;
+        if (!link) return;
+        var code = link.getAttribute('data-awf-set-lang');
+        if (code) {
+          try { localStorage.setItem('awf_lang', code); } catch (_) {}
+        }
+      });
+    }
+  }
+
   function initMessagesReturnBanner() {
     var path = (window.location && window.location.pathname) || '';
-    if (path.indexOf('/advent-calendar-messages') !== 0) return;
+    if (!/^(\/(it|fr|es|de|ja|sv|zh))?\/advent-calendar-messages(?:\/|$)/.test(path)) return;
 
     var raw = '';
     try {
@@ -1363,6 +1409,7 @@
 
   function bootstrap() {
     initMobileNav();
+    initLanguageSwitcher();
     initCopyButtons();
     initMessagesReturnBanner();
     initGoogleLogin();

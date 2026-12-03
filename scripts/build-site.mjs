@@ -3,9 +3,42 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MESSAGE_GROUPS } from '../src/data/messages.mjs';
+import { NON_DEFAULT_LOCALES } from '../src/data/locales/index.mjs';
 import { renderAllPages } from '../src/pages/render.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+
+function buildRuntimeLocalesBundle() {
+  const map = {};
+  for (const loc of NON_DEFAULT_LOCALES) {
+    map[loc.code] = {
+      code: loc.code,
+      defaultTimezone: loc.defaultTimezone,
+      themes: loc.themes,
+      home: {
+        eyebrow: loc.home.eyebrow,
+        h1: loc.home.h1,
+        lead: loc.home.lead,
+        nameLabel: loc.home.nameLabel,
+        namePlaceholder: loc.home.namePlaceholder,
+        facadeLabel: loc.home.facadeLabel,
+        timezoneLabel: loc.home.timezoneLabel,
+        createBtn: loc.home.createBtn,
+        haveCode: loc.home.haveCode,
+        recoverLink: loc.home.recoverLink,
+        dayLabelPrefix: loc.home.dayLabelPrefix,
+        sampleNames: loc.home.sampleNames,
+      },
+      runtime: loc.runtime,
+      messages: loc.messagesPage.groups.map((g) => ({
+        id: g.id,
+        title: g.title,
+        messages: g.messages,
+      })),
+    };
+  }
+  return `globalThis.__AWF_LOCALES__ = ${JSON.stringify(map)};\n`;
+}
 
 function readText(relPath) {
   return fs.readFileSync(path.join(root, relPath), 'utf8');
@@ -28,7 +61,8 @@ export function buildSite(projectRoot = root) {
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(distDir, { recursive: true });
 
-  const runtimeBytes = fs.readFileSync(path.join(projectRoot, 'src/assets/advent-runtime.js'));
+  const runtimeSource = buildRuntimeLocalesBundle() + fs.readFileSync(path.join(projectRoot, 'src/assets/advent-runtime.js'), 'utf8');
+  const runtimeBytes = Buffer.from(runtimeSource, 'utf8');
   const runtimeHash = createHash('sha256').update(runtimeBytes).digest('hex').slice(0, 12);
   const runtimeFilename = `advent-runtime.${runtimeHash}.js`;
 

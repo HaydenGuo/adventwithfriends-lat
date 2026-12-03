@@ -57,7 +57,9 @@
     'America/Denver',
     'America/Los_Angeles',
     'America/Toronto',
+    'America/Montreal',
     'America/Vancouver',
+    'America/Mexico_City',
     'America/Sao_Paulo',
     'Europe/London',
     'Europe/Dublin',
@@ -76,6 +78,65 @@
     'Australia/Sydney',
     'Pacific/Auckland'
   ];
+
+  function getActiveLocale() {
+    var map = globalThis.__AWF_LOCALES__ || {};
+    var bodyLang = document.body && document.body.getAttribute('data-awf-lang');
+    if (bodyLang && map[bodyLang]) return map[bodyLang];
+
+    var htmlLang = (document.documentElement && document.documentElement.getAttribute('lang')) || '';
+    var shortHtml = htmlLang.toLowerCase().split('-')[0];
+    if (shortHtml && shortHtml !== 'en' && map[shortHtml]) return map[shortHtml];
+
+    try {
+      var qp = new URLSearchParams(window.location.search).get('lang');
+      if (qp && map[qp]) return map[qp];
+    } catch (_) {}
+
+    try {
+      var saved = localStorage.getItem('awf_lang');
+      if (saved === 'en') return null;
+      if (saved && map[saved]) return map[saved];
+    } catch (_) {}
+
+    var pathMatch = /^\/(it|fr|es|de|ja|sv|zh)(?:\/|$)/.exec((window.location && window.location.pathname) || '');
+    if (pathMatch && map[pathMatch[1]]) return map[pathMatch[1]];
+
+    return null;
+  }
+
+  function formatRuntimeTemplate(tpl, vars) {
+    if (!vars) return tpl;
+    return String(tpl).replace(/\{(\w+)\}/g, function (_, k) {
+      return vars[k] !== undefined ? String(vars[k]) : '';
+    });
+  }
+
+  function tRuntime(key, fallback, vars) {
+    var loc = getActiveLocale();
+    var tpl = (loc && loc.runtime && loc.runtime[key]) || fallback;
+    return formatRuntimeTemplate(tpl, vars);
+  }
+
+  function tHome(key, fallback) {
+    var loc = getActiveLocale();
+    return (loc && loc.home && loc.home[key]) || fallback;
+  }
+
+  function getThemeDisplayName(tKey) {
+    var loc = getActiveLocale();
+    if (loc && loc.themes && loc.themes[tKey] && loc.themes[tKey].name) {
+      return loc.themes[tKey].name;
+    }
+    return (THEME_META[tKey] && THEME_META[tKey].name) || tKey;
+  }
+
+  function formatDayShort(day) {
+    var loc = getActiveLocale();
+    var prefix = (loc && loc.home && loc.home.dayLabelPrefix) || 'Dec';
+    if (prefix.slice(-1) === '/' || prefix.slice(-1) === '月') return prefix + day;
+    return prefix + ' ' + day;
+  }
 
   var FALLBACK_MESSAGES = [
     { category: 'Memories', text: 'Still smiling about our late-night walk after dinner this year. Thank you for always making ordinary nights feel special.' },
@@ -421,6 +482,16 @@
     if (cachedMessagesPromise) return cachedMessagesPromise;
 
     cachedMessagesPromise = new Promise(function (resolve) {
+      var loc = getActiveLocale();
+      if (loc && Array.isArray(loc.messages) && loc.messages.length) {
+        var localizedGrouped = {};
+        loc.messages.forEach(function (g) {
+          localizedGrouped[g.title] = g.messages.slice();
+        });
+        resolve(localizedGrouped);
+        return;
+      }
+
       var inlineEl = document.getElementById('awf-messages-data');
       if (inlineEl && inlineEl.textContent) {
         try {
@@ -522,7 +593,7 @@
     });
     var litBadge = el('span', {
       className: 'awf-lit-pill',
-      textContent: litCount + ' / 24 windows lit'
+      textContent: tRuntime('litCount', '{lit} / 24 windows lit', { lit: litCount })
     });
     var plaque = el('div', { className: 'awf-facade-plaque' }, [plaqueTitle, litBadge]);
 
@@ -569,7 +640,7 @@
       }
 
       var sillLabel = st === 'empty'
-        ? 'Dec ' + door.day
+        ? formatDayShort(door.day)
         : (door.senderName || 'Lit');
       var sill = el('div', { className: 'awf-window-sill' }, [
         el('span', { className: 'awf-window-sill-text', textContent: sillLabel })
@@ -946,10 +1017,11 @@
      MODE 1: HOME
      ======================================================================== */
   function renderHomeMode(root) {
+    var activeLoc = getActiveLocale();
     var selectedTheme = DEFAULT_THEME;
-    var browserTz = 'UTC';
+    var browserTz = (activeLoc && activeLoc.defaultTimezone) || 'UTC';
     try {
-      browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || browserTz;
     } catch (_) {}
 
     var tzOptions = COMMON_TIMEZONES.slice();
@@ -957,15 +1029,18 @@
       tzOptions.unshift(browserTz);
     }
 
+    var localSampleNames = (activeLoc && activeLoc.home && activeLoc.home.sampleNames) || {
+      1: 'Maya', 3: 'Sam', 4: 'Lin', 7: 'Theo', 11: 'Nora', 14: 'Jules', 19: 'Kai', 24: 'Bea'
+    };
     var sampleLit = {
-      1: { name: 'Maya', sil: 0 },
-      3: { name: 'Sam', sil: 1 },
-      4: { name: 'Lin', sil: 2 },
-      7: { name: 'Theo', sil: 3 },
-      11: { name: 'Nora', sil: 4 },
-      14: { name: 'Jules', sil: 5 },
-      19: { name: 'Kai', sil: 2 },
-      24: { name: 'Bea', sil: 0 }
+      1: { name: localSampleNames[1] || 'Maya', sil: 0 },
+      3: { name: localSampleNames[3] || 'Sam', sil: 1 },
+      4: { name: localSampleNames[4] || 'Lin', sil: 2 },
+      7: { name: localSampleNames[7] || 'Theo', sil: 3 },
+      11: { name: localSampleNames[11] || 'Nora', sil: 4 },
+      14: { name: localSampleNames[14] || 'Jules', sil: 5 },
+      19: { name: localSampleNames[19] || 'Kai', sil: 2 },
+      24: { name: localSampleNames[24] || 'Bea', sil: 0 }
     };
     var previewDoors = [];
     for (var d = 1; d <= MAX_DOORS; d++) {
@@ -990,11 +1065,11 @@
 
     // Creation Panel
     var panel = el('div', { className: 'awf-panel' });
-    panel.appendChild(el('span', { className: 'awf-eyebrow', textContent: '24 Winter Windows · Free · No Login' }));
-    panel.appendChild(el('h1', { textContent: 'Make an Advent Calendar Your Friends Fill', style: 'font-size:clamp(1.65rem,3vw,2.2rem);margin-bottom:10px;' }));
+    panel.appendChild(el('span', { className: 'awf-eyebrow', textContent: tHome('eyebrow', '24 Winter Windows · Free · No Login') }));
+    panel.appendChild(el('h1', { textContent: tHome('h1', 'Make an Advent Calendar Your Friends Fill'), style: 'font-size:clamp(1.65rem,3vw,2.2rem);margin-bottom:10px;' }));
     panel.appendChild(el('p', {
       className: 'awf-lead',
-      textContent: 'Create a free online Advent calendar for friends. Share one link so they can leave surprise notes behind 24 windows, then open one each day from December 1 to 24.'
+      textContent: tHome('lead', 'Create a free online Advent calendar for friends. Share one link so they can leave surprise notes behind 24 windows, then open one each day from December 1 to 24.')
     }));
 
     var form = el('form', { className: 'awf-form-stack', novalidate: true });
@@ -1004,16 +1079,16 @@
       className: 'awf-input',
       maxlength: MAX_DISPLAY_NAME,
       required: true,
-      placeholder: 'e.g. Maya',
+      placeholder: tHome('namePlaceholder', 'e.g. Maya'),
       autocomplete: 'name'
     });
     var nameField = el('div', null, [
-      el('label', { className: 'awf-label', for: 'awf-home-name', textContent: 'Your name' }),
+      el('label', { className: 'awf-label', for: 'awf-home-name', textContent: tHome('nameLabel', 'Your name') }),
       nameInput
     ]);
 
     // Theme Chips
-    var themeRow = el('div', { className: 'awf-theme-chips', role: 'group', 'aria-label': 'Architectural facade theme' });
+    var themeRow = el('div', { className: 'awf-theme-chips', role: 'group', 'aria-label': tHome('facadeLabel', 'Architectural facade theme') });
     var themeButtons = {};
     THEMES.forEach(function (tKey) {
       var meta = THEME_META[tKey];
@@ -1034,12 +1109,12 @@
             themeButtons[k].setAttribute('aria-pressed', k === tKey ? 'true' : 'false');
           });
         }
-      }, [swatch, el('span', { textContent: meta.name })]);
+      }, [swatch, el('span', { textContent: getThemeDisplayName(tKey) })]);
       themeButtons[tKey] = btn;
       themeRow.appendChild(btn);
     });
     var themeField = el('div', null, [
-      el('span', { className: 'awf-label', textContent: 'Facade style' }),
+      el('span', { className: 'awf-label', textContent: tHome('facadeLabel', 'Facade style') }),
       themeRow
     ]);
 
@@ -1053,22 +1128,23 @@
       }));
     });
     var tzField = el('div', null, [
-      el('label', { className: 'awf-label', for: 'awf-home-tz', textContent: 'Calendar time zone' }),
+      el('label', { className: 'awf-label', for: 'awf-home-tz', textContent: tHome('timezoneLabel', 'Calendar time zone') }),
       tzSelect
     ]);
 
     var errorBox = el('div', { className: 'awf-alert awf-alert-error', hidden: true });
+    var createBtnLabel = tHome('createBtn', 'Create my winter house');
     var submitBtn = el('button', {
       type: 'submit',
       className: 'awf-btn awf-btn-primary',
-      textContent: 'Create my winter house'
+      textContent: createBtnLabel
     });
 
     var altLinks = el('div', {
       style: 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:0.86rem;color:rgba(251,247,240,0.8);'
     }, [
-      el('a', { href: '/code', textContent: 'Have a code? Open calendar', style: 'color:#FFE2A3;' }),
-      el('a', { href: '/recover', textContent: 'Recover owner access', style: 'color:rgba(251,247,240,0.78);' })
+      el('a', { href: '/code', textContent: tHome('haveCode', 'Have a code? Open calendar'), style: 'color:#FFE2A3;' }),
+      el('a', { href: '/recover', textContent: tHome('recoverLink', 'Recover owner access'), style: 'color:rgba(251,247,240,0.78);' })
     ]);
 
     form.appendChild(nameField);
@@ -1080,45 +1156,49 @@
     panel.appendChild(form);
 
     // Live House Preview
+    var defaultPreviewTitle = tRuntime('housePreviewTitle', 'Your Winter House (Preview)');
     var houseObj = buildHouseElement({
       theme: selectedTheme,
-      title: 'Your Winter House (Preview)',
+      title: defaultPreviewTitle,
       litCount: Object.keys(sampleLit).length,
       doors: previewDoors,
       interactive: false,
       previewClickable: true,
       onDoorClick: function (door) {
-        var examples = [
+        var examples = (activeLoc && activeLoc.runtime && activeLoc.runtime.exampleNotes) || [
           'Still smiling about our rainy walk and the café we found by accident. Same time next year?',
           'Thank you for making ordinary Tuesdays feel like something worth celebrating.',
           'Saving you the first mug of hot chocolate and the best seat by the window.',
           'Here is to more late-night chats, terrible jokes, and showing up for each other.'
         ];
+        var fallbackSenders = [localSampleNames[1] || 'Maya', localSampleNames[3] || 'Sam', localSampleNames[4] || 'Lin', localSampleNames[7] || 'Theo'];
         var example = {
           day: door.day,
-          senderName: door.senderName || ['Maya', 'Sam', 'Lin', 'Theo'][(door.day - 1) % 4],
+          senderName: door.senderName || fallbackSenders[(door.day - 1) % fallbackSenders.length],
           message: examples[(door.day - 1) % examples.length]
         };
         var body = el('div', { className: 'awf-letter-wrap' }, [
-          createLetterCard(example, 'Example note'),
-          el('p', { className: 'awf-letter-explainer', textContent: 'On your calendar, each window holds a real note from a friend, sealed until its December morning.' })
+          createLetterCard(example, tRuntime('exampleBadge', 'Example note')),
+          el('p', { className: 'awf-letter-explainer', textContent: tRuntime('exampleExplainer', 'On your calendar, each window holds a real note from a friend, sealed until its December morning.') })
         ]);
         var makeButton = el('button', {
           type: 'button', className: 'awf-btn awf-btn-paper-primary awf-letter-create',
-          textContent: 'Make my own calendar',
+          textContent: tRuntime('makeOwnBtn', 'Make my own calendar'),
           onClick: function () {
             closeModal();
             panel.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
             nameInput.focus({ preventScroll: true });
           }
         });
-        decorateLetterModal(openModal('Window ' + door.day, body, [makeButton]));
+        decorateLetterModal(openModal(tRuntime('windowLabel', 'Window {day}', { day: door.day }), body, [makeButton]));
       }
     });
 
     nameInput.addEventListener('input', function () {
       var val = nameInput.value.trim();
-      houseObj.titleNode.textContent = val ? (val + "'s Winter House (Preview)") : 'Your Winter House (Preview)';
+      houseObj.titleNode.textContent = val
+        ? tRuntime('housePreviewOwner', "{name}'s Winter House (Preview)", { name: val })
+        : defaultPreviewTitle;
     });
 
     form.addEventListener('submit', function (e) {
@@ -1126,17 +1206,17 @@
       errorBox.hidden = true;
       var displayName = nameInput.value.trim();
       if (!displayName) {
-        errorBox.textContent = 'Please enter your name so friends know whose house they are lighting.';
+        errorBox.textContent = tRuntime('nameError', 'Please enter your name so friends know whose house they are lighting.');
         errorBox.hidden = false;
         nameInput.focus();
         return;
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Building your winter house…';
+      submitBtn.textContent = tRuntime('buildingBtn', 'Building your winter house…');
 
       var params = new URLSearchParams(window.location.search);
-      var entrySource = params.get('ref') || 'home';
+      var entrySource = params.get('ref') || (activeLoc ? ('home-' + activeLoc.code) : 'home');
 
       fetch('/api/calendars', {
         method: 'POST',
@@ -1150,7 +1230,7 @@
         .then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (data) {
             if (!res.ok) {
-              throw new Error(humanizeApiError(data.error || data.message, 'Could not create calendar. Please try again.'));
+              throw new Error(humanizeApiError(data.error || data.message, tRuntime('createError', 'Could not create calendar. Please try again.')));
             }
             return data;
           });
@@ -1165,20 +1245,20 @@
           window.location.href = '/calendar?t=' + encodeURIComponent(data.shareId) + '&created=1';
         })
         .catch(function (err) {
-          errorBox.textContent = err.message || 'Something went wrong. Please try again.';
+          errorBox.textContent = err.message || tRuntime('createError', 'Something went wrong. Please try again.');
           errorBox.hidden = false;
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Create my winter house';
+          submitBtn.textContent = createBtnLabel;
         });
     });
 
     gridWrap.appendChild(panel);
     houseObj.node.appendChild(el('p', {
       className: 'awf-demo-hint',
-      textContent: 'Tap a window to read an example note'
+      textContent: tRuntime('tapHint', 'Tap a window to read an example note')
     }));
     houseObj.node.querySelectorAll('.awf-window').forEach(function (button, index) {
-      button.setAttribute('aria-label', 'Window ' + (index + 1) + ', example note');
+      button.setAttribute('aria-label', tRuntime('windowExampleAria', 'Window {day}, example note', { day: index + 1 }));
     });
     gridWrap.appendChild(houseObj.node);
     container.appendChild(gridWrap);
@@ -1201,30 +1281,30 @@
           if (!list.length) return;
 
           var box = el('div', { className: 'awf-welcome-back' });
-          box.appendChild(el('h3', { textContent: 'Welcome back — Your Winter Houses', style: 'margin:0 0 4px;font-size:1.15rem;' }));
+          box.appendChild(el('h3', { textContent: tRuntime('welcomeHeading', 'Welcome back — Your Winter Houses'), style: 'margin:0 0 4px;font-size:1.15rem;' }));
           box.appendChild(el('p', {
             textContent: data.synced
               ? 'Synced to your Google account across devices.'
-              : 'Pick up right where you left off on this browser.',
+              : tRuntime('welcomeSub', 'Pick up right where you left off on this browser.'),
             style: 'margin:0;color:var(--paper-ink-muted);font-size:0.9rem;'
           }));
 
           var itemsWrap = el('div', { className: 'awf-saved-list' });
           list.forEach(function (cal) {
-            var meta = THEME_META[sanitizeTheme(cal.theme)] || THEME_META.brick;
+            var tKey = sanitizeTheme(cal.theme);
             var lit = cal.litCount !== undefined ? cal.litCount : (cal.filledCount !== undefined ? cal.filledCount : 0);
             var row = el('div', { className: 'awf-saved-item' }, [
               el('div', null, [
-                el('div', { textContent: (cal.displayName || 'Winter') + "'s Winter House", style: 'font-weight:700;' }),
+                el('div', { textContent: tRuntime('houseTitleOwner', "{name}'s Winter House", { name: cal.displayName || 'Winter' }), style: 'font-weight:700;' }),
                 el('div', {
-                  textContent: meta.name + ' · ' + lit + ' / 24 lit' + (cal.linkedToAccount ? ' · Synced' : ''),
+                  textContent: getThemeDisplayName(tKey) + ' · ' + tRuntime('litShort', '{lit} / 24 lit', { lit: lit }) + (cal.linkedToAccount ? ' · Synced' : ''),
                   style: 'font-size:0.84rem;color:var(--paper-ink-muted);'
                 })
               ]),
               el('a', {
                 href: '/calendar?t=' + encodeURIComponent(cal.shareId),
                 className: 'awf-btn awf-btn-paper-primary awf-btn-sm',
-                textContent: 'Open'
+                textContent: tRuntime('openBtn', 'Open')
               })
             ]);
             itemsWrap.appendChild(row);
