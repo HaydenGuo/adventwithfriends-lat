@@ -9,10 +9,10 @@ import { createSqliteAdapter } from '../src/server/db.mjs';
 import { isValidShareCode } from '../src/server/id.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const migrationSql = fs.readFileSync(
-  path.join(root, 'migrations', '0001_init.sql'),
-  'utf8',
-);
+const migrationSql =
+  fs.readFileSync(path.join(root, 'migrations', '0001_init.sql'), 'utf8') +
+  '\n' +
+  fs.readFileSync(path.join(root, 'migrations', '0002_member_accounts.sql'), 'utf8');
 
 function createTestDb() {
   return createSqliteAdapter(':memory:', migrationSql);
@@ -42,6 +42,8 @@ async function apiCall(
     ip = '203.0.113.10',
     now = new Date('2026-12-01T12:00:00Z'),
     origin = 'https://adventwithfriends.lat',
+    member = null,
+    envExtra = {},
   } = {},
 ) {
   const headers = new Headers({
@@ -60,7 +62,11 @@ async function apiCall(
     headers,
     body: payload,
   });
-  const res = await handleApiRequest(req, { DB: db }, { now });
+  const opts = { now };
+  if (member !== null) {
+    opts.resolveMember = () => member;
+  }
+  const res = await handleApiRequest(req, { DB: db, ...envExtra }, opts);
   assert.equal(res.headers.get('cache-control'), 'no-store');
   const data = await res.json();
   return { res, data };
@@ -697,6 +703,211 @@ test('9. Gateway routes /api/*, blocks internal CMS paths, and forwards pages wi
       'strict-origin-when-cross-origin',
     );
     assert.equal(await pageRes.text(), 'engine:/calendar');
+  } finally {
+    db.close();
+  }
+});
+
+test('10. Google account post-login lifecycle: sync, cross-device owner/writer, edit before unlock, recovery link, logout cleanup', async () => {
+  const db = createTestDb();
+  const alice = { id: 'g_alice_001', name: 'Alice Chen', email: 'alice@example.com' };
+  const bob = { id: 'g_bob_002', name: 'Bob Wu', email: 'bob@example.com' };
+  try {
+    // Unauthenticated sync & summary reject with 401
+    const unauthSync = await apiCall(db, { method: 'POST', route: '/api/account/sync' });
+    assert.equal(unauthSync.res.status, 401);
+    const unauthSummary = await apiCall(db, { route: '/api/account/summary' });
+    assert.equal(unauthSummary.res.status, 401);
+
+    // 1) Alice creates a calendar anonymously first
+    const anonCal = await apiCall(db, {
+      method: 'POST',
+      route: '/api/calendars',
+      body: { displayName: 'Alice', theme: 'pine', timezone: 'UTC', year: 2026 },
+      now: new Date('2026-12-01T10:00:00Z'),
+    });
+    assert.equal(anonCal.res.status, 201);
+    assert.equal(anonCal.data.linkedToAccount, false);
+    const aliceOwnerCookie = getCookiePair(anonCal.res, 'awf_owner');
+    const shareId = anonCal.data.shareId;
+
+    // 2) Bob creates another calendar (which Alice will write a note in anonymously)
+    const bobCal = await apiCall(db, {
+      method: 'POST',
+      route: '/api/calendars',
+      body: { displayName: 'Bob', theme: 'frost', timezone: 'UTC', year: 2026 },
+      ip: '203.0.113.81',
+      member: bob,
+      now: new Date('2026-12-01T10:05:00Z'),
+    });
+    assert.equal(bobCal.res.status, 201);
+    assert.equal(bobCal.data.linkedToAccount, true);
+    const bobShareId = bobCal.data.shareId;
+
+    // Alice writes a note on Bob's door 10 anonymously before signing in
+    const anonNote = await apiCall(db, {
+      method: 'POST',
+      route: `/api/calendars/${bobShareId}/doors/10`,
+      body: { senderName: 'Alice', message: 'Original draft note before login!' },
+      ip: '203.0.113.82',
+      now: new Date('2026-12-01T11:00:00Z'),
+    });
+    assert.equal(anonNote.res.status, 201);
+    const aliceWriterCookie = getCookiePair(anonNote.res, 'awf_writer');
+
+    // 3) Alice signs in with Google and calls POST /api/account/sync
+    const syncRes = await apiCall(db, {
+      method: 'POST',
+      route: '/api/account/sync',
+      cookies: [aliceOwnerCookie, aliceWriterCookie],
+      member: alice,
+      now: new Date('2026-12-01T12:00:00Z'),
+    });
+    assert.equal(syncRes.res.status, 200);
+    assert.equal(syncRes.data.claimedCalendars, 1);
+    assert.equal(syncRes.data.claimedNotes, 1);
+
+    // Calling sync again is idempotent (0 new claims)
+    const syncAgain = await apiCall(db, {
+      method: 'POST',
+      route: '/api/account/sync',
+      cookies: [aliceOwnerCookie, aliceWriterCookie],
+      member: alice,
+      now: new Date('2026-12-01T12:01:00Z'),
+    });
+    assert.equal(syncAgain.data.claimedCalendars, 0);
+    assert.equal(syncAgain.data.claimedNotes, 0);
+
+    // 4) Cross-device access: Alice on a brand-new device (NO awf_owner / awf_writer cookies)
+    const crossDeviceCal = await apiCall(db, {
+      route: `/api/calendars/${shareId}`,
+      member: alice,
+      ip: '203.0.113.83',
+      now: new Date('2026-12-02T12:00:00Z'),
+    });
+    assert.equal(crossDeviceCal.res.status, 200);
+    assert.equal(crossDeviceCal.data.role, 'owner');
+    assert.equal(crossDeviceCal.data.linkedToAccount, true);
+
+    const crossDeviceMyCals = await apiCall(db, {
+      route: '/api/my-calendars',
+      member: alice,
+      now: new Date('2026-12-02T12:00:00Z'),
+    });
+    assert.equal(crossDeviceMyCals.res.status, 200);
+    assert.equal(crossDeviceMyCals.data.synced, true);
+    assert.equal(crossDeviceMyCals.data.calendars.length, 1);
+    assert.equal(crossDeviceMyCals.data.calendars[0].shareId, shareId);
+
+    // 5) Account summary lists Alice's house and Alice's note on Bob's house
+    const summary = await apiCall(db, {
+      route: '/api/account/summary',
+      member: alice,
+      now: new Date('2026-12-02T12:00:00Z'),
+    });
+    assert.equal(summary.res.status, 200);
+    assert.equal(summary.data.calendars.length, 1);
+    assert.equal(summary.data.notes.length, 1);
+    assert.equal(summary.data.notes[0].shareId, bobShareId);
+    assert.equal(summary.data.notes[0].day, 10);
+    assert.equal(summary.data.notes[0].canEdit, true);
+
+    // 6) Alice edits her sealed note from another device (no writer cookie needed)
+    const editOk = await apiCall(db, {
+      method: 'PATCH',
+      route: `/api/calendars/${bobShareId}/doors/10`,
+      body: { senderName: 'Alice C.', message: 'Updated warmer note before Dec 10!' },
+      member: alice,
+      ip: '203.0.113.84',
+      now: new Date('2026-12-05T12:00:00Z'),
+    });
+    assert.equal(editOk.res.status, 200);
+    assert.equal(editOk.data.message, 'Updated warmer note before Dec 10!');
+
+    // Bob cannot edit Alice's note
+    const editForbidden = await apiCall(db, {
+      method: 'PATCH',
+      route: `/api/calendars/${bobShareId}/doors/10`,
+      body: { senderName: 'Bob', message: 'Hijack attempt' },
+      member: bob,
+      ip: '203.0.113.85',
+      now: new Date('2026-12-05T12:00:00Z'),
+    });
+    assert.equal(editForbidden.res.status, 403);
+
+    // Once Dec 10 arrives, Alice can no longer edit the unlocked note
+    const editAfterUnlock = await apiCall(db, {
+      method: 'PATCH',
+      route: `/api/calendars/${bobShareId}/doors/10`,
+      body: { senderName: 'Alice C.', message: 'Too late edit' },
+      member: alice,
+      ip: '203.0.113.86',
+      now: new Date('2026-12-10T01:00:00Z'),
+    });
+    assert.equal(editAfterUnlock.res.status, 403);
+    assert.equal(editAfterUnlock.data.error, 'DOOR_ALREADY_UNLOCKED');
+
+    // 7) Recovering another anonymous calendar while signed in links it to Alice's account
+    const extraAnon = await apiCall(db, {
+      method: 'POST',
+      route: '/api/calendars',
+      body: { displayName: 'Old Device House', theme: 'brick', timezone: 'UTC', year: 2026 },
+      ip: '203.0.113.87',
+      now: new Date('2026-12-01T09:00:00Z'),
+    });
+    const recoverLink = await apiCall(db, {
+      method: 'POST',
+      route: '/api/recover',
+      body: {
+        shareId: extraAnon.data.shareId,
+        recoveryCode: extraAnon.data.recoveryCode,
+      },
+      member: alice,
+      ip: '203.0.113.88',
+      now: new Date('2026-12-02T12:00:00Z'),
+    });
+    assert.equal(recoverLink.res.status, 200);
+    assert.equal(recoverLink.data.linkedToAccount, true);
+
+    const summaryAfterRecover = await apiCall(db, {
+      route: '/api/account/summary',
+      member: alice,
+      now: new Date('2026-12-02T12:05:00Z'),
+    });
+    assert.equal(summaryAfterRecover.data.calendars.length, 2);
+
+    // 8) Server-side ENGINE /_auth/me verification works when cookie is forwarded
+    const engineVerified = await apiCall(db, {
+      route: '/api/my-calendars',
+      cookies: ['gf_session=valid_token'],
+      envExtra: {
+        SITE_HOST: 'adventwithfriends.lat',
+        ENGINE: {
+          async fetch(req) {
+            assert.equal(new URL(req.url).pathname, '/_auth/me');
+            assert.equal(req.headers.get('cookie'), 'gf_session=valid_token');
+            return new Response(
+              JSON.stringify({ logged_in: true, member: alice }),
+              { status: 200, headers: { 'content-type': 'application/json' } },
+            );
+          },
+        },
+      },
+    });
+    assert.equal(engineVerified.res.status, 200);
+    assert.equal(engineVerified.data.synced, true);
+    assert.equal(engineVerified.data.calendars.length, 2);
+
+    // 9) Logout cleanup clears awf_owner and awf_writer cookies
+    const logoutRes = await apiCall(db, {
+      method: 'POST',
+      route: '/api/account/logout-cleanup',
+      cookies: [aliceOwnerCookie, aliceWriterCookie],
+    });
+    assert.equal(logoutRes.res.status, 200);
+    const setCookies = logoutRes.res.headers.getSetCookie();
+    assert.ok(setCookies.some((c) => c.startsWith('awf_owner=;') && c.includes('Max-Age=0')));
+    assert.ok(setCookies.some((c) => c.startsWith('awf_writer=;') && c.includes('Max-Age=0')));
   } finally {
     db.close();
   }

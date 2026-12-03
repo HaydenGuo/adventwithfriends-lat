@@ -18,6 +18,7 @@ import {
   hashWithSalt,
   isSecureRequest,
   parseCookies,
+  resolveMember,
   serializeCookie,
   sha256Hex,
   verifyHashed,
@@ -126,6 +127,15 @@ export async function handleApiRequest(request, env, options = {}) {
   const nowIso = now.toISOString();
   const ip = getClientIp(request);
   const secure = isSecureRequest(request);
+  let memberLoaded = false;
+  let cachedMember = null;
+  async function getMember() {
+    if (!memberLoaded) {
+      memberLoaded = true;
+      cachedMember = await resolveMember(request, env, options);
+    }
+    return cachedMember;
+  }
 
   // POST /api/calendars
   if (pathname === '/api/calendars' && method === 'POST') {
@@ -170,6 +180,7 @@ export async function handleApiRequest(request, env, options = {}) {
         ? body.templateSlug.trim().slice(0, 64)
         : null;
 
+    const member = await getMember();
     const recoveryCode = generateRecoveryCode();
     const recoverySalt = randomToken(16);
     const recoveryHash = await hashWithSalt(normalizeRecoveryCode(recoveryCode), recoverySalt);
@@ -184,8 +195,8 @@ export async function handleApiRequest(request, env, options = {}) {
           .prepare(
             `INSERT INTO calendars (
                id, share_id, display_name, year, timezone, theme, template_slug,
-               status, recovery_hash, recovery_salt, created_at
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               status, recovery_hash, recovery_salt, owner_member_id, created_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(
             calendarId,
@@ -198,6 +209,7 @@ export async function handleApiRequest(request, env, options = {}) {
             CALENDAR_STATUS.ACTIVE,
             recoveryHash,
             recoverySalt,
+            member ? member.id : null,
             nowIso,
           )
           .run();
@@ -247,6 +259,7 @@ export async function handleApiRequest(request, env, options = {}) {
         timezone,
         year,
         recoveryCode,
+        linkedToAccount: Boolean(member),
       },
       201,
       [ownerCookie],
@@ -257,11 +270,165 @@ export async function handleApiRequest(request, env, options = {}) {
   if (pathname === '/api/my-calendars' && method === 'GET') {
     const cookies = parseCookies(request);
     const ownerToken = cookies[OWNER_COOKIE_NAME];
-    if (!ownerToken) {
-      return jsonResponse({ calendars: [] }, 200);
+    const member = await getMember();
+    if (!ownerToken && !member) {
+      return jsonResponse({ calendars: [], synced: false }, 200);
     }
-    const ownerHash = await sha256Hex(ownerToken);
-    const { results } = await db
+
+    let results = [];
+    if (ownerToken && member) {
+      const ownerHash = await sha256Hex(ownerToken);
+      const res = await db
+        .prepare(
+          `SELECT DISTINCT
+             c.share_id AS shareId,
+             c.display_name AS displayName,
+             c.year AS year,
+             c.timezone AS timezone,
+             c.theme AS theme,
+             c.status AS status,
+             c.owner_member_id AS ownerMemberId,
+             c.created_at AS createdAt,
+             (SELECT COUNT(*) FROM door_notes dn WHERE dn.calendar_id = c.id) AS litCount
+           FROM calendars c
+           LEFT JOIN owner_sessions os
+             ON os.calendar_id = c.id
+            AND os.session_token_hash = ?
+            AND os.expires_at > ?
+           WHERE c.status != ?
+             AND (os.id IS NOT NULL OR c.owner_member_id = ?)
+           ORDER BY c.created_at DESC`,
+        )
+        .bind(ownerHash, nowIso, CALENDAR_STATUS.DELETED, member.id)
+        .all();
+      results = res.results;
+    } else if (member) {
+      const res = await db
+        .prepare(
+          `SELECT
+             c.share_id AS shareId,
+             c.display_name AS displayName,
+             c.year AS year,
+             c.timezone AS timezone,
+             c.theme AS theme,
+             c.status AS status,
+             c.owner_member_id AS ownerMemberId,
+             c.created_at AS createdAt,
+             (SELECT COUNT(*) FROM door_notes dn WHERE dn.calendar_id = c.id) AS litCount
+           FROM calendars c
+           WHERE c.owner_member_id = ?
+             AND c.status != ?
+           ORDER BY c.created_at DESC`,
+        )
+        .bind(member.id, CALENDAR_STATUS.DELETED)
+        .all();
+      results = res.results;
+    } else {
+      const ownerHash = await sha256Hex(ownerToken);
+      const res = await db
+        .prepare(
+          `SELECT
+             c.share_id AS shareId,
+             c.display_name AS displayName,
+             c.year AS year,
+             c.timezone AS timezone,
+             c.theme AS theme,
+             c.status AS status,
+             c.owner_member_id AS ownerMemberId,
+             c.created_at AS createdAt,
+             (SELECT COUNT(*) FROM door_notes dn WHERE dn.calendar_id = c.id) AS litCount
+           FROM owner_sessions os
+           JOIN calendars c ON c.id = os.calendar_id
+           WHERE os.session_token_hash = ?
+             AND os.expires_at > ?
+             AND c.status != ?
+           ORDER BY c.created_at DESC`,
+        )
+        .bind(ownerHash, nowIso, CALENDAR_STATUS.DELETED)
+        .all();
+      results = res.results;
+    }
+
+    const calendars = results.map((row) => ({
+      shareId: row.shareId,
+      formattedCode: formatShareCode(row.shareId),
+      shareUrl: `/calendar?t=${row.shareId}`,
+      displayName: row.displayName,
+      year: Number(row.year),
+      timezone: row.timezone,
+      theme: row.theme,
+      status: row.status,
+      linkedToAccount: Boolean(member && row.ownerMemberId === member.id),
+      createdAt: row.createdAt,
+      litCount: Number(row.litCount ?? 0),
+    }));
+
+    return jsonResponse(
+      {
+        calendars,
+        synced: Boolean(member),
+        member: member ? { name: member.name, email: member.email } : null,
+      },
+      200,
+    );
+  }
+
+  // POST /api/account/sync — claim anonymous browser calendars & notes into the signed-in Google account
+  if (pathname === '/api/account/sync' && method === 'POST') {
+    const member = await getMember();
+    if (!member) {
+      return jsonResponse({ error: 'AUTH_REQUIRED' }, 401);
+    }
+
+    const cookies = parseCookies(request);
+    const ownerToken = cookies[OWNER_COOKIE_NAME] || '';
+    const writerToken = cookies[WRITER_COOKIE_NAME] || '';
+    let claimedCalendars = 0;
+    let claimedNotes = 0;
+
+    if (ownerToken) {
+      const ownerHash = await sha256Hex(ownerToken);
+      const res = await db
+        .prepare(
+          `UPDATE calendars
+           SET owner_member_id = ?
+           WHERE owner_member_id IS NULL
+             AND status != ?
+             AND id IN (
+               SELECT calendar_id FROM owner_sessions
+               WHERE session_token_hash = ? AND expires_at > ?
+             )`,
+        )
+        .bind(member.id, CALENDAR_STATUS.DELETED, ownerHash, nowIso)
+        .run();
+      claimedCalendars = Number(res?.meta?.changes ?? 0);
+    }
+
+    if (writerToken) {
+      const writerHash = await sha256Hex(writerToken);
+      const res = await db
+        .prepare(
+          `UPDATE door_notes
+           SET writer_member_id = ?
+           WHERE writer_member_id IS NULL
+             AND writer_token_hash = ?`,
+        )
+        .bind(member.id, writerHash)
+        .run();
+      claimedNotes = Number(res?.meta?.changes ?? 0);
+    }
+
+    return jsonResponse({ ok: true, claimedCalendars, claimedNotes }, 200);
+  }
+
+  // GET /api/account/summary — calendars owned by and notes written by the signed-in Google member
+  if (pathname === '/api/account/summary' && method === 'GET') {
+    const member = await getMember();
+    if (!member) {
+      return jsonResponse({ error: 'AUTH_REQUIRED' }, 401);
+    }
+
+    const { results: calRows } = await db
       .prepare(
         `SELECT
            c.share_id AS shareId,
@@ -272,17 +439,15 @@ export async function handleApiRequest(request, env, options = {}) {
            c.status AS status,
            c.created_at AS createdAt,
            (SELECT COUNT(*) FROM door_notes dn WHERE dn.calendar_id = c.id) AS litCount
-         FROM owner_sessions os
-         JOIN calendars c ON c.id = os.calendar_id
-         WHERE os.session_token_hash = ?
-           AND os.expires_at > ?
+         FROM calendars c
+         WHERE c.owner_member_id = ?
            AND c.status != ?
          ORDER BY c.created_at DESC`,
       )
-      .bind(ownerHash, nowIso, CALENDAR_STATUS.DELETED)
+      .bind(member.id, CALENDAR_STATUS.DELETED)
       .all();
 
-    const calendars = results.map((row) => ({
+    const calendars = calRows.map((row) => ({
       shareId: row.shareId,
       formattedCode: formatShareCode(row.shareId),
       shareUrl: `/calendar?t=${row.shareId}`,
@@ -295,7 +460,83 @@ export async function handleApiRequest(request, env, options = {}) {
       litCount: Number(row.litCount ?? 0),
     }));
 
-    return jsonResponse({ calendars }, 200);
+    const { results: noteRows } = await db
+      .prepare(
+        `SELECT
+           dn.day AS day,
+           dn.sender_name AS senderName,
+           dn.message AS message,
+           dn.created_at AS createdAt,
+           c.share_id AS shareId,
+           c.display_name AS calendarName,
+           c.year AS year,
+           c.timezone AS timezone,
+           c.theme AS theme,
+           c.status AS calendarStatus
+         FROM door_notes dn
+         JOIN calendars c ON c.id = dn.calendar_id
+         WHERE dn.writer_member_id = ?
+           AND c.status != ?
+         ORDER BY dn.created_at DESC`,
+      )
+      .bind(member.id, CALENDAR_STATUS.DELETED)
+      .all();
+
+    const notes = noteRows.map((row) => {
+      const year = Number(row.year);
+      const day = Number(row.day);
+      const unlocked = isDoorUnlocked(year, day, row.timezone, now);
+      const canEdit =
+        !unlocked &&
+        row.calendarStatus === CALENDAR_STATUS.ACTIVE &&
+        isFillWindowOpen(year, row.timezone, now);
+      return {
+        shareId: row.shareId,
+        formattedCode: formatShareCode(row.shareId),
+        shareUrl: `/calendar?t=${row.shareId}`,
+        calendarName: row.calendarName,
+        theme: row.theme,
+        year,
+        day,
+        senderName: row.senderName,
+        message: row.message,
+        opensOn: `${year}-12-${String(day).padStart(2, '0')}`,
+        unlocked,
+        canEdit,
+        createdAt: row.createdAt,
+      };
+    });
+
+    return jsonResponse(
+      {
+        member: {
+          name: member.name,
+          email: member.email,
+        },
+        calendars,
+        notes,
+      },
+      200,
+    );
+  }
+
+  // POST /api/account/logout-cleanup — clear browser-local owner & writer cookies when signing out
+  if (pathname === '/api/account/logout-cleanup' && method === 'POST') {
+    const clearOwner = serializeCookie(OWNER_COOKIE_NAME, '', {
+      maxAge: 0,
+      httpOnly: true,
+      sameSite: 'Lax',
+      path: '/',
+      secure,
+    });
+    const clearWriter = serializeCookie(WRITER_COOKIE_NAME, '', {
+      maxAge: 0,
+      httpOnly: true,
+      sameSite: 'Lax',
+      path: '/',
+      secure,
+    });
+    return jsonResponse({ ok: true }, 200, [clearOwner, clearWriter]);
   }
 
   // POST /api/recover
@@ -342,6 +583,14 @@ export async function handleApiRequest(request, env, options = {}) {
       return jsonResponse({ error: 'INVALID_CREDENTIALS' }, 401);
     }
 
+    const member = await getMember();
+    if (member) {
+      await db
+        .prepare('UPDATE calendars SET owner_member_id = ? WHERE id = ?')
+        .bind(member.id, calendar.id)
+        .run();
+    }
+
     const cookies = parseCookies(request);
     const existingOwnerToken = cookies[OWNER_COOKIE_NAME];
     const ownerToken =
@@ -368,7 +617,11 @@ export async function handleApiRequest(request, env, options = {}) {
       secure,
     });
 
-    return jsonResponse({ ok: true, shareId: calendar.share_id }, 200, [ownerCookie]);
+    return jsonResponse(
+      { ok: true, shareId: calendar.share_id, linkedToAccount: Boolean(member) },
+      200,
+      [ownerCookie],
+    );
   }
 
   // POST /api/events
@@ -469,13 +722,21 @@ export async function handleApiRequest(request, env, options = {}) {
           ? existingWriterToken
           : randomToken(24);
       const writerTokenHash = await sha256Hex(writerToken);
+      const member = await getMember();
 
-      const countRow = await db
-        .prepare(
-          'SELECT COUNT(*) AS cnt FROM door_notes WHERE calendar_id = ? AND writer_token_hash = ?',
-        )
-        .bind(calendar.id, writerTokenHash)
-        .first();
+      const countRow = member
+        ? await db
+            .prepare(
+              'SELECT COUNT(*) AS cnt FROM door_notes WHERE calendar_id = ? AND (writer_token_hash = ? OR writer_member_id = ?)',
+            )
+            .bind(calendar.id, writerTokenHash, member.id)
+            .first()
+        : await db
+            .prepare(
+              'SELECT COUNT(*) AS cnt FROM door_notes WHERE calendar_id = ? AND writer_token_hash = ?',
+            )
+            .bind(calendar.id, writerTokenHash)
+            .first();
 
       if (Number(countRow?.cnt ?? 0) >= MAX_DOORS_PER_WRITER) {
         return jsonResponse({ error: 'WRITER_LIMIT_REACHED' }, 429);
@@ -488,8 +749,8 @@ export async function handleApiRequest(request, env, options = {}) {
           .prepare(
             `INSERT INTO door_notes (
                id, calendar_id, day, sender_name, message,
-               writer_token_hash, silhouette_index, created_at
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+               writer_token_hash, writer_member_id, silhouette_index, created_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(
             uuid(),
@@ -498,6 +759,7 @@ export async function handleApiRequest(request, env, options = {}) {
             senderName,
             message,
             writerTokenHash,
+            member ? member.id : null,
             silhouetteIndex,
             nowIso,
           )
@@ -536,9 +798,29 @@ export async function handleApiRequest(request, env, options = {}) {
       );
     }
 
-    if (method === 'DELETE') {
+    if (method === 'PATCH') {
+      const rl = await checkRateLimit(db, `edit:${ip}`, 20, 60_000, nowMs);
+      if (!rl.allowed) {
+        return jsonResponse({ error: 'TOO_MANY_ATTEMPTS' }, 429);
+      }
+
+      const body = await readJsonBody(request);
+      if (!body) {
+        return jsonResponse({ error: 'INVALID_JSON' }, 400);
+      }
+
+      const senderName = typeof body.senderName === 'string' ? body.senderName.trim() : '';
+      if (senderName.length < 1 || senderName.length > MAX_SENDER_NAME) {
+        return jsonResponse({ error: 'INVALID_SENDER_NAME' }, 400);
+      }
+
+      const message = typeof body.message === 'string' ? body.message.trim() : '';
+      if (message.length < 1 || message.length > MAX_MESSAGE_LENGTH) {
+        return jsonResponse({ error: 'INVALID_MESSAGE' }, 400);
+      }
+
       const calendar = await db
-        .prepare('SELECT id, status FROM calendars WHERE share_id = ?')
+        .prepare('SELECT id, year, timezone, status FROM calendars WHERE share_id = ?')
         .bind(shareId)
         .first();
 
@@ -550,7 +832,64 @@ export async function handleApiRequest(request, env, options = {}) {
       }
 
       const note = await db
-        .prepare('SELECT id, writer_token_hash FROM door_notes WHERE calendar_id = ? AND day = ?')
+        .prepare(
+          'SELECT id, writer_token_hash, writer_member_id FROM door_notes WHERE calendar_id = ? AND day = ?',
+        )
+        .bind(calendar.id, day)
+        .first();
+
+      if (!note) {
+        return jsonResponse({ error: 'NOT_FOUND' }, 404);
+      }
+
+      const cookies = parseCookies(request);
+      const writerToken = cookies[WRITER_COOKIE_NAME];
+      const writerHash = writerToken ? await sha256Hex(writerToken) : '';
+      const member = await getMember();
+
+      const isWriter = Boolean(
+        (writerHash && note.writer_token_hash && writerHash === note.writer_token_hash) ||
+          (member && note.writer_member_id && note.writer_member_id === member.id),
+      );
+      if (!isWriter) {
+        return jsonResponse({ error: 'FORBIDDEN' }, 403);
+      }
+
+      if (isDoorUnlocked(Number(calendar.year), day, calendar.timezone, now)) {
+        return jsonResponse({ error: 'DOOR_ALREADY_UNLOCKED' }, 403);
+      }
+      if (
+        calendar.status !== CALENDAR_STATUS.ACTIVE ||
+        !isFillWindowOpen(Number(calendar.year), calendar.timezone, now)
+      ) {
+        return jsonResponse({ error: 'FILLING_CLOSED' }, 403);
+      }
+
+      await db
+        .prepare('UPDATE door_notes SET sender_name = ?, message = ? WHERE id = ?')
+        .bind(senderName, message, note.id)
+        .run();
+
+      return jsonResponse({ ok: true, day, senderName, message }, 200);
+    }
+
+    if (method === 'DELETE') {
+      const calendar = await db
+        .prepare('SELECT id, status, owner_member_id FROM calendars WHERE share_id = ?')
+        .bind(shareId)
+        .first();
+
+      if (!calendar) {
+        return jsonResponse({ error: 'NOT_FOUND' }, 404);
+      }
+      if (calendar.status === CALENDAR_STATUS.DELETED) {
+        return jsonResponse({ error: 'CALENDAR_DELETED' }, 410);
+      }
+
+      const note = await db
+        .prepare(
+          'SELECT id, writer_token_hash, writer_member_id FROM door_notes WHERE calendar_id = ? AND day = ?',
+        )
         .bind(calendar.id, day)
         .first();
 
@@ -561,11 +900,15 @@ export async function handleApiRequest(request, env, options = {}) {
       const cookies = parseCookies(request);
       const ownerToken = cookies[OWNER_COOKIE_NAME];
       const writerToken = cookies[WRITER_COOKIE_NAME];
+      const member = await getMember();
 
-      const isOwner = await hasValidOwnerSession(db, calendar.id, ownerToken, nowIso);
+      const isOwner =
+        (await hasValidOwnerSession(db, calendar.id, ownerToken, nowIso)) ||
+        Boolean(member && calendar.owner_member_id && calendar.owner_member_id === member.id);
       const writerHash = writerToken ? await sha256Hex(writerToken) : '';
       const isWriter = Boolean(
-        writerHash && note.writer_token_hash && writerHash === note.writer_token_hash,
+        (writerHash && note.writer_token_hash && writerHash === note.writer_token_hash) ||
+          (member && note.writer_member_id && note.writer_member_id === member.id),
       );
 
       if (!isOwner && !isWriter) {
@@ -594,7 +937,7 @@ export async function handleApiRequest(request, env, options = {}) {
 
       const calendar = await db
         .prepare(
-          'SELECT id, share_id, display_name, year, timezone, theme, status FROM calendars WHERE share_id = ?',
+          'SELECT id, share_id, display_name, year, timezone, theme, status, owner_member_id FROM calendars WHERE share_id = ?',
         )
         .bind(shareId)
         .first();
@@ -609,7 +952,12 @@ export async function handleApiRequest(request, env, options = {}) {
       const cookies = parseCookies(request);
       const ownerToken = cookies[OWNER_COOKIE_NAME] || '';
       const hadOwnerCookie = Boolean(ownerToken);
-      const isOwner = await hasValidOwnerSession(db, calendar.id, ownerToken, nowIso);
+      const member = await getMember();
+      const linkedToAccount = Boolean(
+        member && calendar.owner_member_id && calendar.owner_member_id === member.id,
+      );
+      const isOwner =
+        (await hasValidOwnerSession(db, calendar.id, ownerToken, nowIso)) || linkedToAccount;
       const role = isOwner ? 'owner' : 'visitor';
 
       const writerToken = cookies[WRITER_COOKIE_NAME] || '';
@@ -617,7 +965,7 @@ export async function handleApiRequest(request, env, options = {}) {
 
       const { results: noteRows } = await db
         .prepare(
-          `SELECT day, sender_name, message, writer_token_hash, silhouette_index, created_at
+          `SELECT day, sender_name, message, writer_token_hash, writer_member_id, silhouette_index, created_at
            FROM door_notes
            WHERE calendar_id = ?
            ORDER BY day ASC`,
@@ -648,7 +996,8 @@ export async function handleApiRequest(request, env, options = {}) {
         litCount++;
         const unlocked = isDoorUnlocked(calendar.year, day, calendar.timezone, now);
         const isMineWriter = Boolean(
-          writerHash && note.writer_token_hash && note.writer_token_hash === writerHash,
+          (writerHash && note.writer_token_hash && note.writer_token_hash === writerHash) ||
+            (member && note.writer_member_id && note.writer_member_id === member.id),
         );
         if (isMineWriter) {
           writerDoorCount++;
@@ -701,6 +1050,8 @@ export async function handleApiRequest(request, env, options = {}) {
           status: calendar.status,
           role,
           hadOwnerCookie,
+          linkedToAccount,
+          signedIn: Boolean(member),
           canAcceptNotes,
           litCount,
           writerDoorCount,
@@ -718,7 +1069,7 @@ export async function handleApiRequest(request, env, options = {}) {
       }
 
       const calendar = await db
-        .prepare('SELECT id, status FROM calendars WHERE share_id = ?')
+        .prepare('SELECT id, status, owner_member_id FROM calendars WHERE share_id = ?')
         .bind(shareId)
         .first();
 
@@ -731,7 +1082,10 @@ export async function handleApiRequest(request, env, options = {}) {
 
       const cookies = parseCookies(request);
       const ownerToken = cookies[OWNER_COOKIE_NAME];
-      const isOwner = await hasValidOwnerSession(db, calendar.id, ownerToken, nowIso);
+      const member = await getMember();
+      const isOwner =
+        (await hasValidOwnerSession(db, calendar.id, ownerToken, nowIso)) ||
+        Boolean(member && calendar.owner_member_id && calendar.owner_member_id === member.id);
       if (!isOwner) {
         return jsonResponse({ error: 'OWNER_SESSION_REQUIRED' }, 401);
       }

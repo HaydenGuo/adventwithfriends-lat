@@ -14,6 +14,17 @@ const migrationSql = fs.readFileSync(
 );
 
 const db = createSqliteAdapter(dbPath, migrationSql);
+const migration0002 = fs.readFileSync(
+  path.join(root, 'migrations', '0002_member_accounts.sql'),
+  'utf8',
+);
+try {
+  await db.exec(migration0002);
+} catch (err) {
+  if (!/duplicate column name/i.test(String(err?.message || ''))) {
+    throw err;
+  }
+}
 const port = Number(process.env.PORT || 8788);
 const host = '127.0.0.1';
 

@@ -1191,41 +1191,52 @@
     root.appendChild(scene);
 
     // Load My Calendars
-    fetch('/api/my-calendars')
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) {
-        if (!data) return;
-        var list = Array.isArray(data) ? data : (data.calendars || []);
-        if (!list.length) return;
+    function loadWelcomeBack() {
+      fetch('/api/my-calendars', { credentials: 'same-origin' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          welcomeSlot.innerHTML = '';
+          if (!data) return;
+          var list = Array.isArray(data) ? data : (data.calendars || []);
+          if (!list.length) return;
 
-        var box = el('div', { className: 'awf-welcome-back' });
-        box.appendChild(el('h3', { textContent: 'Welcome back — Your Winter Houses', style: 'margin:0 0 4px;font-size:1.15rem;' }));
-        box.appendChild(el('p', { textContent: 'Pick up right where you left off on this browser.', style: 'margin:0;color:var(--paper-ink-muted);font-size:0.9rem;' }));
+          var box = el('div', { className: 'awf-welcome-back' });
+          box.appendChild(el('h3', { textContent: 'Welcome back — Your Winter Houses', style: 'margin:0 0 4px;font-size:1.15rem;' }));
+          box.appendChild(el('p', {
+            textContent: data.synced
+              ? 'Synced to your Google account across devices.'
+              : 'Pick up right where you left off on this browser.',
+            style: 'margin:0;color:var(--paper-ink-muted);font-size:0.9rem;'
+          }));
 
-        var itemsWrap = el('div', { className: 'awf-saved-list' });
-        list.forEach(function (cal) {
-          var meta = THEME_META[sanitizeTheme(cal.theme)] || THEME_META.brick;
-          var lit = cal.litCount !== undefined ? cal.litCount : (cal.filledCount !== undefined ? cal.filledCount : 0);
-          var row = el('div', { className: 'awf-saved-item' }, [
-            el('div', null, [
-              el('div', { textContent: (cal.displayName || 'Winter') + "'s Winter House", style: 'font-weight:700;' }),
-              el('div', {
-                textContent: meta.name + ' · ' + lit + ' / 24 lit',
-                style: 'font-size:0.84rem;color:var(--paper-ink-muted);'
+          var itemsWrap = el('div', { className: 'awf-saved-list' });
+          list.forEach(function (cal) {
+            var meta = THEME_META[sanitizeTheme(cal.theme)] || THEME_META.brick;
+            var lit = cal.litCount !== undefined ? cal.litCount : (cal.filledCount !== undefined ? cal.filledCount : 0);
+            var row = el('div', { className: 'awf-saved-item' }, [
+              el('div', null, [
+                el('div', { textContent: (cal.displayName || 'Winter') + "'s Winter House", style: 'font-weight:700;' }),
+                el('div', {
+                  textContent: meta.name + ' · ' + lit + ' / 24 lit' + (cal.linkedToAccount ? ' · Synced' : ''),
+                  style: 'font-size:0.84rem;color:var(--paper-ink-muted);'
+                })
+              ]),
+              el('a', {
+                href: '/calendar?t=' + encodeURIComponent(cal.shareId),
+                className: 'awf-btn awf-btn-paper-primary awf-btn-sm',
+                textContent: 'Open'
               })
-            ]),
-            el('a', {
-              href: '/calendar?t=' + encodeURIComponent(cal.shareId),
-              className: 'awf-btn awf-btn-paper-primary awf-btn-sm',
-              textContent: 'Open'
-            })
-          ]);
-          itemsWrap.appendChild(row);
-        });
-        box.appendChild(itemsWrap);
-        welcomeSlot.appendChild(box);
-      })
-      .catch(function () {});
+            ]);
+            itemsWrap.appendChild(row);
+          });
+          box.appendChild(itemsWrap);
+          welcomeSlot.appendChild(box);
+        })
+        .catch(function () {});
+    }
+
+    loadWelcomeBack();
+    window.addEventListener('awf:auth-synced', loadWelcomeBack);
   }
 
   /* ========================================================================
@@ -1371,6 +1382,9 @@
         el('div', { className: 'awf-meta-badges' }, [
           el('span', { className: 'awf-badge awf-badge-amber', textContent: litCount + ' / 24 windows lit' }),
           el('span', { className: 'awf-badge', textContent: (cal.timezone || 'UTC').replace(/_/g, ' ') }),
+          role === 'owner' && cal.linkedToAccount
+            ? el('span', { className: 'awf-sync-pill', textContent: 'Synced to Google account' })
+            : null,
           role === 'visitor' && canAcceptNotes
             ? el('span', {
                 className: 'awf-badge',
@@ -1432,6 +1446,22 @@
           copyRecBtn,
           savedRecBtn
         ]));
+        if (!cal.linkedToAccount && typeof window.__awfOpenAccountModal === 'function') {
+          var syncHint = el('p', { style: 'margin:10px 0 0;font-size:0.86rem;color:#5C4309;' }, [
+            document.createTextNode('Want cross-device access without typing this code? '),
+            el('button', {
+              type: 'button',
+              textContent: 'Sign in with Google to sync',
+              style: 'background:none;border:none;padding:0;color:#5C4309;font-weight:700;text-decoration:underline;cursor:pointer;font-size:inherit;',
+              onClick: function () {
+                if (typeof window.__awfOpenAccountModal === 'function') {
+                  window.__awfOpenAccountModal();
+                }
+              }
+            })
+          ]);
+          recCard.appendChild(syncHint);
+        }
         container.appendChild(recCard);
       }
 
@@ -1575,6 +1605,38 @@
       var footerRight = el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;' });
 
       if (role === 'owner') {
+        var unlockedDoors = doors.filter(function (d) { return d.status === 'unlocked' && d.message; });
+        if (unlockedDoors.length > 0) {
+          var exportBtn = el('button', {
+            type: 'button',
+            className: 'awf-btn awf-btn-dusk awf-btn-sm',
+            textContent: 'Download unlocked notes (' + unlockedDoors.length + ')',
+            onClick: function () {
+              var lines = [
+                (cal.displayName || 'Winter') + "'s Winter House (" + cal.year + ')',
+                'Share code: ' + formatShareCode(cal.shareId),
+                '========================================',
+                ''
+              ];
+              unlockedDoors.forEach(function (d) {
+                lines.push('December ' + d.day + ' — from ' + (d.senderName || 'A friend'));
+                lines.push(d.message);
+                lines.push('');
+              });
+              var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+              var dlUrl = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = dlUrl;
+              a.download = 'winter-house-' + cal.shareId.toLowerCase() + '-notes.txt';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(dlUrl); }, 1000);
+            }
+          });
+          footerRight.appendChild(exportBtn);
+        }
+
         var deleteInitBtn = el('button', {
           type: 'button',
           className: 'awf-btn awf-btn-dusk awf-btn-sm',

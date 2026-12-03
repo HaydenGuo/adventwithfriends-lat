@@ -77,3 +77,56 @@ export function isSecureRequest(request) {
     return false;
   }
 }
+
+export function normalizeMemberProfile(rawMember) {
+  if (!rawMember || typeof rawMember !== 'object') return null;
+  const rawId = rawMember.id ?? rawMember.sub ?? rawMember.member_id ?? '';
+  const rawEmail = typeof rawMember.email === 'string' ? rawMember.email.trim().toLowerCase() : '';
+  const id = rawId ? String(rawId).trim() : rawEmail ? `email:${rawEmail}` : '';
+  if (!id) return null;
+  const name = typeof rawMember.name === 'string' ? rawMember.name.trim().slice(0, 80) : '';
+  const avatar = typeof rawMember.avatar === 'string' ? rawMember.avatar.trim() : '';
+  return {
+    id,
+    name,
+    email: rawEmail,
+    avatar,
+  };
+}
+
+/**
+ * Resolve the currently signed-in GeFeiSites Google member on the server side
+ * via the ENGINE service binding's `/_auth/me` endpoint.
+ */
+export async function resolveMember(request, env, options = {}) {
+  if (typeof options?.resolveMember === 'function') {
+    const resolved = await options.resolveMember(request, env);
+    return normalizeMemberProfile(resolved);
+  }
+
+  const cookieHeader = request?.headers?.get?.('cookie') || '';
+  if (!cookieHeader || !env?.ENGINE || typeof env.ENGINE.fetch !== 'function') {
+    return null;
+  }
+
+  try {
+    const reqUrl = new URL(request.url);
+    const targetHost = env.SITE_HOST || reqUrl.host;
+    const authRes = await env.ENGINE.fetch(
+      new Request(`https://${targetHost}/_auth/me`, {
+        method: 'GET',
+        headers: {
+          cookie: cookieHeader,
+          accept: 'application/json',
+        },
+        redirect: 'manual',
+      }),
+    );
+    if (!authRes.ok) return null;
+    const data = await authRes.json();
+    if (!data || !data.logged_in || !data.member) return null;
+    return normalizeMemberProfile(data.member);
+  } catch {
+    return null;
+  }
+}
