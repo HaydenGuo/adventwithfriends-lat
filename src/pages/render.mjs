@@ -5,7 +5,6 @@ import { SHARE_ID_ALPHABET, SHARE_ID_LENGTH } from '../shared/constants.mjs';
 export const PAGES = [
   { path: '/', kind: 'page', noindex: false, toolKey: 'awf-home', mode: 'home' },
   { path: '/advent-calendar-messages', kind: 'page', noindex: false, toolKey: '', mode: '' },
-  { path: '/help', kind: 'page', noindex: false, toolKey: '', mode: '' },
   { path: '/blog', kind: 'blog', noindex: false, toolKey: '', mode: '' },
   ...BLOG_POSTS.map((post) => ({
     path: `/blog/${post.slug}`,
@@ -81,7 +80,6 @@ function renderHeader(currentPath) {
     { href: '/', label: 'Create a Calendar', isCta: true },
     { href: '/code', label: 'Enter Code' },
     { href: '/advent-calendar-messages', label: 'Messages' },
-    { href: '/help', label: 'Help' },
     { href: '/blog', label: 'Blog' },
   ];
   const links = nav
@@ -119,7 +117,7 @@ function renderFooter(siteConfig) {
         <a href="/code">Enter Code</a>
         <a href="/recover">Owner Recovery</a>
         <a href="/advent-calendar-messages">Messages</a>
-        <a href="/help">Help</a>
+        <a href="/blog/how-our-online-advent-calendar-works">Help</a>
         <a href="/blog">Blog</a>
         <a href="/privacy-policy">Privacy Policy</a>
         <a href="/terms">Terms of Service</a>
@@ -138,12 +136,31 @@ function renderHomePage() {
     <div class="awf-container">
       <div class="awf-scene-inner awf-scene-inner--home">
         <div class="awf-panel">
-          <span class="awf-eyebrow">100% Free &bull; No Sign-Up Required</span>
+          <p class="awf-eyebrow">24 WINTER WINDOWS &middot; FREE &middot; NO LOGIN</p>
           <h1>Make an Advent Calendar Your Friends Fill</h1>
           <p class="awf-lead">Create a free online Advent calendar for friends. Share one link so they can leave surprise notes behind 24 windows, then open one each day from December 1 to 24.</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
-            <a class="btn awf-btn-dusk" href="/code">Have a 10-char code?</a>
-            <a class="btn awf-btn-dusk" href="/advent-calendar-messages">Browse 24 message ideas</a>
+          <div class="awf-form-stack" aria-label="Create your winter house">
+            <div>
+              <label class="awf-label" for="awf-ssr-name">Your name</label>
+              <input id="awf-ssr-name" class="awf-input" type="text" placeholder="e.g. Maya" disabled>
+            </div>
+            <div>
+              <span class="awf-label">Facade style</span>
+              <div class="awf-theme-chips">
+                <span class="awf-theme-chip is-selected"><span class="awf-swatches"><span style="background:#2A2633"></span><span style="background:#6E352C"></span><span style="background:#EEDCC9"></span></span><span>Brick Dusk</span></span>
+                <span class="awf-theme-chip"><span class="awf-swatches"><span style="background:#172620"></span><span style="background:#4A3528"></span><span style="background:#DDE6DD"></span></span><span>Pine Cabin</span></span>
+                <span class="awf-theme-chip"><span class="awf-swatches"><span style="background:#232C38"></span><span style="background:#4F5D6B"></span><span style="background:#E6ECF2"></span></span><span>Frost Stone</span></span>
+              </div>
+            </div>
+            <div>
+              <label class="awf-label" for="awf-ssr-tz">Calendar time zone</label>
+              <select id="awf-ssr-tz" class="awf-select" disabled><option>UTC</option></select>
+            </div>
+            <button type="button" class="awf-btn awf-btn-primary awf-btn-full" disabled>Create my winter house</button>
+          </div>
+          <div class="awf-sub-links">
+            <a href="/code">Have a code? Open calendar</a>
+            <a href="/recover">Recover owner access</a>
           </div>
           <noscript><p class="awf-alert awf-alert-warn" style="margin-top: 14px;">Enable JavaScript to create your interactive calendar, share links, and open December windows.</p></noscript>
         </div>
@@ -198,7 +215,7 @@ function renderHomePage() {
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 16px;">
         <a href="/advent-calendar-messages">See 24 copy-ready friend messages &rarr;</a>
-        <a href="/help">Read unlock &amp; privacy rules &rarr;</a>
+        <a href="/blog/how-our-online-advent-calendar-works#unlock-and-late-fill-rules">Read unlock &amp; privacy rules &rarr;</a>
         <a href="/blog">Read our December guides &rarr;</a>
       </div>
     </div>
@@ -231,7 +248,7 @@ function renderHomePage() {
     <h3>Who can read the messages?</h3>
     <p>The calendar owner can read a note once its date unlocks. A friend can review the notes written from their own browser. Other visitors can see which windows are filled, while the message contents stay private. Anyone with the share link can visit the house and fill available windows, so share it with the people you want to invite.</p>
     <h3>What if my friend only sent a code?</h3>
-    <p>Go to <a href="/code">Enter Code</a> and type the 10-character code. Spaces, dashes, and letter case are handled automatically. If you need to restore your own calendar controls, use <a href="/recover">Owner Recovery</a> with both your calendar code and private recovery code. The <a href="/help">help page</a> explains sharing, window dates, and recovery in more detail.</p>
+    <p>Go to <a href="/code">Enter Code</a> and type the 10-character code. Spaces, dashes, and letter case are handled automatically. If you need to restore your own calendar controls, use <a href="/recover">Owner Recovery</a> with both your calendar code and private recovery code. The <a href="/blog/how-our-online-advent-calendar-works">step-by-step guide</a> explains sharing, window dates, and recovery in more detail.</p>
   </div>
 </section>`;
 }
@@ -278,53 +295,6 @@ function renderMessagesPage() {
 </section>`;
 }
 
-function renderHelpPage() {
-  return `<section class="paper-section">
-  <div class="container">
-    <div class="prose">
-      <p style="font-weight: 600; color: var(--paper-accent); margin-bottom: 8px;">Support &amp; FAQ</p>
-      <h1>Advent Calendar Help: Find Your Link &amp; Open Doors</h1>
-      <p class="awf-alert awf-alert-info"><strong>Your calendar and your friends' notes are safe.</strong> Every winter house is saved on our server with separate share and recovery access so notes are never lost when a tab closes.</p>
-    </div>
-
-    <div class="cards-grid" style="margin-top: 28px;">
-      <section class="paper-card" id="find-share-link">
-        <h2>1. Finding your share link</h2>
-        <p>When you create a calendar, your browser stores your owner session and displays both your <strong>share URL</strong> and your <strong>10-character share code</strong>. You can copy your share link anytime from your calendar’s owner bar and send it in group chats, emails, or social profiles.</p>
-        <p>If you cleared your browser storage or switched devices, you can still open the house with its code on <a href="/code">the code lookup page</a> or restore full owner controls on <a href="/recover">the owner recovery page</a>.</p>
-      </section>
-
-      <section class="paper-card" id="open-with-code">
-        <h2>2. Opening a calendar with a code</h2>
-        <p>In-app browsers on Instagram, TikTok, and Snapchat sometimes strip or block clickable URLs. That is why every calendar also gets an unambiguous 10-character code made from <code>2-9</code> and <code>A-Z</code> (excluding confusing characters like <code>0</code>, <code>O</code>, <code>1</code>, and <code>I</code>).</p>
-        <p>Visit <a href="/code">Open an Advent Calendar With a Code</a>, type or paste the 10-character code (spaces, dashes, and uppercase/lowercase letters do not matter), and jump straight into your friend’s winter house.</p>
-      </section>
-
-      <section class="paper-card" id="recover-owner-access">
-        <h2>3. Recovering owner access</h2>
-        <p>Because Advent With Friends does not require an email or password sign-up, your calendar gives you a <strong>separate private recovery code</strong> the moment you create it. Keep that recovery code somewhere private—never paste it into a public bio or group share message.</p>
-        <p>Need to restore owner controls on a new phone or laptop? Go to <a href="/recover">Recover Calendar Owner Access</a> and enter both your calendar’s 10-character share code and your private recovery code.</p>
-      </section>
-
-      <section class="paper-card" id="unlock-and-late-fill-rules">
-        <h2>4. Door unlock &amp; late-fill timezone rules</h2>
-        <ul>
-          <li><strong>Exact midnight unlocks:</strong> Door <code>n</code> opens at <strong>00:00 on December <code>n</code></strong> in the calendar’s chosen timezone (for example, Door 5 opens at 00:00 on December 5).</li>
-          <li><strong>Server-enforced privacy:</strong> Before a door’s December unlock time arrives, the note text is never sent to the browser. You can see which windows are lit and who left a note, while the message stays sealed behind the glass.</li>
-          <li><strong>Late-fill through December 24:</strong> Friends can fill any empty door through <strong>December 24 end</strong> (the end of December 24 in the calendar’s timezone). If a friend fills a door whose December date has already arrived, that note opens right away.</li>
-        </ul>
-      </section>
-    </div>
-
-    <div class="paper-card" style="margin-top: 32px; text-align: center;">
-      <h2>Still need a hand or want to start a new house?</h2>
-      <p>Create a free 24-door winter calendar or reach us at <a href="mailto:contact@adventwithfriends.lat">contact@adventwithfriends.lat</a>.</p>
-      <a class="btn awf-btn-paper-primary" href="/">Create a winter house</a>
-    </div>
-  </div>
-</section>`;
-}
-
 function renderBlogIndexPage() {
   const cards = BLOG_POSTS.map(
     (post) => `<article class="paper-card">
@@ -339,9 +309,8 @@ function renderBlogIndexPage() {
 
   return `<section class="paper-section">
   <div class="container">
-    <p style="font-weight: 600; color: var(--paper-accent); margin-bottom: 8px;">Guides &amp; Behind the Scenes</p>
-    <h1>Blog | Advent With Friends</h1>
-    <p>Practical notes on running a collaborative December countdown, sharing 10-character codes cleanly, and keeping surprise windows locked until midnight.</p>
+    <h1>Blog</h1>
+    <p>Learn how to create and share your calendar, open your friends’ notes, and restore owner access.</p>
 
     <div class="blog-grid" style="margin-top: 24px;">
       ${cards}
@@ -511,6 +480,7 @@ function renderCodePage() {
       <p style="font-weight: 600; color: var(--paper-accent); margin-bottom: 8px;">Direct Code Lookup</p>
       <h1>Open an Advent Calendar With a Code</h1>
       <p>Social apps sometimes block clickable links. Type your friend’s 10-character code below to open their winter house right away.</p>
+      <p><a href="/blog/how-our-online-advent-calendar-works#open-with-code">Help with opening a calendar</a></p>
     </div>
 
     ${toolMount('awf-code', 'code', fallbackHtml)}
@@ -545,6 +515,7 @@ function renderRecoverPage() {
       <p style="font-weight: 600; color: var(--paper-accent); margin-bottom: 8px;">Owner Access</p>
       <h1>Recover Calendar Owner Access</h1>
       <p>Switched phones, cleared cookies, or opened a private browser window? Restore full owner controls with your private recovery code.</p>
+      <p><a href="/blog/how-our-online-advent-calendar-works#recover-owner-access">Help with recovering owner access</a></p>
     </div>
 
     ${toolMount('awf-recover', 'recover', fallbackHtml)}
@@ -657,15 +628,10 @@ export function renderAllPages({
       description =
         'Copy-ready advent calendar messages for friends across memories, inside jokes, gratitude, and holiday wishes—all under 200 characters.';
       bodyHtml = renderMessagesPage();
-    } else if (entry.path === '/help') {
-      title = 'Advent Calendar Help: Find Your Link & Open Doors';
-      description =
-        'Learn how to find your share link, open a winter house with a 10-character code, recover owner access, and understand December timezone unlock rules.';
-      bodyHtml = renderHelpPage();
     } else if (entry.path === '/blog') {
       title = 'Blog | Advent With Friends';
       description =
-        'Guides and behind-the-scenes explainers on collaborative online advent calendars, timezone privacy locks, and 10-character share codes.';
+        'Find step-by-step help for creating and sharing an Advent calendar, opening friend notes, December unlock times, and restoring owner access.';
       bodyHtml = renderBlogIndexPage();
     } else if (entry.kind === 'post') {
       const post = BLOG_POSTS.find((item) => item.slug === entry.postSlug);

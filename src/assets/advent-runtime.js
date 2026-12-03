@@ -510,6 +510,10 @@
     });
 
     var roof = el('div', { className: 'awf-roof' }, [createRoofSvg()]);
+    var garland = el('div', { className: 'awf-garland', 'aria-hidden': 'true' });
+    for (var light = 0; light < 15; light++) {
+      garland.appendChild(el('span', { className: 'awf-fairy-light' }));
+    }
     var facade = el('div', { className: 'awf-facade' });
 
     var plaqueTitle = el('h2', {
@@ -529,6 +533,7 @@
       var winBtn = el('button', {
         type: 'button',
         className: 'awf-window awf-window--' + st,
+        dataset: { trim: ['curtain', 'shutter', 'curtain'][door.day % 3] },
         disabled: !interactive && !opts.previewClickable,
         'aria-label': buildWindowAriaLabel(door),
         onClick: function () {
@@ -548,7 +553,12 @@
           }));
         }
       } else {
-        frame.appendChild(createSilhouetteSvg(door.silhouetteIndex));
+        var festivePictures = ['🎄', '🎁', '☃️', '🔮', '🧸', '🕯️', '🦌', '🏠', '🎅', '❄️', '🍪', '🧦'];
+        frame.appendChild(el('span', {
+          className: 'awf-window-picture',
+          textContent: festivePictures[(door.day - 1) % festivePictures.length],
+          'aria-hidden': 'true'
+        }));
         if (st === 'unlocked') {
           frame.appendChild(el('span', { className: 'awf-window-badge', textContent: 'Open' }));
         } else if (st === 'opened') {
@@ -573,6 +583,7 @@
     facade.appendChild(plaque);
     facade.appendChild(grid);
     house.appendChild(roof);
+    house.appendChild(garland);
     house.appendChild(facade);
 
     return {
@@ -594,7 +605,10 @@
      Modal Manager (accessible, mobile-scrollable, Esc/backdrop close)
      ======================================================================== */
   var activeModalBackdrop = null;
+  var activeModalCleanup = null;
   function closeModal() {
+    if (activeModalCleanup) activeModalCleanup();
+    activeModalCleanup = null;
     if (activeModalBackdrop && activeModalBackdrop.parentNode) {
       activeModalBackdrop.parentNode.removeChild(activeModalBackdrop);
     }
@@ -603,6 +617,7 @@
 
   function openModal(titleText, bodyNode, footerNodes) {
     closeModal();
+    var returnFocus = document.activeElement;
     var backdrop = el('div', {
       className: 'awf-modal-backdrop',
       role: 'dialog',
@@ -637,20 +652,58 @@
 
     function onKey(e) {
       if (e.key === 'Escape') {
-        document.removeEventListener('keydown', onKey);
         closeModal();
+        return;
+      }
+      if (e.key === 'Tab') {
+        var focusable = Array.prototype.filter.call(modal.querySelectorAll('button, input, textarea, select, a[href], [tabindex="0"]'), function (node) {
+          return !node.disabled && node.getClientRects().length > 0;
+        });
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+          e.preventDefault();
+          if (last) last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+          e.preventDefault();
+          if (first) first.focus();
+        }
       }
     }
     document.addEventListener('keydown', onKey);
 
     document.body.appendChild(backdrop);
     activeModalBackdrop = backdrop;
+    var previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    activeModalCleanup = function () {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      if (returnFocus && returnFocus.isConnected) returnFocus.focus();
+    };
 
     var firstInput = modal.querySelector('input, textarea, button:not(.awf-modal-close)');
     if (firstInput) {
-      setTimeout(function () { firstInput.focus(); }, 20);
+      setTimeout(function () { if (activeModalBackdrop === backdrop) firstInput.focus(); }, 20);
     }
     return { backdrop: backdrop, modal: modal, body: body, headerTitle: header.querySelector('h3') };
+  }
+
+  function createLetterCard(door, label) {
+    var sender = door.senderName || 'A friend';
+    return el('article', { className: 'awf-stationery awf-letter' }, [
+      el('div', { className: 'awf-letter-stamp', 'aria-hidden': 'true', textContent: '★' }),
+      el('div', { className: 'awf-letter-label', textContent: label + ' · Window ' + door.day }),
+      el('div', { className: 'awf-letter-sender', textContent: 'From ' + sender }),
+      el('p', { className: 'awf-stationery-message', textContent: door.message || '(No message)' }),
+      el('div', { className: 'awf-stationery-from', textContent: '— ' + sender })
+    ]);
+  }
+
+  function decorateLetterModal(refs) {
+    refs.modal.classList.add('awf-modal--letter');
+    refs.headerTitle.classList.add('awf-letter-title');
+    refs.headerTitle.prepend(el('span', { className: 'awf-letter-icon', 'aria-hidden': 'true', textContent: '✉' }));
   }
 
   /* ========================================================================
@@ -1032,7 +1085,35 @@
       title: 'Your Winter House (Preview)',
       litCount: Object.keys(sampleLit).length,
       doors: previewDoors,
-      interactive: false
+      interactive: false,
+      previewClickable: true,
+      onDoorClick: function (door) {
+        var examples = [
+          'Still smiling about our rainy walk and the café we found by accident. Same time next year?',
+          'Thank you for making ordinary Tuesdays feel like something worth celebrating.',
+          'Saving you the first mug of hot chocolate and the best seat by the window.',
+          'Here is to more late-night chats, terrible jokes, and showing up for each other.'
+        ];
+        var example = {
+          day: door.day,
+          senderName: door.senderName || ['Maya', 'Sam', 'Lin', 'Theo'][(door.day - 1) % 4],
+          message: examples[(door.day - 1) % examples.length]
+        };
+        var body = el('div', { className: 'awf-letter-wrap' }, [
+          createLetterCard(example, 'Example note'),
+          el('p', { className: 'awf-letter-explainer', textContent: 'On your calendar, each window holds a real note from a friend, sealed until its December morning.' })
+        ]);
+        var makeButton = el('button', {
+          type: 'button', className: 'awf-btn awf-btn-paper-primary awf-letter-create',
+          textContent: 'Make my own calendar',
+          onClick: function () {
+            closeModal();
+            panel.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            nameInput.focus({ preventScroll: true });
+          }
+        });
+        decorateLetterModal(openModal('Window ' + door.day, body, [makeButton]));
+      }
     });
 
     nameInput.addEventListener('input', function () {
@@ -1092,6 +1173,13 @@
     });
 
     gridWrap.appendChild(panel);
+    houseObj.node.appendChild(el('p', {
+      className: 'awf-demo-hint',
+      textContent: 'Tap a window to read an example note'
+    }));
+    houseObj.node.querySelectorAll('.awf-window').forEach(function (button, index) {
+      button.setAttribute('aria-label', 'Window ' + (index + 1) + ', example note');
+    });
     gridWrap.appendChild(houseObj.node);
     container.appendChild(gridWrap);
 
@@ -1609,14 +1697,7 @@
       }
 
       function openStationeryModal(door, isWriterMine) {
-        var card = el('div', { className: 'awf-stationery' }, [
-          el('div', {
-            textContent: 'December ' + door.day + (isWriterMine ? ' · Your note' : ''),
-            style: 'font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--paper-ink-muted);'
-          }),
-          el('p', { className: 'awf-stationery-message', textContent: door.message || '(No message)' }),
-          el('div', { className: 'awf-stationery-from', textContent: 'From ' + (door.senderName || 'A friend') })
-        ]);
+        var card = createLetterCard(door, isWriterMine ? 'Your note' : 'A note for you');
 
         var bodyWrap = el('div', { style: 'display:flex;flex-direction:column;gap:12px;' }, [card]);
         if (isWriterMine) {
@@ -1683,7 +1764,7 @@
           onClick: closeModal
         });
 
-        openModal('Window #' + door.day, bodyWrap, [deleteBtn, confirmBox, doneBtn]);
+        decorateLetterModal(openModal('Window #' + door.day, bodyWrap, [deleteBtn, confirmBox, doneBtn]));
       }
 
       function openLightWindowModal(initialDay) {

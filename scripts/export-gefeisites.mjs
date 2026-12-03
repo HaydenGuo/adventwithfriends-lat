@@ -285,7 +285,7 @@ export function exportMigration(projectRoot = root) {
       }),
   );
 
-  const redirects = [];
+  const redirects = [{ from: '/help', to: '/blog/how-our-online-advent-calendar-works' }];
   const settings = {
     trailing_slash: false,
     pvuv_inject: true,

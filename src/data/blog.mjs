@@ -53,62 +53,69 @@ export const BLOG_POSTS = [
   },
   {
     slug: 'how-our-online-advent-calendar-works',
-    title: 'How Our Online Advent Calendar Works',
+    title: 'How to Use Advent With Friends',
     description:
-      'How we keep your calendar private until each December day arrives, how 10-character codes work, and how owner recovery works.',
+      'Create your calendar, invite friends, open daily notes, and recover owner access with this step-by-step Advent With Friends guide.',
     publishedAt: '2026-12-02',
     readTime: '5 min read',
     summary:
-      'Zero accounts, unambiguous 10-character codes for social apps, server-enforced December timezone locks, and separate private recovery codes explained.',
+      'A step-by-step guide to creating a calendar, sharing your link or code, opening December windows, and restoring owner controls.',
     bodyHtml: `
-      <p>
-        When you ask friends to fill an online advent calendar, two things matter immediately: it should take almost zero friction for anyone to join, and nobody should be able to peek behind locked December doors early.
-        Here is how Advent With Friends handles sessions, codes, privacy, and time zones behind the scenes—all in a 100% free tool with no account wall.
-      </p>
+      <nav aria-label="Guide sections">
+        <ul>
+          <li><a href="#create-your-calendar">Create your calendar</a></li>
+          <li><a href="#find-share-link">Invite your friends</a></li>
+          <li><a href="#open-with-code">Open a calendar and leave a note</a></li>
+          <li><a href="#unlock-and-late-fill-rules">When do doors open?</a></li>
+          <li><a href="#recover-owner-access">Recover owner access</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+      </nav>
 
-      <h2>Why Zero Sign-Up Works (and How Owner Recovery Stays Safe)</h2>
-      <p>
-        Requiring logins kills group participation. Most friends clicking a link from a group chat will close the tab if they hit a registration screen.
-        Instead, when you create a winter house on <a href="/">our home page</a>, your browser receives an owner session automatically, along with a <strong>separate private recovery code</strong>.
-      </p>
-      <p>
-        That recovery code is kept separate from your public share link and open-graph previews. Friends who visit your share URL can fill available empty windows and remove notes they wrote from the same browser session. The owner can remove individual notes or delete the calendar using their owner session.
-      </p>
-      <p>
-        If you switch devices, open <a href="/recover">Restore owner access</a>, enter the calendar’s share code and your private recovery code, then submit the form. Your current browser receives a fresh owner session. Keep the recovery code private when sending invitations.
-      </p>
+      <h2 id="create-your-calendar">Create your calendar</h2>
+      <ol>
+        <li>Open <a href="/">Create a Calendar</a>, enter your name, and choose your winter house style and calendar timezone.</li>
+        <li>Create your house to receive 24 empty windows, a share link, and a 10-character share code.</li>
+        <li>Save the separate private recovery code somewhere only you can access. You will need it to restore owner controls on another browser or device.</li>
+      </ol>
+      <p>Your current browser receives an owner session. Calendars and notes are saved on the server, so closing a tab keeps them available. Creating a calendar and leaving notes are free, and sign-up is optional.</p>
 
-      <h2>Why 10-Character Codes Beat Broken In-App Links</h2>
-      <p>
-        Anyone who has ever pasted a URL into an Instagram bio, TikTok caption, or Snapchat story knows that mobile apps frequently block, strip, or trap external links inside restricted webviews.
-        To solve that, every winter house gets a short, human-friendly 10-character share code alongside its direct link.
-      </p>
-      <p>
-        Our code alphabet uses only unambiguous characters (<code>2-9</code> and <code>A-Z</code> without <code>0</code>, <code>O</code>, <code>1</code>, or <code>I</code>), and our <a href="/code">code lookup page</a> automatically ignores spaces, dashes, and letter case. Friends can type a code like <code>7K4M 9P2X QW</code> on any browser and jump straight to your house.
-      </p>
-      <p>
-        Received a code in a chat? <a href="/code">Enter your friend’s calendar code</a>, choose Open winter house, and select an empty window to write your note. The share code opens the invitation. The separate recovery code restores owner controls.
-      </p>
+      <h2 id="find-share-link">Invite your friends</h2>
+      <p>Open your calendar and copy the share link or 10-character share code from the owner bar. Send it in your group chat, email, or social profile so friends can choose empty windows and leave notes.</p>
+      <p>Keep the private recovery code to yourself. If you have switched devices or cleared browser storage, <a href="#recover-owner-access">restore owner access</a> to see the owner bar again.</p>
 
-      <h2>Server-Side Timezone Locking and Late-Fill Rules</h2>
-      <p>
-        Hiding locked messages with CSS alone is not real privacy—anyone opening browser developer tools could still read the text.
-        On Advent With Friends, door locking is enforced on the server against the calendar's chosen IANA timezone:
-      </p>
+      <h2 id="open-with-code">Open a calendar and leave a note</h2>
+      <ol>
+        <li>Follow your friend’s share link, or visit <a href="/code">Enter Code</a> and type their 10-character share code.</li>
+        <li>Choose an empty window, write a note of up to 200 characters, and add a name of up to 40 characters.</li>
+        <li>Send your note to light up the window. Each browser can fill up to three windows in the same calendar.</li>
+      </ol>
+      <p>The code field accepts spaces, dashes, and either letter case. Share codes use <code>2-9</code> and <code>A-Z</code>, with <code>0</code>, <code>O</code>, <code>1</code>, and <code>I</code> excluded to avoid look-alike characters.</p>
+      <p>You can review or remove a note you wrote from the same browser session. Calendar owners can remove individual notes or delete their calendar. For writing ideas, browse <a href="/advent-calendar-messages">24 ready-to-use messages</a>.</p>
+
+      <h2 id="unlock-and-late-fill-rules">When do doors open?</h2>
+      <p>Check the timezone displayed above the calendar. Each window opens according to that timezone.</p>
       <ul>
-        <li><strong>True midnight unlocks:</strong> Door <code>n</code> opens at <strong>00:00 on December <code>n</code></strong> in the calendar's configured timezone.</li>
-        <li><strong>Private until the date arrives:</strong> Before a door unlocks, the server withholds its note body from the calendar owner and unrelated visitors. A writer can review their own note from the browser they used to send it.</li>
-        <li><strong>Late-fill friendly through December 24:</strong> If a friend shows up on December 10 and fills an empty door from December 4, they still can—friends may fill any empty window through the end of <strong>December 24</strong>. Notes left on already-unlocked doors open right away.</li>
+        <li><strong>Daily unlock:</strong> Door 5 opens at 00:00 on December 5, and the other doors follow their numbered dates.</li>
+        <li><strong>Notes stay sealed:</strong> Before a window’s date arrives, its note is withheld from the owner and other visitors by the server. The writer can still review their own note from the browser they used to send it.</li>
+        <li><strong>Late notes:</strong> Friends can fill empty windows through the end of December 24 in the calendar’s timezone. A late note added to a window whose date has passed opens immediately.</li>
       </ul>
-      <p>
-        To check a window’s date, open the calendar and read the timezone shown above the house. Return when that date reaches midnight in the displayed timezone, then open the lit window. If a window is still sealed, <a href="/help">check the unlock and late-fill rules</a> before asking your friend to resend their note.
-      </p>
 
-      <h2>100% Free With No Account Wall</h2>
-      <p>
-        There are no paywalls, gated doors, or forced upgrades. You get all 24 winter windows, full timezone protection, unambiguous share codes, and owner recovery completely free.
-        Need a quick refresher on finding your link or opening doors? Check our <a href="/help">help guide</a> or <a href="/">create your winter house</a> now.
-      </p>
+      <h2 id="recover-owner-access">Recover owner access</h2>
+      <ol>
+        <li>Open <a href="/recover">Owner Recovery</a> on the browser or device you want to use.</li>
+        <li>Enter your calendar’s 10-character share code and the separate private recovery code saved when you created it.</li>
+        <li>Submit the form to restore owner controls in that browser.</li>
+      </ol>
+      <p>The public share code opens the calendar. Owner recovery also requires your private recovery code. If you only want to visit a friend’s house, use <a href="/code">Enter Code</a>.</p>
+
+      <h2 id="troubleshooting">Troubleshooting</h2>
+      <h3>A share link will not open</h3>
+      <p>Open this website in your regular browser and use <a href="/code">Enter Code</a>. Social apps sometimes restrict links in their in-app browsers. Ask the owner to send the 10-character share code if you only received a link.</p>
+      <h3>A window is still sealed</h3>
+      <p>Check the window number and the timezone above the calendar. Return after midnight on that December date. A lit window means a note has been added, and its unlock date still applies.</p>
+      <h3>I cannot find my recovery code</h3>
+      <p>Check where you saved it when you created the calendar. If your original browser still has owner controls, keep that session available. For further help, contact <a href="mailto:contact@adventwithfriends.lat">contact@adventwithfriends.lat</a>.</p>
     `,
   },
 ];

@@ -27,7 +27,7 @@
   /* Architectural Theme defaults (Brick Dusk) */
   --awf-sky-top: #1B1924;
   --awf-sky-bottom: color-mix(in srgb, var(--awf-sky-top) 94%, var(--paper-bg));
-  --awf-facade: #6E352C;
+  --awf-facade: #944436;
   --awf-trim: #EEDCC9;
   --awf-amber: #F6C36B;
   --awf-amber-core: color-mix(in srgb, var(--awf-amber) 62%, var(--paper-surface));
@@ -40,28 +40,28 @@
   --radius-xl: 24px;
   --shadow-soft: 0 10px 30px color-mix(in srgb, var(--paper-ink) 8%, transparent);
   --shadow-card: 0 18px 48px color-mix(in srgb, var(--awf-sky-top) 28%, transparent);
-  --container-max: 1120px;
+  --container-max: 1440px;
 }
 
 /* Architectural Theme Variants */
 [data-theme="brick"] {
   --awf-sky-top: #1B1924;
   --awf-sky-bottom: color-mix(in srgb, var(--awf-sky-top) 94%, var(--paper-bg));
-  --awf-facade: #6E352C;
+  --awf-facade: #944436;
   --awf-trim: #EEDCC9;
 }
 
 [data-theme="pine"] {
   --awf-sky-top: #101D19;
   --awf-sky-bottom: color-mix(in srgb, var(--awf-sky-top) 91%, var(--awf-trim));
-  --awf-facade: #4A3328;
+  --awf-facade: #365949;
   --awf-trim: #D9E5DC;
 }
 
 [data-theme="frost"] {
   --awf-sky-top: #171F29;
   --awf-sky-bottom: color-mix(in srgb, var(--awf-sky-top) 90%, var(--awf-trim));
-  --awf-facade: #4B5666;
+  --awf-facade: #5A6F85;
   --awf-trim: #E8EEF5;
 }
 
@@ -723,28 +723,24 @@ main {
 }
 
 /* ==========================================================================
-   Dusk Architectural Scene (Home & Calendar)
+   A warm winter townhouse, with a little gift behind every lit window
    ========================================================================== */
 .awf-scene {
   position: relative;
-  background: linear-gradient(180deg, var(--awf-sky-top) 0%, var(--awf-sky-bottom) 78%, var(--awf-snow) 78.2%, var(--paper-border) 100%);
-  color: var(--paper-bg);
-  padding: 28px 0 42px;
+  padding: 30px 0 48px;
   overflow: hidden;
-  transition: background 0.35s ease;
+  color: var(--paper-ink);
+  background: radial-gradient(ellipse at 72% 22%, color-mix(in srgb, var(--awf-amber) 20%, var(--paper-bg)), transparent 64%),
+    color-mix(in srgb, var(--paper-sage) 12%, var(--paper-bg));
 }
 
 .awf-scene::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(1.5px 1.5px at 12% 16%, color-mix(in srgb, var(--paper-bg) 55%, transparent) 50%, transparent 100%),
-    radial-gradient(1px 1px at 28% 8%, color-mix(in srgb, var(--paper-bg) 40%, transparent) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 46% 22%, color-mix(in srgb, var(--paper-bg) 45%, transparent) 50%, transparent 100%),
-    radial-gradient(1px 1px at 67% 11%, color-mix(in srgb, var(--paper-bg) 50%, transparent) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 84% 18%, color-mix(in srgb, var(--paper-bg) 40%, transparent) 50%, transparent 100%),
-    radial-gradient(1px 1px at 93% 31%, color-mix(in srgb, var(--paper-bg) 35%, transparent) 50%, transparent 100%);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--paper-accent) 35%, transparent) 1px, transparent 1.7px);
+  background-size: 97px 83px;
+  opacity: .32;
   pointer-events: none;
 }
 
@@ -752,226 +748,259 @@ main {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
 
-@media (min-width: 940px) {
-  .awf-scene-inner--home {
-    grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
-    gap: 32px;
-    align-items: center;
-  }
+.awf-scene-inner--home {
+  max-width: 1360px;
+  margin-inline: auto;
 }
 
-/* Control & Creation Panel on Dusk */
+.awf-scene-inner > .container > div > h1 {
+  color: var(--paper-accent) !important;
+}
+
+.awf-scene-inner > .container > div > h1 + p {
+  color: var(--paper-ink-muted) !important;
+}
+
 .awf-panel {
-  background: color-mix(in srgb, var(--awf-sky-top) 78%, transparent);
-  backdrop-filter: blur(10px);
-  border: 1px solid color-mix(in srgb, var(--paper-bg) 16%, transparent);
-  border-radius: var(--radius-xl);
-  padding: 22px;
-  box-shadow: var(--shadow-card);
-  color: var(--paper-bg);
-}
-
-@media (min-width: 640px) {
-  .awf-panel {
-    padding: 26px;
-  }
-}
-
-.awf-panel h1,
-.awf-panel h2 {
-  color: var(--paper-bg);
-}
-
-.awf-panel .awf-input,
-.awf-panel .awf-select {
-  background: color-mix(in srgb, var(--paper-bg) 96%, transparent);
   color: var(--paper-ink);
-  border-color: color-mix(in srgb, var(--paper-surface) 25%, transparent);
+  background: var(--paper-bg);
+  border: 1px solid var(--awf-trim);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 14px 48px color-mix(in srgb, var(--color-shadow) 20%, transparent);
+}
+
+.awf-panel h1, .awf-panel h2 {
+  color: var(--paper-accent);
+}
+
+.awf-panel .awf-input, .awf-panel .awf-select {
+  background: var(--paper-surface);
+  color: var(--paper-ink);
+  border-color: var(--paper-border);
+}
+
+.awf-panel .awf-label {
+  color: var(--paper-ink);
 }
 
 .awf-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
+  display: inline-block;
+  color: var(--paper-sage);
+  font-size: .68rem;
   font-weight: 700;
+  letter-spacing: .08em;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--awf-amber);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .awf-lead {
-  color: color-mix(in srgb, var(--paper-bg) 84%, transparent);
-  margin: 0 0 18px;
-  font-size: 0.98rem;
+  color: var(--paper-ink-muted);
+  font-size: .91rem;
+  line-height: 1.65;
+  margin: 0 0 20px;
 }
 
 .awf-form-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
 }
 
-/* Architectural Theme Swatch Chips */
+.awf-panel .awf-form-stack > div:last-child a {
+  color: var(--paper-sage) !important;
+  font-size: .73rem;
+}
+
 .awf-theme-chips {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 7px;
 }
 
 .awf-theme-chip {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 6px;
-  min-height: 44px;
-  padding: 10px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid color-mix(in srgb, var(--paper-surface) 18%, transparent);
-  background: color-mix(in srgb, var(--paper-surface) 6%, transparent);
-  color: var(--paper-bg);
+  min-height: 54px;
+  padding: 8px;
+  color: var(--paper-ink);
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-border);
+  border-radius: 9px;
+  font-size: .7rem;
   text-align: left;
-  font-size: 0.82rem;
   font-weight: 600;
-  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
 }
 
 .awf-theme-chip:hover {
-  background: color-mix(in srgb, var(--paper-surface) 12%, transparent);
+  border-color: var(--paper-sage);
 }
 
 .awf-theme-chip[aria-pressed="true"] {
-  border-color: var(--awf-amber);
-  background: color-mix(in srgb, var(--awf-amber) 16%, transparent);
-  box-shadow: 0 0 0 1px var(--awf-amber);
+  border-color: var(--paper-sage);
+  background: color-mix(in srgb, var(--paper-sage) 8%, var(--paper-bg));
+  box-shadow: 0 0 0 1px var(--paper-sage);
 }
 
 .awf-theme-swatch {
   display: flex;
   width: 100%;
-  height: 12px;
-  border-radius: 4px;
+  height: 9px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--paper-surface) 24%, transparent);
+  border-radius: 3px;
 }
 
 .awf-theme-swatch span {
   flex: 1;
 }
 
-/* ==========================================================================
-   The Winter Apartment House Facade & 24 Windows
-   ========================================================================== */
+.awf-panel .awf-btn-primary {
+  background: var(--paper-accent);
+  border-color: var(--paper-accent);
+  color: var(--paper-bg);
+  box-shadow: 0 4px 0 var(--paper-accent-hover);
+}
+
+.awf-panel .awf-btn-primary:hover:not(:disabled) {
+  background: var(--paper-accent-hover);
+}
+
 .awf-house {
   position: relative;
   width: 100%;
   max-width: 760px;
   margin-inline: auto;
-  filter: drop-shadow(0 20px 36px color-mix(in srgb, var(--awf-sky-top) 45%, transparent));
+  filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--color-shadow) 24%, transparent));
 }
 
 .awf-roof {
   position: relative;
-  height: 54px;
-  margin-inline: 8px;
   display: flex;
-  align-items: flex-end;
   justify-content: center;
+  align-items: flex-end;
+  height: 57px;
+  margin-inline: 6px;
 }
 
 .awf-roof-svg {
   width: 100%;
-  height: 54px;
-  display: block;
+  height: 57px;
+  opacity: .83;
 }
 
 .awf-facade {
   position: relative;
+  padding: 32px 24px 27px;
   background-color: var(--awf-facade);
-  background-image:
-    linear-gradient(180deg, color-mix(in srgb, var(--paper-surface) 6%, transparent) 0%, color-mix(in srgb, var(--color-shadow) 14%, transparent) 100%),
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 22px,
-      color-mix(in srgb, var(--color-shadow) 8%, transparent) 22px,
-      color-mix(in srgb, var(--color-shadow) 8%, transparent) 24px
-    );
-  border: 3px solid var(--awf-trim);
-  border-top: 8px solid var(--awf-trim);
-  border-bottom: 10px solid var(--awf-trim);
-  border-radius: 6px 6px 10px 10px;
-  padding: 16px 12px 18px;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  background-image: repeating-linear-gradient(0deg, transparent 0 27px, color-mix(in srgb, var(--awf-trim) 9%, transparent) 27px 29px), linear-gradient(90deg, color-mix(in srgb, var(--awf-trim) 9%, transparent), transparent 25% 75%, color-mix(in srgb, var(--color-shadow) 12%, transparent));
+  border: 4px solid var(--awf-trim);
+  border-bottom-width: 10px;
+  border-radius: 8px 8px 14px 14px;
 }
 
-@media (min-width: 640px) {
-  .awf-facade {
-    padding: 22px 20px 24px;
-  }
+.awf-garland {
+  position: absolute;
+  z-index: 5;
+  top: 48px;
+  left: 1%;
+  right: 1%;
+  display: flex;
+  justify-content: space-around;
+  height: 23px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 50%, var(--paper-sage) 0 45%, transparent 50%) 0 0 / 22px 12px repeat-x,
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--paper-sage) 80%, var(--awf-trim)) 0 45%, transparent 50%) 11px 7px / 22px 12px repeat-x;
+  filter: drop-shadow(0 3px 1px color-mix(in srgb, var(--color-shadow) 25%, transparent));
+}
+
+.awf-fairy-light {
+  display: block;
+  width: 7px;
+  height: 10px;
+  margin-top: 14px;
+  border-radius: 45% 45% 50% 50%;
+  background: var(--awf-amber-core);
+  box-shadow: 0 0 6px var(--awf-amber), 0 0 14px var(--awf-amber);
+  animation: awf-twinkle 2.4s ease-in-out infinite;
+  will-change: opacity, transform, filter;
+}
+
+.awf-fairy-light:nth-child(2n) {
+  animation-duration: 2.9s;
+  animation-delay: -0.9s;
+}
+
+.awf-fairy-light:nth-child(3n) {
+  background: var(--paper-accent);
+  box-shadow: 0 0 7px var(--paper-accent), 0 0 14px var(--awf-amber-glow);
+  animation-duration: 2.1s;
+  animation-delay: -1.5s;
+}
+
+.awf-fairy-light:nth-child(5n) {
+  background: var(--paper-bg);
+  box-shadow: 0 0 6px var(--paper-bg), 0 0 15px var(--awf-amber);
+  animation-duration: 3.3s;
+  animation-delay: -0.4s;
+}
+
+@keyframes awf-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1.06); filter: brightness(1.18); }
+  45% { opacity: 0.42; transform: scale(0.9); filter: brightness(0.75); }
+  70% { opacity: 0.88; transform: scale(1); filter: brightness(1.05); }
+}
+
+.awf-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .awf-fairy-light { animation: none; }
+  .awf-snow-canvas { display: none; }
 }
 
 .awf-facade-plaque {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 14px;
-  margin-bottom: 16px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--awf-sky-top) 35%, transparent);
-  border: 1px solid color-mix(in srgb, var(--paper-surface) 18%, transparent);
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 2px 17px;
 }
 
 .awf-house-title {
+  margin: 0;
+  color: var(--awf-trim);
   font-family: var(--font-display);
   font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--paper-bg);
-  margin: 0;
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--color-shadow) 20%, transparent);
 }
 
 .awf-lit-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  background: color-mix(in srgb, var(--awf-amber) 18%, transparent);
-  color: var(--awf-amber-core);
-  border: 1px solid color-mix(in srgb, var(--awf-amber) 45%, transparent);
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--awf-trim) 35%, transparent);
+  border-radius: 30px;
+  color: var(--awf-trim);
+  font-size: .67rem;
+  background: color-mix(in srgb, var(--awf-roof) 30%, transparent);
 }
 
 .awf-windows-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 17px 18px;
 }
 
-@media (min-width: 540px) {
-  .awf-windows-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
-}
-
-@media (min-width: 840px) {
-  .awf-windows-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 14px;
-  }
-}
-
-/* Individual Arched/Paned Window */
 .awf-window {
   position: relative;
   display: flex;
@@ -980,82 +1009,100 @@ main {
   min-width: 0;
   padding: 0;
   border: 0;
+  color: var(--awf-trim);
   background: transparent;
   text-align: center;
-  color: var(--paper-bg);
-  transition: transform 0.16s ease;
+  transition: transform .2s ease;
 }
 
 .awf-window:hover:not(:disabled) {
-  transform: translateY(-2px);
+  transform: translateY(-4px) rotate(-1deg);
 }
 
 .awf-window-frame {
   position: relative;
-  aspect-ratio: 4 / 5;
-  min-height: 78px;
-  border-radius: 46% 46% 4px 4px / 28% 28% 4px 4px;
-  border: 2.5px solid var(--awf-trim);
-  background: var(--awf-pane-dark);
-  overflow: hidden;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 3px 10px color-mix(in srgb, var(--color-shadow) 55%, transparent);
-  transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-/* Mullion bars (subtle cross paned window) */
-.awf-window-frame::before,
-.awf-window-frame::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  z-index: 3;
-  background: color-mix(in srgb, var(--paper-bg) 28%, transparent);
+  aspect-ratio: 1.12;
+  min-height: 66px;
+  border: 3px solid var(--awf-trim);
+  border-radius: 15px 15px 4px 4px;
+  overflow: hidden;
+  background: var(--awf-pane-dark);
+  box-shadow: 0 3px 0 var(--awf-trim-shadow), inset 0 3px 10px color-mix(in srgb, var(--color-shadow) 28%, transparent);
 }
 
 .awf-window-frame::before {
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  transform: translateX(-50%);
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  height: 2px;
+  background: color-mix(in srgb,var(--awf-trim) 24%,transparent);
+  pointer-events: none;
 }
 
 .awf-window-frame::after {
-  top: 52%;
+  content: '';
+  position: absolute;
+  z-index: 3;
   left: 0;
   right: 0;
-  height: 2px;
+  top: 0;
+  height: 18%;
+  border-radius: 0 0 40% 40%;
+  background: color-mix(in srgb,var(--awf-trim) 75%,transparent);
+  box-shadow: 0 2px 0 color-mix(in srgb,var(--awf-facade) 40%,transparent);
+  pointer-events: none;
 }
 
-/* Windowsill ledge */
+.awf-window[data-trim="shutter"] .awf-window-frame::after {
+  height: 100%;
+  border-radius: 0;
+  background: linear-gradient(90deg,var(--awf-shutter) 0 12%,transparent 13% 87%,var(--awf-shutter) 88%);
+  box-shadow: none;
+}
+
 .awf-window-sill {
   position: relative;
-  margin-top: -1px;
-  min-height: 24px;
-  padding: 3px 5px;
-  background: var(--awf-trim);
-  color: var(--paper-ink);
-  border-radius: 3px;
-  box-shadow: 0 3px 0 var(--awf-trim-shadow);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.25;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  margin: -1px 2px 0;
+  padding: 5px 4px;
+  min-height: 23px;
+  border-radius: 2px 2px 5px 5px;
+  background: var(--awf-trim);
+  color: var(--paper-ink);
+  box-shadow: 0 3px 0 var(--awf-trim-shadow);
+  font-size: .65rem;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.awf-window:not(.awf-window--empty) .awf-window-sill {
+  width: calc(100% - 4px);
+  margin: -7px auto 0;
+  transform: rotate(-3deg);
+  border: 1px solid var(--awf-trim-shadow);
+  border-radius: 3px;
+  box-shadow: 0 2px 3px color-mix(in srgb,var(--color-shadow) 20%,transparent);
+}
+
+.awf-window:not(.awf-window--empty):nth-child(2n) .awf-window-sill {
+  transform: rotate(3deg);
 }
 
 .awf-window-sill-text {
   display: block;
-  width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  width: 100%;
 }
 
 .awf-window-day {
@@ -1063,117 +1110,267 @@ main {
   z-index: 4;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
-/* State 1: Empty (Dark Curtained Window) */
 .awf-window--empty .awf-window-frame {
-  background:
-    linear-gradient(90deg, var(--awf-curtain) 0%, var(--awf-curtain) 24%, transparent 25%, transparent 75%, var(--awf-curtain) 76%, var(--awf-curtain) 100%),
-    var(--awf-pane-dark);
+  background: repeating-linear-gradient(90deg, transparent 0 7px, color-mix(in srgb, var(--awf-trim) 28%, transparent) 8px 10px),
+    linear-gradient(90deg, color-mix(in srgb, var(--awf-trim) 80%, var(--awf-facade)), color-mix(in srgb, var(--awf-trim) 92%, var(--awf-amber)), color-mix(in srgb, var(--awf-trim) 80%, var(--awf-facade)));
+  box-shadow: inset 0 2px 8px color-mix(in srgb, var(--awf-facade) 22%, transparent), 0 3px 0 var(--awf-trim-shadow);
 }
 
 .awf-window--empty .awf-window-day {
-  color: color-mix(in srgb, var(--paper-bg) 92%, transparent);
-  text-shadow: 0 1px 4px color-mix(in srgb, var(--color-shadow) 75%, transparent);
+  color: var(--paper-accent);
 }
 
-.awf-window--empty .awf-window-hint {
+.awf-window-hint {
   position: absolute;
-  bottom: 5px;
-  left: 4px;
-  right: 4px;
+  bottom: 7px;
   z-index: 4;
-  font-size: 0.62rem;
-  font-weight: 600;
-  color: var(--awf-amber);
+  font-size: .55rem;
+  color: var(--paper-accent);
   opacity: 0;
-  transition: opacity 0.16s ease;
 }
 
-.awf-window--empty:hover .awf-window-frame,
-.awf-window--empty:focus-visible .awf-window-frame {
-  border-color: var(--awf-amber);
-  box-shadow: inset 0 0 18px color-mix(in srgb, var(--awf-amber) 22%, transparent), 0 0 12px color-mix(in srgb, var(--awf-amber) 20%, transparent);
-}
-
-.awf-window--empty:hover .awf-window-hint,
-.awf-window--empty:focus-visible .awf-window-hint {
+.awf-window--empty:hover .awf-window-hint,.awf-window--empty:focus-visible .awf-window-hint {
   opacity: 1;
 }
 
-.awf-window--empty .awf-window-sill {
-  background: color-mix(in srgb, var(--paper-bg) 72%, transparent);
-  color: var(--paper-ink);
+.awf-window--empty:hover .awf-window-frame {
+  border-color: var(--awf-amber);
 }
 
-/* States 2, 3, 4: Lit Amber Glass */
-.awf-window--locked .awf-window-frame,
-.awf-window--unlocked .awf-window-frame,
-.awf-window--opened .awf-window-frame,
-.awf-window--mine .awf-window-frame {
-  background: radial-gradient(circle at 50% 42%, var(--awf-amber-core) 0%, var(--awf-amber) 68%, var(--awf-amber-edge) 100%);
-  box-shadow: 0 0 18px var(--awf-amber-glow), inset 0 0 10px color-mix(in srgb, var(--paper-bg) 55%, transparent);
+.awf-window--locked .awf-window-frame,.awf-window--unlocked .awf-window-frame,.awf-window--opened .awf-window-frame,.awf-window--mine .awf-window-frame {
+  background: radial-gradient(ellipse at 50% 30%,var(--awf-amber-core),var(--awf-amber) 70%,var(--awf-amber-edge));
+  box-shadow: 0 0 16px var(--awf-amber-glow),inset 0 0 9px var(--awf-amber-core);
 }
 
-.awf-window--locked .awf-window-day,
-.awf-window--unlocked .awf-window-day,
-.awf-window--opened .awf-window-day,
-.awf-window--mine .awf-window-day {
+.awf-window--locked .awf-window-day,.awf-window--unlocked .awf-window-day,.awf-window--opened .awf-window-day,.awf-window--mine .awf-window-day {
   position: absolute;
+  left: 5px;
   top: 5px;
-  left: 7px;
-  font-size: 0.8rem;
-  color: var(--paper-ink);
-  background: color-mix(in srgb, var(--paper-bg) 78%, transparent);
-  padding: 1px 5px;
-  border-radius: 999px;
+  padding: 2px 4px;
+  background: var(--awf-trim);
+  color: var(--paper-accent);
+  border-radius: 3px;
+  font-size: .73rem;
 }
 
 .awf-silhouette {
-  position: relative;
-  z-index: 2;
-  width: 68%;
-  height: 68%;
-  margin-top: 14px;
+  position: absolute;
+  z-index: 1;
+  width: 42%;
+  height: 45%;
+  top: 16%;
+  right: 8%;
   color: var(--awf-silhouette);
-  opacity: 0.88;
+  opacity: .13;
 }
 
-/* State 3: Unlocked (Owner ready to open) */
-.awf-window--unlocked .awf-window-frame {
-  border-color: var(--awf-amber-core);
-  animation: awf-breathe 2.6s ease-in-out infinite;
+.awf-window-parcel {
+  position: absolute;
+  z-index: 2;
+  bottom: 14%;
+  width: 48%;
+  height: 37%;
+  border-radius: 3px;
+  box-shadow: 0 3px 4px color-mix(in srgb,var(--paper-ink) 20%,transparent);
 }
 
-@keyframes awf-breathe {
-  0%, 100% {
-    box-shadow: 0 0 16px color-mix(in srgb, var(--awf-amber) 45%, transparent), inset 0 0 10px color-mix(in srgb, var(--paper-bg) 65%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 28px color-mix(in srgb, var(--awf-amber) 85%, transparent), inset 0 0 16px color-mix(in srgb, var(--paper-bg) 90%, transparent);
-  }
+.awf-window-parcel--gift {
+  background: repeating-linear-gradient(45deg,transparent 0 7px,color-mix(in srgb,var(--awf-trim) 22%,transparent) 7px 9px),var(--paper-accent);
+  border: 1px solid color-mix(in srgb,var(--paper-accent) 70%,var(--paper-ink));
+}
+
+.awf-window:nth-child(3n) .awf-window-parcel--gift {
+  background-color: var(--paper-sage);
+}
+
+.awf-window-parcel--gift::before {
+  content:'';
+  position:absolute;
+  left:39%;
+  width:22%;
+  top:-5%;
+  bottom:0;
+  background:var(--awf-amber-core);
+}
+
+.awf-window-parcel--gift::after {
+  content:'';
+  position:absolute;
+  top:-12px;
+  left:20%;
+  width:60%;
+  height:15px;
+  border:4px solid var(--awf-amber-core);
+  border-radius:60% 60% 20% 20%;
+  box-shadow:inset 0 0 0 1px var(--awf-amber-edge);
+}
+
+.awf-window-parcel--envelope {
+  background: var(--paper-bg);
+  border: 1px solid var(--awf-trim-shadow);
+  transform: rotate(-9deg);
+}
+
+.awf-window-parcel--envelope::before {
+  content:'';
+  position:absolute;
+  width:70%;
+  height:70%;
+  left:15%;
+  top:-37%;
+  transform:rotate(45deg);
+  border-right:1px solid var(--awf-trim-shadow);
+  border-bottom:1px solid var(--awf-trim-shadow);
+}
+
+.awf-window-parcel--envelope::after {
+  content:'♥';
+  position:absolute;
+  top:20%;
+  left:0;
+  width:100%;
+  color:var(--paper-accent);
+  font-size:18px;
 }
 
 .awf-window-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  z-index: 4;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 0.6rem;
+  z-index: 6;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  padding: 3px 1px;
+  color: var(--paper-bg);
+  background: var(--paper-sage);
+  font-size: .51rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  background: var(--paper-ink);
-  color: var(--awf-amber-core);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--color-shadow) 30%, transparent);
+  line-height:1.2;
 }
 
 .awf-window--unlocked .awf-window-badge {
   background: var(--paper-accent);
-  color: var(--paper-bg);
+}
+
+.awf-window--unlocked .awf-window-frame {
+  animation: awf-breathe 2.6s ease-in-out infinite;
+}
+
+.awf-window--opened .awf-window-parcel {
+  transform: rotate(6deg) translateY(-3px);
+}
+
+@keyframes awf-breathe {
+  50% {
+    box-shadow: 0 0 24px var(--awf-amber),inset 0 0 9px var(--awf-amber-core);
+  }
+}
+
+@media(min-width:940px) {
+  .awf-scene-inner--home {
+    grid-template-columns: minmax(350px,400px) minmax(0,760px);
+    justify-content: center;
+    align-items: start;
+    gap:24px;
+  }
+  .awf-scene-inner--home .awf-house {
+    margin-inline: 0;
+    max-width: 100%;
+  }
+  .awf-scene-inner--home .awf-panel {
+    padding:24px;
+  }
+  .awf-scene-inner--home .awf-panel h1 {
+    font-size:clamp(1.7rem,2.3vw,2.25rem) !important;
+  }
+}
+
+@media(max-width:939px) {
+  .awf-scene-inner--home .awf-panel {
+    max-width:680px;
+    margin-inline:auto;
+  }
+  .awf-scene-inner--home .awf-form-stack {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .awf-scene-inner--home .awf-form-stack > :nth-child(2),.awf-scene-inner--home .awf-form-stack > :nth-child(4),.awf-scene-inner--home .awf-form-stack > :last-child {
+    grid-column:1/-1;
+  }
+  .awf-scene-inner--home .awf-form-stack > button {
+    align-self:end;
+  }
+}
+
+@media(max-width:600px) {
+  .awf-scene {
+    padding:20px 0 32px;
+  }
+  .awf-panel {
+    padding:20px;
+  }
+  .awf-scene-inner--home .awf-panel h1 {
+    font-size: 1.6rem !important;
+    line-height: 1.2;
+  }
+  .awf-scene-inner--home .awf-lead {
+    font-size: .83rem;
+    line-height: 1.55;
+    margin-bottom: 15px;
+  }
+  .awf-scene-inner--home .awf-form-stack {
+    gap: 10px;
+  }
+  .awf-scene-inner--home .awf-form-stack > :first-child {
+    grid-column: 1 / -1;
+  }
+  .awf-scene-inner--home .awf-form-stack > button {
+    grid-column: 1 / -1;
+    min-height: 44px;
+  }
+  .awf-scene-inner--home .awf-label {
+    font-size: .78rem;
+    margin-bottom: 4px;
+  }
+  .awf-windows-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px 10px;
+  }
+  .awf-facade {
+    padding:26px 12px 20px;
+    border-width:3px;
+    border-bottom-width:8px;
+  }
+  .awf-house-title {
+    font-size:.92rem;
+  }
+  .awf-lit-pill {
+    font-size:.6rem;
+  }
+  .awf-facade-plaque {
+    padding-bottom:14px;
+  }
+  .awf-window-frame {
+    min-height:60px;
+    border-width:2px;
+  }
+  .awf-window-day {
+    font-size:1.3rem;
+  }
+  .awf-window-sill {
+    font-size:.57rem;
+  }
+  .awf-window-badge {
+    font-size:.45rem;
+  }
+  .awf-window-parcel--gift::after {
+    top:-10px;
+    height:12px;
+    border-width:3px;
+  }
 }
 
 /* ==========================================================================
@@ -1191,6 +1388,34 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 12px 18px;
+}
+
+.awf-calendar-topbar h1 {
+  color: var(--paper-accent) !important;
+}
+
+.awf-calendar-topbar .awf-badge {
+  background: var(--paper-surface);
+  color: var(--paper-ink);
+  border-color: var(--paper-border);
+}
+
+.awf-calendar-topbar .awf-badge-amber {
+  background: var(--awf-amber-core);
+  color: var(--paper-accent);
+  border-color: var(--awf-amber-edge);
+}
+
+.awf-calendar-topbar .awf-btn-dusk,
+.awf-calendar-footer-bar .awf-btn-dusk {
+  background: var(--paper-surface);
+  color: var(--paper-accent);
+  border-color: var(--paper-border);
+}
+
+.awf-calendar-topbar .awf-btn-dusk:hover:not(:disabled),
+.awf-calendar-footer-bar .awf-btn-dusk:hover:not(:disabled) {
+  background: var(--paper-surface-alt);
 }
 
 .awf-meta-badges {
@@ -1338,7 +1563,7 @@ main {
 }
 
 .awf-calendar-footer-bar a {
-  color: var(--awf-amber-core);
+  color: var(--paper-accent);
 }
 
 /* ==========================================================================
@@ -2075,4 +2300,44 @@ main {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+.awf-modal--letter { max-width: 680px; border-radius: 26px; background: var(--paper-bg); }
+.awf-modal--letter .awf-modal-header { padding: 24px 26px 16px; border-bottom: 0; }
+.awf-modal--letter .awf-modal-header h3 { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.2rem) !important; }
+.awf-letter-icon { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 12px; background: var(--paper-surface-alt); color: var(--paper-accent); transform: rotate(-7deg); font-family: var(--font-display); font-size: 2rem; }
+.awf-modal--letter .awf-modal-body { padding: 4px 26px 20px; }
+.awf-letter { position: relative; overflow: hidden; padding: 26px 28px 22px 48px; border-radius: 12px 12px 24px 12px; background-color: var(--paper-surface); background-image: linear-gradient(90deg, transparent 33px, color-mix(in srgb, var(--paper-accent) 20%, transparent) 33px, color-mix(in srgb, var(--paper-accent) 20%, transparent) 35px, transparent 35px), repeating-linear-gradient(transparent 0, transparent 35px, color-mix(in srgb, var(--paper-accent) 16%, transparent) 35px, color-mix(in srgb, var(--paper-accent) 16%, transparent) 36px); background-position: 0 0, 0 16px; box-shadow: 0 14px 28px color-mix(in srgb, var(--paper-ink) 12%, transparent); }
+.awf-letter-label { position: relative; padding-right: 58px; color: var(--paper-accent); font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+.awf-letter-sender { position: relative; margin-top: 6px; padding-right: 52px; font-size: 1.12rem; font-weight: 700; color: var(--paper-ink); }
+.awf-letter .awf-stationery-message { margin: 24px 0 20px; font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", cursive; font-size: clamp(1.2rem, 3.6vw, 1.65rem); line-height: 1.65; font-style: italic; }
+.awf-letter .awf-stationery-from { text-align: right; font-family: "Segoe Print", "Bradley Hand", cursive; font-size: 1.1rem; font-weight: 500; color: var(--paper-ink-muted); }
+.awf-letter-stamp { position: absolute; right: 22px; top: 20px; display: grid; place-items: center; width: 48px; height: 58px; border: 4px solid var(--paper-surface); outline: 2px dashed var(--paper-border); outline-offset: -8px; border-radius: 4px; background: var(--paper-bg); color: var(--paper-accent); font-size: 1.8rem; transform: rotate(8deg); box-shadow: 0 4px 10px color-mix(in srgb, var(--paper-ink) 10%, transparent); }
+.awf-letter-explainer { margin: 22px 10px 0; text-align: center; font-size: .95rem; line-height: 1.6; color: var(--paper-ink-muted); }
+.awf-modal--letter .awf-modal-footer { padding: 0 26px 26px; border-top: 0; }
+.awf-letter-create { width: 100%; min-height: 52px; justify-content: center; }
+@media (max-width: 540px) {
+  .awf-modal--letter { border-radius: 20px; }
+  .awf-modal--letter .awf-modal-header { padding: 20px 18px 14px; }
+  .awf-modal--letter .awf-modal-body { padding: 0 16px 18px; }
+  .awf-modal--letter .awf-modal-footer { padding: 0 16px 20px; }
+  .awf-letter { padding: 22px 18px 20px 34px; background-image: linear-gradient(90deg, transparent 22px, color-mix(in srgb, var(--paper-accent) 20%, transparent) 22px, color-mix(in srgb, var(--paper-accent) 20%, transparent) 24px, transparent 24px), repeating-linear-gradient(transparent 0, transparent 35px, color-mix(in srgb, var(--paper-accent) 16%, transparent) 35px, color-mix(in srgb, var(--paper-accent) 16%, transparent) 36px); }
+  .awf-letter-stamp { width: 38px; height: 46px; right: 14px; top: 18px; font-size: 1.4rem; }
+  .awf-letter-label { max-width: 80%; font-size: .68rem; padding-right: 0; }
+}
+
+.awf-demo-hint { margin: 14px 0 0; text-align: center; font-size: .86rem; color: var(--paper-ink-muted); }
+.awf-window-picture {
+  position: absolute;
+  inset: 19% 3% 9%;
+  display: grid;
+  place-items: center;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  font-size: clamp(2.5rem, 5.7vw, 5.4rem);
+  line-height: 1;
+  filter: drop-shadow(0 5px 3px rgb(90 45 20 / 20%));
+  pointer-events: none;
+  z-index: 3;
+}
+@media (max-width: 540px) {
+  .awf-window-picture { font-size: clamp(2rem, 11vw, 3.3rem); }
 }

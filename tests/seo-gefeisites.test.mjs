@@ -56,8 +56,8 @@ test('messages data provides 4 groups x 6 warm notes <= 180 chars', () => {
   }
 });
 
-test('all 11 HTML files exist in dist with valid HTTP-ready structure', () => {
-  assert.equal(PAGES.length, 11);
+test('all 10 HTML files exist in dist with valid HTTP-ready structure', () => {
+  assert.equal(PAGES.length, 10);
   for (const page of PAGES) {
     const filePath = distHtmlPath(page.path);
     assert(fs.existsSync(filePath), `Missing built HTML: ${filePath}`);
@@ -86,13 +86,13 @@ test('home page matches exact Title, H1, and Meta Description', () => {
   assert(html.includes('data-gf-mode="home"'));
 });
 
-test('8 public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
+test('7 public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
   const publicPages = PAGES.filter((p) => !p.noindex);
-  assert.equal(publicPages.length, 8);
+  assert.equal(publicPages.length, 7);
 
   const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 8);
+  assert.equal(locs.length, 7);
 
   const expectedUrls = publicPages.map((p) => (p.path === '/' ? `${origin}/` : `${origin}${p.path}`));
   assert.deepEqual(new Set(locs), new Set(expectedUrls));
@@ -156,6 +156,31 @@ test('both blog articles include valid Article JSON-LD', () => {
   }
 });
 
+test('Blog consolidates Help with stable anchors and a permanent redirect', () => {
+  const guidePath = '/blog/how-our-online-advent-calendar-works';
+  const guide = readDistHtml(guidePath);
+  const anchors = ['create-your-calendar', 'find-share-link', 'open-with-code', 'unlock-and-late-fill-rules', 'recover-owner-access', 'troubleshooting'];
+  for (const anchor of anchors) {
+    assert(guide.includes(`id="${anchor}"`), `Missing guide anchor: ${anchor}`);
+    assert(guide.includes(`href="#${anchor}"`), `Missing guide contents link: ${anchor}`);
+  }
+  assert(guide.includes('<h1>How to Use Advent With Friends</h1>'));
+  assert(readDistHtml('/blog').includes('<h1>Blog</h1>'));
+  assert(readDistHtml('/code').includes(`${guidePath}#open-with-code`));
+  assert(readDistHtml('/recover').includes(`${guidePath}#recover-owner-access`));
+  for (const page of PAGES) {
+    const html = readDistHtml(page.path);
+    const nav = html.match(/<nav id="awf-site-nav"[\s\S]*?<\/nav>/)?.[0];
+    assert(nav?.includes('>Blog</a>'), `Missing Blog navigation: ${page.path}`);
+    assert(!/href="\/help(?:["#?])/.test(html), `Old Help link remains: ${page.path}`);
+    assert(!nav.includes('>Guides</a>') && !nav.includes('>Help</a>'));
+  }
+  const redirects = JSON.parse(fs.readFileSync(path.join(migrationDir, 'redirects.json'), 'utf8'));
+  assert.deepEqual(redirects, [{ from: '/help', to: guidePath }]);
+  assert(!PAGES.some(page => page.path === '/help'));
+  assert(!fs.existsSync(distHtmlPath('/help')));
+});
+
 test('zero forbidden internal links or legacy/payment strings across all dist HTML', () => {
   const forbiddenLinks = [/href="\/demo\b/i, /href="\/templates\b/i, /href="\/guides\b/i, /href="\/for-/i, /href="\/advent-calendar-prompts\b/i, /href="\/my-calendars\b/i, /\/advent-calendar-messages\?t=/i];
   const forbiddenStrings = ['snowflake', 'paypal', 'stripe', 'refund', 'ginger', 'candy', 'adventwithfriends.com', 'deco-my-tree', 'deco my tree'];
@@ -192,7 +217,7 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
     manifest.payloadSha256,
   );
   assert.equal(manifest.domain, 'adventwithfriends.lat');
-  assert.equal(pages.length, 11);
+  assert.equal(pages.length, 10);
   assert.equal(tools.length, 4);
   assert.deepEqual(
     tools.map((t) => t.key),
