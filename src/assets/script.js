@@ -167,6 +167,77 @@
     }
   }
 
+  // Suggest the page in the browser's preferred language (home + messages pages only).
+  // Never redirects: crawlers and shared links keep their URL; user choice is stored in awf_lang.
+  var LANG_SUGGEST = {
+    en: { name: 'English', prefix: '', text: 'This page is also available in English.', go: 'Switch to English', stay: 'Stay here' },
+    it: { name: 'Italiano', prefix: '/it', text: 'Questa pagina è disponibile anche in italiano.', go: 'Passa all’italiano', stay: 'Resta qui' }
+  };
+
+  function initLanguageSuggestion() {
+    var path = (window.location && window.location.pathname) || '/';
+    var m = /^\/it(\/.*)?$/.exec(path);
+    var current = m ? 'it' : 'en';
+    var rest = m ? (m[1] || '/') : path;
+    if (!/^\/(advent-calendar-messages)?\/?$/.test(rest)) return;
+    if (document.querySelector('.awf-lang-suggest')) return;
+
+    try {
+      if (localStorage.getItem('awf_lang')) return;
+      if (sessionStorage.getItem('awf_lang_suggest_dismissed') === '1') return;
+    } catch (_) {}
+
+    var prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+    var target = '';
+    for (var i = 0; i < prefs.length; i++) {
+      var short = String(prefs[i] || '').toLowerCase().split('-')[0];
+      if (LANG_SUGGEST[short]) { target = short; break; }
+    }
+    if (!target || target === current) return;
+
+    var cfg = LANG_SUGGEST[target];
+    var href = cfg.prefix + (rest === '/' ? (cfg.prefix ? '' : '/') : rest.replace(/\/$/, ''));
+    href = href || '/';
+
+    var banner = document.createElement('div');
+    banner.className = 'awf-lang-suggest';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('lang', target);
+    banner.setAttribute('aria-label', cfg.name);
+
+    var text = document.createElement('span');
+    text.textContent = cfg.text;
+
+    var actions = document.createElement('span');
+    actions.className = 'awf-lang-suggest-actions';
+
+    var go = document.createElement('a');
+    go.className = 'awf-btn awf-btn-paper-primary awf-btn-sm';
+    go.href = href;
+    go.setAttribute('hreflang', target);
+    go.setAttribute('data-awf-set-lang', target);
+    go.textContent = cfg.go;
+
+    var stay = document.createElement('button');
+    stay.type = 'button';
+    stay.className = 'awf-btn awf-btn-sm';
+    stay.textContent = cfg.stay;
+    stay.addEventListener('click', function () {
+      try { sessionStorage.setItem('awf_lang_suggest_dismissed', '1'); } catch (_) {}
+      banner.remove();
+    });
+
+    actions.appendChild(go);
+    actions.appendChild(stay);
+    banner.appendChild(text);
+    banner.appendChild(actions);
+
+    var main = document.querySelector('main') || document.body;
+    var container = main.querySelector('.container, .awf-container');
+    if (container) container.insertBefore(banner, container.firstChild);
+    else main.insertBefore(banner, main.firstChild);
+  }
+
   function initMessagesReturnBanner() {
     var path = (window.location && window.location.pathname) || '';
     if (!/^(\/(it|fr|es|de|ja|sv|zh))?\/advent-calendar-messages(?:\/|$)/.test(path)) return;
@@ -1412,6 +1483,7 @@
     initLanguageSwitcher();
     initCopyButtons();
     initMessagesReturnBanner();
+    initLanguageSuggestion();
     initGoogleLogin();
     initBackgroundMusic();
     initSnowfall();
