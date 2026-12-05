@@ -115,7 +115,7 @@ function renderLanguageSwitcher(localeCode, pageType) {
   const items = LOCALE_LIST.map((loc) => {
     const href = pageType === 'messages' ? localeMessagesPath(loc.code) : localeHomePath(loc.code);
     const isCurrent = loc.code === active.code;
-    return `<a href="${href}" class="awf-lang-option${isCurrent ? ' is-current' : ''}" data-awf-set-lang="${escapeHtml(loc.code)}" hreflang="${escapeHtml(loc.htmlLang)}"${isCurrent ? ' aria-current="true"' : ''}><span class="awf-lang-code">${escapeHtml(loc.shortLabel)}</span><span class="awf-lang-name">${escapeHtml(loc.nativeName)}</span><span class="awf-lang-region">${escapeHtml(loc.regionLabel)}</span></a>`;
+    return `<a href="${href}" class="awf-lang-option${isCurrent ? ' is-current' : ''}" data-awf-set-lang="${escapeHtml(loc.code)}" hreflang="${escapeHtml(loc.htmlLang)}"${isCurrent ? ' aria-current="true"' : ''}><span class="awf-lang-code">${escapeHtml(loc.shortLabel)}</span><span class="awf-lang-name">${escapeHtml(loc.nativeName)}</span></a>`;
   }).join('\n          ');
 
   return `<div class="awf-lang-picker" data-awf-lang-picker>
