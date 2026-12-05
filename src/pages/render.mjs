@@ -8,15 +8,31 @@ import {
   buildHreflangLinks,
   localeHomePath,
   localeMessagesPath,
+  localePath,
 } from '../data/locales/index.mjs';
 import { SHARE_ID_ALPHABET, SHARE_ID_LENGTH } from '../shared/constants.mjs';
 
 export const PAGES = [
-  { path: '/', kind: 'page', noindex: false, toolKey: 'awf-home', mode: 'home', locale: 'en', pageType: 'home' },
-  { path: '/advent-calendar-messages', kind: 'page', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'messages' },
+  { path: '/', enPath: '/', kind: 'page', noindex: false, toolKey: 'awf-home', mode: 'home', locale: 'en', pageType: 'home' },
+  { path: '/advent-calendar-messages', enPath: '/advent-calendar-messages', kind: 'page', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'messages' },
+  { path: '/blog', enPath: '/blog', kind: 'blog', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'blog' },
+  ...BLOG_POSTS.map((post) => ({
+    path: `/blog/${post.slug}`,
+    enPath: `/blog/${post.slug}`,
+    kind: 'post',
+    noindex: false,
+    toolKey: '',
+    mode: '',
+    locale: 'en',
+    pageType: 'post',
+    postSlug: post.slug,
+  })),
+  { path: '/privacy-policy', enPath: '/privacy-policy', kind: 'legal', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'privacy' },
+  { path: '/terms', enPath: '/terms', kind: 'legal', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'terms' },
   ...NON_DEFAULT_LOCALES.flatMap((loc) => [
     {
       path: localeHomePath(loc.code),
+      enPath: '/',
       kind: 'page',
       noindex: false,
       toolKey: `awf-home-${loc.code}`,
@@ -26,6 +42,7 @@ export const PAGES = [
     },
     {
       path: localeMessagesPath(loc.code),
+      enPath: '/advent-calendar-messages',
       kind: 'page',
       noindex: false,
       toolKey: '',
@@ -33,19 +50,48 @@ export const PAGES = [
       locale: loc.code,
       pageType: 'messages',
     },
+    {
+      path: localePath(loc.code, '/blog'),
+      enPath: '/blog',
+      kind: 'blog',
+      noindex: false,
+      toolKey: '',
+      mode: '',
+      locale: loc.code,
+      pageType: 'blog',
+    },
+    ...(loc.blogPosts || []).map((post) => ({
+      path: localePath(loc.code, `/blog/${post.slug}`),
+      enPath: `/blog/${post.slug}`,
+      kind: 'post',
+      noindex: false,
+      toolKey: '',
+      mode: '',
+      locale: loc.code,
+      pageType: 'post',
+      postSlug: post.slug,
+    })),
+    {
+      path: localePath(loc.code, '/privacy-policy'),
+      enPath: '/privacy-policy',
+      kind: 'legal',
+      noindex: false,
+      toolKey: '',
+      mode: '',
+      locale: loc.code,
+      pageType: 'privacy',
+    },
+    {
+      path: localePath(loc.code, '/terms'),
+      enPath: '/terms',
+      kind: 'legal',
+      noindex: false,
+      toolKey: '',
+      mode: '',
+      locale: loc.code,
+      pageType: 'terms',
+    },
   ]),
-  { path: '/blog', kind: 'blog', noindex: false, toolKey: '', mode: '', locale: 'en' },
-  ...BLOG_POSTS.map((post) => ({
-    path: `/blog/${post.slug}`,
-    kind: 'post',
-    noindex: false,
-    toolKey: '',
-    mode: '',
-    locale: 'en',
-    postSlug: post.slug,
-  })),
-  { path: '/privacy-policy', kind: 'legal', noindex: false, toolKey: '', mode: '', locale: 'en' },
-  { path: '/terms', kind: 'legal', noindex: false, toolKey: '', mode: '', locale: 'en' },
   { path: '/calendar', kind: 'tool', noindex: true, toolKey: 'awf-calendar', mode: 'calendar', locale: 'en' },
   { path: '/code', kind: 'tool', noindex: true, toolKey: 'awf-code', mode: 'code', locale: 'en' },
   { path: '/recover', kind: 'tool', noindex: true, toolKey: 'awf-recover', mode: 'recover', locale: 'en' },
@@ -109,11 +155,11 @@ function winterHouseHeroSvg(loc = null) {
 </div>`;
 }
 
-function renderLanguageSwitcher(localeCode, pageType) {
+function renderLanguageSwitcher(localeCode, enPath = '') {
   const active = LOCALE_BY_CODE[localeCode] || LOCALE_BY_CODE[DEFAULT_LOCALE_CODE];
   const ariaLabel = active.nav ? active.nav.langAria : 'Choose language';
   const items = LOCALE_LIST.map((loc) => {
-    const href = pageType === 'messages' ? localeMessagesPath(loc.code) : localeHomePath(loc.code);
+    const href = enPath ? localePath(loc.code, enPath) : localeHomePath(loc.code);
     const isCurrent = loc.code === active.code;
     return `<a href="${href}" class="awf-lang-option${isCurrent ? ' is-current' : ''}" data-awf-set-lang="${escapeHtml(loc.code)}" hreflang="${escapeHtml(loc.htmlLang)}"${isCurrent ? ' aria-current="true"' : ''}><span class="awf-lang-code">${escapeHtml(loc.shortLabel)}</span><span class="awf-lang-name">${escapeHtml(loc.nativeName)}</span></a>`;
   }).join('\n          ');
@@ -129,19 +175,20 @@ function renderLanguageSwitcher(localeCode, pageType) {
       </div>`;
 }
 
-function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, pageType = '') {
+function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, enPath = '') {
   const loc = localeCode !== DEFAULT_LOCALE_CODE ? LOCALE_BY_CODE[localeCode] : null;
   const homeHref = localeHomePath(localeCode);
   const messagesHref = localeMessagesPath(localeCode);
+  const blogHref = localePath(localeCode, '/blog');
   const nav = [
     { href: homeHref, label: loc ? loc.nav.create : 'Create a Calendar', isCta: true },
     { href: '/code', label: loc ? loc.nav.enterCode : 'Enter Code' },
     { href: messagesHref, label: loc ? loc.nav.messages : 'Messages' },
-    { href: '/blog', label: loc ? loc.nav.blog : 'Blog' },
+    { href: blogHref, label: loc ? loc.nav.blog : 'Blog' },
   ];
   const links = nav
     .map((item) => {
-      const active = currentPath === item.href || (item.href === '/blog' && currentPath.startsWith('/blog/'));
+      const active = currentPath === item.href || (item.href === blogHref && currentPath.startsWith(`${blogHref}/`));
       const classes = [item.isCta ? 'nav-cta' : '', active ? 'is-active' : ''].filter(Boolean).join(' ');
       return `<a href="${item.href}"${classes ? ` class="${classes}"` : ''}${active ? ' aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
     })
@@ -157,18 +204,22 @@ function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, pageType = 
       <nav id="awf-site-nav" class="site-nav" aria-label="Main navigation">
         ${links}
       </nav>
-      ${renderLanguageSwitcher(localeCode, pageType)}
+      ${renderLanguageSwitcher(localeCode, enPath)}
       <button type="button" class="awf-login-btn" data-awf-login="google" aria-haspopup="dialog">${escapeHtml(loc ? loc.nav.login : 'Log in')}</button>
     </div>
   </header>`;
 }
 
-function renderFooter(siteConfig, localeCode = DEFAULT_LOCALE_CODE, pageType = '') {
+function renderFooter(siteConfig, localeCode = DEFAULT_LOCALE_CODE, enPath = '') {
   const loc = localeCode !== DEFAULT_LOCALE_CODE ? LOCALE_BY_CODE[localeCode] : null;
   const homeHref = localeHomePath(localeCode);
   const messagesHref = localeMessagesPath(localeCode);
+  const blogHref = localePath(localeCode, '/blog');
+  const helpHref = localePath(localeCode, '/blog/how-our-online-advent-calendar-works');
+  const privacyHref = localePath(localeCode, '/privacy-policy');
+  const termsHref = localePath(localeCode, '/terms');
   const langLinks = LOCALE_LIST.map((item) => {
-    const href = pageType === 'messages' ? localeMessagesPath(item.code) : localeHomePath(item.code);
+    const href = enPath ? localePath(item.code, enPath) : localeHomePath(item.code);
     const active = item.code === localeCode;
     return `<a href="${href}" data-awf-set-lang="${escapeHtml(item.code)}" hreflang="${escapeHtml(item.htmlLang)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(item.nativeName)}</a>`;
   }).join(' &middot; ');
@@ -184,10 +235,10 @@ function renderFooter(siteConfig, localeCode = DEFAULT_LOCALE_CODE, pageType = '
         <a href="/code">${escapeHtml(loc ? loc.footer.enterCode : 'Enter Code')}</a>
         <a href="/recover">${escapeHtml(loc ? loc.footer.recover : 'Owner Recovery')}</a>
         <a href="${messagesHref}">${escapeHtml(loc ? loc.footer.messages : 'Messages')}</a>
-        <a href="/blog/how-our-online-advent-calendar-works">${escapeHtml(loc ? loc.footer.help : 'Help')}</a>
-        <a href="/blog">${escapeHtml(loc ? loc.footer.blog : 'Blog')}</a>
-        <a href="/privacy-policy">${escapeHtml(loc ? loc.footer.privacy : 'Privacy Policy')}</a>
-        <a href="/terms">${escapeHtml(loc ? loc.footer.terms : 'Terms of Service')}</a>
+        <a href="${helpHref}">${escapeHtml(loc ? loc.footer.help : 'Help')}</a>
+        <a href="${blogHref}">${escapeHtml(loc ? loc.footer.blog : 'Blog')}</a>
+        <a href="${privacyHref}">${escapeHtml(loc ? loc.footer.privacy : 'Privacy Policy')}</a>
+        <a href="${termsHref}">${escapeHtml(loc ? loc.footer.terms : 'Terms of Service')}</a>
       </nav>
       <div class="footer-langs" aria-label="Languages">${langLinks}</div>
       <div>&copy; ${escapeHtml(siteConfig.year)} ${escapeHtml(siteConfig.brandName)}</div>
@@ -305,6 +356,9 @@ function renderHomePage() {
     <p>A note can be as simple as a moment you still laugh about, a thank-you for something small, or a wish for the year ahead. Mention the rainy walk, the perfectly timed phone call, or the snack everyone argued over. A specific detail gives your friend a reason to smile when that window opens.</p>
     <p>Each message has room for 200 characters, with a sender name of up to 40 characters. One browser can fill up to three windows on the same calendar. Invite several friends and let them pick different dates. If you need a starting point, browse the <a href="/advent-calendar-messages">24 Advent calendar message ideas</a> or use the inspiration button while writing a note.</p>
 
+    <h2>Fill My Advent Calendar: How Friends Add a Note</h2>
+    <p>Wondering how to fill my advent calendar window for a friend? Open the share link or the 10-character code you received, pick an empty numbered window, and write your note. Friends do not need an account. Already created your own house and looking for my advent calendar again? Use <a href="/code">Enter Code</a>, or read <a href="/blog/find-and-open-my-advent-calendar">how to find, open, and manage my advent calendar</a>.</p>
+
     <h2>Open Your December Windows</h2>
     <p>Window 1 unlocks at midnight on December 1 in your calendar’s timezone, window 2 on December 2, and so on through window 24. Return to your house to read the messages whose dates have arrived. Unlocked notes remain available to revisit, so missing a day still leaves you time to catch up.</p>
     <p>Friends can keep filling empty windows through December 24 in the calendar’s timezone. If someone fills an earlier date after it has unlocked, you can read that note when you refresh. A late start can still become a shared December tradition. Send the link with a short invitation explaining who the calendar is for and asking friends to choose an empty window.</p>
@@ -376,41 +430,50 @@ function renderMessagesPage() {
 </section>`;
 }
 
-function renderBlogIndexPage() {
-  const cards = BLOG_POSTS.map(
+function renderBlogIndexPage(localeCode = DEFAULT_LOCALE_CODE) {
+  const loc = localeCode !== DEFAULT_LOCALE_CODE ? LOCALE_BY_CODE[localeCode] : null;
+  const posts = loc?.blogPosts || BLOG_POSTS;
+  const ui = loc?.blogUi;
+  const homeHref = localeHomePath(localeCode);
+  const cards = posts.map(
     (post) => `<article class="paper-card">
     <p style="font-size: 0.85rem; color: var(--paper-ink-muted); margin-bottom: 8px;">
       <time datetime="${escapeHtml(post.publishedAt)}">${escapeHtml(post.publishedAt)}</time> &bull; ${escapeHtml(post.readTime)}
     </p>
-    <h2><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></h2>
+    <h2><a href="${localePath(localeCode, `/blog/${post.slug}`)}">${escapeHtml(post.title)}</a></h2>
     <p>${escapeHtml(post.summary)}</p>
-    <a href="/blog/${escapeHtml(post.slug)}">Read article &rarr;</a>
+    <a href="${localePath(localeCode, `/blog/${post.slug}`)}">${escapeHtml(ui ? ui.readArticle : 'Read article →')}</a>
   </article>`,
   ).join('\n  ');
 
   return `<section class="paper-section">
   <div class="container">
-    <h1>Blog</h1>
-    <p>Learn how to create and share your calendar, open your friends’ notes, and restore owner access.</p>
+    <h1>${escapeHtml(ui ? ui.indexH1 : 'Blog')}</h1>
+    <p>${escapeHtml(ui ? ui.indexLead : 'Learn how to create and share your calendar, open your friends’ notes, and restore owner access.')}</p>
 
     <div class="blog-grid" style="margin-top: 24px;">
       ${cards}
     </div>
 
     <div class="paper-card" style="margin-top: 32px; text-align: center;">
-      <h2>Build your 24 winter windows today</h2>
-      <p>Completely free, zero sign-up, and ready to share in seconds.</p>
-      <a class="btn awf-btn-paper-primary" href="/">Make your winter house</a>
+      <h2>${escapeHtml(ui ? ui.ctaIndexHeading : 'Build your 24 winter windows today')}</h2>
+      <p>${escapeHtml(ui ? ui.ctaIndexBody : 'Completely free, zero sign-up, and ready to share in seconds.')}</p>
+      <a class="btn awf-btn-paper-primary" href="${homeHref}">${escapeHtml(ui ? ui.ctaBtn : 'Make your winter house')}</a>
     </div>
   </div>
 </section>`;
 }
 
-function renderBlogArticlePage(post, origin) {
-  const postUrl = canonicalUrl(origin, `/blog/${post.slug}`);
+function renderBlogArticlePage(post, origin, localeCode = DEFAULT_LOCALE_CODE) {
+  const loc = localeCode !== DEFAULT_LOCALE_CODE ? LOCALE_BY_CODE[localeCode] : null;
+  const ui = loc?.blogUi;
+  const homeHref = localeHomePath(localeCode);
+  const blogHref = localePath(localeCode, '/blog');
+  const postUrl = canonicalUrl(origin, localePath(localeCode, `/blog/${post.slug}`));
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    inLanguage: (LOCALE_BY_CODE[localeCode] || LOCALE_BY_CODE[DEFAULT_LOCALE_CODE]).htmlLang,
     headline: post.title,
     description: post.description,
     datePublished: post.publishedAt,
@@ -436,7 +499,7 @@ function renderBlogArticlePage(post, origin) {
     bodyHtml: `<section class="paper-section">
   <div class="container">
     <article class="paper-article prose">
-      <p><a href="/blog">&larr; Back to Blog</a></p>
+      <p><a href="${blogHref}">${escapeHtml(ui ? ui.backToBlog : '← Back to Blog')}</a></p>
       <p style="font-size: 0.9rem; color: var(--paper-ink-muted);">
         <time datetime="${escapeHtml(post.publishedAt)}">${escapeHtml(post.publishedAt)}</time> &bull; ${escapeHtml(post.readTime)}
       </p>
@@ -448,14 +511,27 @@ function renderBlogArticlePage(post, origin) {
       </div>
 
       <div class="paper-card" style="margin-top: 36px; text-align: center;">
-        <h2>Start your own winter house</h2>
-        <p>Create a free 24-door calendar, share one link or 10-character code, and wake up to a new friend note each morning.</p>
-        <a class="btn awf-btn-paper-primary" href="/">Make your winter house</a>
+        <h2>${escapeHtml(ui ? ui.ctaPostHeading : 'Start your own winter house')}</h2>
+        <p>${escapeHtml(ui ? ui.ctaPostBody : 'Create a free 24-door calendar, share one link or 10-character code, and wake up to a new friend note each morning.')}</p>
+        <a class="btn awf-btn-paper-primary" href="${homeHref}">${escapeHtml(ui ? ui.ctaBtn : 'Make your winter house')}</a>
       </div>
     </article>
   </div>
 </section>`,
   };
+}
+
+function renderLocalizedLegalPage(legalEntry) {
+  return `<section class="paper-section">
+  <div class="container">
+    <article class="paper-article prose">
+      <p style="font-weight: 600; color: var(--paper-accent); margin-bottom: 8px;">${escapeHtml(legalEntry.eyebrow)}</p>
+      <h1>${escapeHtml(legalEntry.h1)}</h1>
+      <p style="color: var(--paper-ink-muted);">${escapeHtml(legalEntry.effectiveDate)}</p>
+      ${legalEntry.bodyHtml}
+    </article>
+  </div>
+</section>`;
 }
 
 function renderPrivacyPage() {
@@ -727,6 +803,9 @@ function renderLocalizedHomePage(loc) {
     <p>${escapeHtml(h.writeP1)}</p>
     <p>${escapeHtml(h.writeP2Prefix)}<a href="${messagesHref}">${escapeHtml(h.writeP2LinkText)}</a>${escapeHtml(h.writeP2Suffix)}</p>
 
+    <h2>${escapeHtml(h.fillHeading)}</h2>
+    <p>${escapeHtml(h.fillP1)}</p>
+
     <h2>${escapeHtml(h.openHeading)}</h2>
     <p>${escapeHtml(h.openP1)}</p>
     <p>${escapeHtml(h.openP2)}</p>
@@ -851,7 +930,7 @@ function buildHead({
   return lines.join('\n  ');
 }
 
-function buildDocument({ headHtml, bodyHtml, currentPath, siteConfig, mode, localeCode = DEFAULT_LOCALE_CODE, pageType = '' }) {
+function buildDocument({ headHtml, bodyHtml, currentPath, siteConfig, mode, localeCode = DEFAULT_LOCALE_CODE, enPath = '' }) {
   const loc = LOCALE_BY_CODE[localeCode] || LOCALE_BY_CODE[DEFAULT_LOCALE_CODE];
   const attrs = [];
   if (mode) attrs.push(`data-awf-page="${escapeHtml(mode)}"`);
@@ -863,11 +942,11 @@ function buildDocument({ headHtml, bodyHtml, currentPath, siteConfig, mode, loca
   ${headHtml}
 </head>
 <body${bodyAttr}>
-  ${renderHeader(currentPath, localeCode, pageType)}
+  ${renderHeader(currentPath, localeCode, enPath)}
   <main>
     ${bodyHtml}
   </main>
-  ${renderFooter(siteConfig, localeCode, pageType)}
+  ${renderFooter(siteConfig, localeCode, enPath)}
 </body>
 </html>
 `;
@@ -934,30 +1013,52 @@ export function renderAllPages({
         ],
       };
       bodyHtml = renderLocalizedMessagesPage(loc);
-    } else if (entry.path === '/blog') {
-      title = 'Blog | Advent With Friends';
-      description =
-        'Find step-by-step help for creating and sharing an Advent calendar, opening friend notes, December unlock times, and restoring owner access.';
-      bodyHtml = renderBlogIndexPage();
+    } else if (entry.pageType === 'blog') {
+      if (localeCode !== DEFAULT_LOCALE_CODE) {
+        title = loc.blogUi.indexTitle;
+        description = loc.blogUi.indexDescription;
+      } else {
+        title = 'Blog | Advent With Friends';
+        description =
+          'Find step-by-step help for creating and sharing an Advent calendar, opening friend notes, December unlock times, and restoring owner access.';
+      }
+      hreflangLinks = buildHreflangLinks(origin, '/blog');
+      bodyHtml = renderBlogIndexPage(localeCode);
     } else if (entry.kind === 'post') {
-      const post = BLOG_POSTS.find((item) => item.slug === entry.postSlug);
-      if (!post) throw new Error(`Missing blog post: ${entry.postSlug}`);
+      const posts = localeCode !== DEFAULT_LOCALE_CODE ? loc.blogPosts || [] : BLOG_POSTS;
+      const post = posts.find((item) => item.slug === entry.postSlug);
+      if (!post) throw new Error(`Missing blog post (${localeCode}): ${entry.postSlug}`);
       title = post.title;
       description = post.description;
       ogType = 'article';
-      const rendered = renderBlogArticlePage(post, origin);
+      hreflangLinks = buildHreflangLinks(origin, `/blog/${post.slug}`);
+      const rendered = renderBlogArticlePage(post, origin, localeCode);
       schema = rendered.schema;
       bodyHtml = rendered.bodyHtml;
-    } else if (entry.path === '/privacy-policy') {
-      title = 'Privacy Policy | Advent With Friends';
-      description =
-        'How Advent With Friends handles browser sessions, friend notes, timezone locking, and deletion controls for our 100% free calendar.';
-      bodyHtml = renderPrivacyPage();
-    } else if (entry.path === '/terms') {
-      title = 'Terms of Service | Advent With Friends';
-      description =
-        'Terms of Service for Advent With Friends: 100% free collaborative winter calendars, community guidelines, and reporting via contact@adventwithfriends.lat.';
-      bodyHtml = renderTermsPage();
+    } else if (entry.pageType === 'privacy') {
+      hreflangLinks = buildHreflangLinks(origin, '/privacy-policy');
+      if (localeCode !== DEFAULT_LOCALE_CODE) {
+        title = loc.legal.privacy.title;
+        description = loc.legal.privacy.description;
+        bodyHtml = renderLocalizedLegalPage(loc.legal.privacy);
+      } else {
+        title = 'Privacy Policy | Advent With Friends';
+        description =
+          'How Advent With Friends handles browser sessions, friend notes, timezone locking, and deletion controls for our 100% free calendar.';
+        bodyHtml = renderPrivacyPage();
+      }
+    } else if (entry.pageType === 'terms') {
+      hreflangLinks = buildHreflangLinks(origin, '/terms');
+      if (localeCode !== DEFAULT_LOCALE_CODE) {
+        title = loc.legal.terms.title;
+        description = loc.legal.terms.description;
+        bodyHtml = renderLocalizedLegalPage(loc.legal.terms);
+      } else {
+        title = 'Terms of Service | Advent With Friends';
+        description =
+          'Terms of Service for Advent With Friends: 100% free collaborative winter calendars, community guidelines, and reporting via contact@adventwithfriends.lat.';
+        bodyHtml = renderTermsPage();
+      }
     } else if (entry.path === '/calendar') {
       title = 'Open an Advent Calendar';
       description =
@@ -1004,7 +1105,7 @@ export function renderAllPages({
       siteConfig,
       mode: entry.mode,
       localeCode,
-      pageType: entry.pageType || '',
+      enPath: entry.enPath || '',
     });
 
     return {

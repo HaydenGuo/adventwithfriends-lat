@@ -20,28 +20,35 @@ export const NON_DEFAULT_LOCALES = LOCALE_LIST.filter((loc) => loc.code !== DEFA
 
 export const LOCALE_BY_CODE = Object.fromEntries(LOCALE_LIST.map((loc) => [loc.code, loc]));
 
+export function localePath(code, enPath = '/') {
+  const clean = enPath === '/' ? '/' : `/${String(enPath).replace(/^\/+|\/+$/g, '')}`;
+  if (code === DEFAULT_LOCALE_CODE) return clean;
+  return clean === '/' ? `/${code}` : `/${code}${clean}`;
+}
+
 export function localeHomePath(code) {
-  return code === DEFAULT_LOCALE_CODE ? '/' : `/${code}`;
+  return localePath(code, '/');
 }
 
 export function localeMessagesPath(code) {
-  return code === DEFAULT_LOCALE_CODE ? '/advent-calendar-messages' : `/${code}/advent-calendar-messages`;
+  return localePath(code, '/advent-calendar-messages');
 }
 
-export function buildHreflangLinks(origin, pageType) {
+export function buildHreflangLinks(origin, target) {
   const cleanOrigin = origin.replace(/\/+$/, '');
-  const pathFn = pageType === 'messages' ? localeMessagesPath : localeHomePath;
+  const enPath =
+    target === 'home' ? '/' : target === 'messages' ? '/advent-calendar-messages' : target;
   const links = [];
 
   for (const loc of LOCALE_LIST) {
-    const p = pathFn(loc.code);
+    const p = localePath(loc.code, enPath);
     const href = p === '/' ? `${cleanOrigin}/` : `${cleanOrigin}${p}`;
     for (const hl of loc.hreflang) {
       links.push({ hreflang: hl, href });
     }
   }
 
-  const defaultPath = pathFn(DEFAULT_LOCALE_CODE);
+  const defaultPath = localePath(DEFAULT_LOCALE_CODE, enPath);
   const defaultHref = defaultPath === '/' ? `${cleanOrigin}/` : `${cleanOrigin}${defaultPath}`;
   links.push({ hreflang: 'x-default', href: defaultHref });
   return links;

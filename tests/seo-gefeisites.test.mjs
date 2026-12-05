@@ -58,7 +58,11 @@ test('messages data provides 4 groups x 6 warm notes <= 180 chars', () => {
 });
 
 test('all HTML files exist in dist with valid HTTP-ready structure', () => {
-  const expectedPages = 13 + NON_DEFAULT_LOCALES.length * 2;
+  const localizedCount = NON_DEFAULT_LOCALES.reduce(
+    (sum, loc) => sum + 5 + (loc.blogPosts?.length || 0),
+    0,
+  );
+  const expectedPages = 13 + localizedCount;
   assert.equal(PAGES.length, expectedPages);
   for (const page of PAGES) {
     const filePath = distHtmlPath(page.path);
@@ -94,7 +98,11 @@ test('home page matches exact Title, H1, and Meta Description', () => {
 
 test('public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
   const publicPages = PAGES.filter((p) => !p.noindex);
-  const expectedPublic = 10 + NON_DEFAULT_LOCALES.length * 2;
+  const localizedCount = NON_DEFAULT_LOCALES.reduce(
+    (sum, loc) => sum + 5 + (loc.blogPosts?.length || 0),
+    0,
+  );
+  const expectedPublic = 10 + localizedCount;
   assert.equal(publicPages.length, expectedPublic);
 
   const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
@@ -178,7 +186,8 @@ test('Blog consolidates Help with stable anchors and a permanent redirect', () =
   for (const page of PAGES) {
     const html = readDistHtml(page.path);
     const nav = html.match(/<nav id="awf-site-nav"[\s\S]*?<\/nav>/)?.[0];
-    assert(nav?.includes('href="/blog"'), `Missing Blog navigation link: ${page.path}`);
+    const expectedBlogHref = (page.locale || 'en') === 'en' ? '/blog' : `/${page.locale}/blog`;
+    assert(nav?.includes(`href="${expectedBlogHref}"`), `Missing Blog navigation link (${expectedBlogHref}): ${page.path}`);
     if ((page.locale || 'en') === 'en') {
       assert(nav?.includes('>Blog</a>'), `Missing Blog navigation: ${page.path}`);
     }
@@ -226,7 +235,11 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
     sha256(JSON.stringify({ pages, tools, theme, redirects, resources: manifest.resources, settings, runtime })),
     manifest.payloadSha256,
   );
-  const expectedPagesCount = 13 + NON_DEFAULT_LOCALES.length * 2;
+  const localizedCount = NON_DEFAULT_LOCALES.reduce(
+    (sum, loc) => sum + 5 + (loc.blogPosts?.length || 0),
+    0,
+  );
+  const expectedPagesCount = 13 + localizedCount;
   const expectedToolKeys = [
     'awf-home',
     ...NON_DEFAULT_LOCALES.map((loc) => `awf-home-${loc.code}`),

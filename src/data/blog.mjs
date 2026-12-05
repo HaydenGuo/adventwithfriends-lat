@@ -224,7 +224,13 @@ export const BLOG_POSTS = [
         For complete unlock rules, see <a href="/blog/how-our-online-advent-calendar-works#unlock-and-late-fill-rules">When do doors open?</a>.
       </p>
 
-      <h2>4. Want to Start a Brand-New 2026 Calendar?</h2>
+      <h2>4. Want to Fill a Friend’s Advent Calendar?</h2>
+      <p>
+        Looking to <strong>fill my advent calendar</strong> window for someone else? Open the invite link or 10-character code your friend sent, pick an empty numbered window, add your name, and write a note of up to 200 characters.
+        One browser can fill up to three windows, and friends can keep filling empty windows through December 24 in the calendar’s timezone. Need ideas? Browse the <a href="/advent-calendar-messages">24 advent calendar messages</a>.
+      </p>
+
+      <h2>5. Want to Start a Brand-New 2026 Calendar?</h2>
       <p>
         If you have not made one yet—or want to create a second house for another friend group—head to <a href="/">Create a Calendar</a> and build a free 24-window <strong>advent calendar 2026</strong> in 30 seconds.
         You can also watch our <a href="/blog/how-to-make-an-advent-calendar-online-2026">1-minute setup video</a>.
@@ -247,7 +253,7 @@ export const BLOG_POSTS = [
 
       <h2>Choosing by Real Gifting Scenarios</h2>
       <p>
-        Boxed retail toy sets (like LEGO Friends or themed miniature kits) and shared digital calendars both count down December 1 to 24, yet they work very differently in practice:
+        Boxed retail toy sets (like the LEGO Friends advent calendar, whether the 2025 or the 2026 edition, or themed miniature kits) and shared digital calendars both count down December 1 to 24, yet they work very differently in practice:
       </p>
 
       <ul>

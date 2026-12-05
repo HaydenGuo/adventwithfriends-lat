@@ -167,7 +167,7 @@
     }
   }
 
-  // Suggest the page in the browser's preferred language (home + messages pages only).
+  // Suggest the page in the browser's preferred language on all localized content pages.
   // Never redirects: crawlers and shared links keep their URL; user choice is stored in awf_lang.
   var LANG_SUGGEST = {
     en: { name: 'English', prefix: '', text: 'This page is also available in English.', go: 'Switch to English', stay: 'Stay here' },
@@ -179,7 +179,7 @@
     var m = /^\/it(\/.*)?$/.exec(path);
     var current = m ? 'it' : 'en';
     var rest = m ? (m[1] || '/') : path;
-    if (!/^\/(advent-calendar-messages)?\/?$/.test(rest)) return;
+    if (!/^\/((advent-calendar-messages|blog(\/[a-z0-9-]+)?|privacy-policy|terms)\/?)?$/.test(rest)) return;
     if (document.querySelector('.awf-lang-suggest')) return;
 
     try {

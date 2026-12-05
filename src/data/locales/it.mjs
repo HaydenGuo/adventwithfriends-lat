@@ -1,4 +1,9 @@
+import { IT_BLOG_POSTS, IT_BLOG_UI, IT_LEGAL } from './it-content.mjs';
+
 export const IT_LOCALE = {
+  blogUi: IT_BLOG_UI,
+  blogPosts: IT_BLOG_POSTS,
+  legal: IT_LEGAL,
   code: 'it',
   htmlLang: 'it',
   hreflang: ['it', 'it-IT'],
@@ -91,6 +96,8 @@ export const IT_LOCALE = {
     writeP2Prefix: 'Ogni biglietto ha spazio fino a 200 caratteri e ogni browser può riempire fino a 3 finestrelle sullo stesso calendario. Se sei a corto di idee, dai un’occhiata alle ',
     writeP2LinkText: "24 frasi per il calendario dell'Avvento",
     writeP2Suffix: ' oppure usa il pulsante di ispirazione mentre scrivi.',
+    fillHeading: 'Come riempire il calendario dell’Avvento di un amico',
+    fillP1: "Vuoi riempire una finestrella del calendario dell'Avvento di un amico? Apri il link o il codice a 10 caratteri che hai ricevuto, scegli una finestrella vuota, scrivi il tuo nome e un biglietto di massimo 200 caratteri. Non serve alcun account. Hai già creato la tua casa d’inverno e vuoi ritrovare il tuo calendario? Usa «Inserisci codice» oppure il codice di ripristino per tornare ai controlli di creatore.",
     openHeading: 'Aprire le finestrelle a dicembre',
     openP1: "La finestrella 1 si sblocca a mezzanotte del 1° dicembre, la 2 il 2 dicembre e così via fino alla Vigilia. I biglietti già aperti restano sempre rileggibili, quindi anche se salti un giorno non perdi nulla.",
     openP2: "Gli amici possono continuare a riempire eventuali finestrelle rimaste vuote fino al 24 dicembre: se qualcuno compila una data già passata, la potrai leggere subito aggiornando la pagina.",
