@@ -6,7 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ALL_MESSAGES, MESSAGE_GROUPS } from '../src/data/messages.mjs';
 import { BLOG_POSTS } from '../src/data/blog.mjs';
-import { LOCALE_BY_CODE, NON_DEFAULT_LOCALES } from '../src/data/locales/index.mjs';
+import { LOCALE_BY_CODE, NON_DEFAULT_LOCALES, localePath } from '../src/data/locales/index.mjs';
 import { PAGES } from '../src/pages/render.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -57,12 +57,13 @@ test('messages data provides 4 groups x 6 warm notes <= 180 chars', () => {
   }
 });
 
+const localizedPagesTotal = NON_DEFAULT_LOCALES.reduce(
+  (sum, loc) => sum + 2 + (loc.blogPosts?.length ? 1 + loc.blogPosts.length : 0) + (loc.legal ? 2 : 0),
+  0,
+);
+
 test('all HTML files exist in dist with valid HTTP-ready structure', () => {
-  const localizedCount = NON_DEFAULT_LOCALES.reduce(
-    (sum, loc) => sum + 5 + (loc.blogPosts?.length || 0),
-    0,
-  );
-  const expectedPages = 13 + localizedCount;
+  const expectedPages = 13 + localizedPagesTotal;
   assert.equal(PAGES.length, expectedPages);
   for (const page of PAGES) {
     const filePath = distHtmlPath(page.path);
@@ -98,11 +99,7 @@ test('home page matches exact Title, H1, and Meta Description', () => {
 
 test('public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
   const publicPages = PAGES.filter((p) => !p.noindex);
-  const localizedCount = NON_DEFAULT_LOCALES.reduce(
-    (sum, loc) => sum + 5 + (loc.blogPosts?.length || 0),
-    0,
-  );
-  const expectedPublic = 10 + localizedCount;
+  const expectedPublic = 10 + localizedPagesTotal;
   assert.equal(publicPages.length, expectedPublic);
 
   const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
@@ -186,7 +183,7 @@ test('Blog consolidates Help with stable anchors and a permanent redirect', () =
   for (const page of PAGES) {
     const html = readDistHtml(page.path);
     const nav = html.match(/<nav id="awf-site-nav"[\s\S]*?<\/nav>/)?.[0];
-    const expectedBlogHref = (page.locale || 'en') === 'en' ? '/blog' : `/${page.locale}/blog`;
+    const expectedBlogHref = localePath(page.locale || 'en', '/blog');
     assert(nav?.includes(`href="${expectedBlogHref}"`), `Missing Blog navigation link (${expectedBlogHref}): ${page.path}`);
     if ((page.locale || 'en') === 'en') {
       assert(nav?.includes('>Blog</a>'), `Missing Blog navigation: ${page.path}`);
@@ -235,11 +232,7 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
     sha256(JSON.stringify({ pages, tools, theme, redirects, resources: manifest.resources, settings, runtime })),
     manifest.payloadSha256,
   );
-  const localizedCount = NON_DEFAULT_LOCALES.reduce(
-    (sum, loc) => sum + 5 + (loc.blogPosts?.length || 0),
-    0,
-  );
-  const expectedPagesCount = 13 + localizedCount;
+  const expectedPagesCount = 13 + localizedPagesTotal;
   const expectedToolKeys = [
     'awf-home',
     ...NON_DEFAULT_LOCALES.map((loc) => `awf-home-${loc.code}`),

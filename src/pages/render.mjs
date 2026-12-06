@@ -6,6 +6,7 @@ import {
   LOCALE_LIST,
   NON_DEFAULT_LOCALES,
   buildHreflangLinks,
+  hasLocalePage,
   localeHomePath,
   localeMessagesPath,
   localePath,
@@ -50,47 +51,55 @@ export const PAGES = [
       locale: loc.code,
       pageType: 'messages',
     },
-    {
-      path: localePath(loc.code, '/blog'),
-      enPath: '/blog',
-      kind: 'blog',
-      noindex: false,
-      toolKey: '',
-      mode: '',
-      locale: loc.code,
-      pageType: 'blog',
-    },
-    ...(loc.blogPosts || []).map((post) => ({
-      path: localePath(loc.code, `/blog/${post.slug}`),
-      enPath: `/blog/${post.slug}`,
-      kind: 'post',
-      noindex: false,
-      toolKey: '',
-      mode: '',
-      locale: loc.code,
-      pageType: 'post',
-      postSlug: post.slug,
-    })),
-    {
-      path: localePath(loc.code, '/privacy-policy'),
-      enPath: '/privacy-policy',
-      kind: 'legal',
-      noindex: false,
-      toolKey: '',
-      mode: '',
-      locale: loc.code,
-      pageType: 'privacy',
-    },
-    {
-      path: localePath(loc.code, '/terms'),
-      enPath: '/terms',
-      kind: 'legal',
-      noindex: false,
-      toolKey: '',
-      mode: '',
-      locale: loc.code,
-      pageType: 'terms',
-    },
+    ...(loc.blogPosts && loc.blogPosts.length > 0
+      ? [
+          {
+            path: localePath(loc.code, '/blog'),
+            enPath: '/blog',
+            kind: 'blog',
+            noindex: false,
+            toolKey: '',
+            mode: '',
+            locale: loc.code,
+            pageType: 'blog',
+          },
+          ...loc.blogPosts.map((post) => ({
+            path: localePath(loc.code, `/blog/${post.slug}`),
+            enPath: `/blog/${post.slug}`,
+            kind: 'post',
+            noindex: false,
+            toolKey: '',
+            mode: '',
+            locale: loc.code,
+            pageType: 'post',
+            postSlug: post.slug,
+          })),
+        ]
+      : []),
+    ...(loc.legal
+      ? [
+          {
+            path: localePath(loc.code, '/privacy-policy'),
+            enPath: '/privacy-policy',
+            kind: 'legal',
+            noindex: false,
+            toolKey: '',
+            mode: '',
+            locale: loc.code,
+            pageType: 'privacy',
+          },
+          {
+            path: localePath(loc.code, '/terms'),
+            enPath: '/terms',
+            kind: 'legal',
+            noindex: false,
+            toolKey: '',
+            mode: '',
+            locale: loc.code,
+            pageType: 'terms',
+          },
+        ]
+      : []),
   ]),
   { path: '/calendar', kind: 'tool', noindex: true, toolKey: 'awf-calendar', mode: 'calendar', locale: 'en' },
   { path: '/code', kind: 'tool', noindex: true, toolKey: 'awf-code', mode: 'code', locale: 'en' },
@@ -159,7 +168,7 @@ function renderLanguageSwitcher(localeCode, enPath = '') {
   const active = LOCALE_BY_CODE[localeCode] || LOCALE_BY_CODE[DEFAULT_LOCALE_CODE];
   const ariaLabel = active.nav ? active.nav.langAria : 'Choose language';
   const items = LOCALE_LIST.map((loc) => {
-    const href = enPath ? localePath(loc.code, enPath) : localeHomePath(loc.code);
+    const href = enPath && hasLocalePage(loc, enPath) ? localePath(loc.code, enPath) : localeHomePath(loc.code);
     const isCurrent = loc.code === active.code;
     return `<a href="${href}" class="awf-lang-option${isCurrent ? ' is-current' : ''}" data-awf-set-lang="${escapeHtml(loc.code)}" hreflang="${escapeHtml(loc.htmlLang)}"${isCurrent ? ' aria-current="true"' : ''}><span class="awf-lang-code">${escapeHtml(loc.shortLabel)}</span><span class="awf-lang-name">${escapeHtml(loc.nativeName)}</span></a>`;
   }).join('\n          ');
@@ -180,9 +189,10 @@ function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, enPath = ''
   const homeHref = localeHomePath(localeCode);
   const messagesHref = localeMessagesPath(localeCode);
   const blogHref = localePath(localeCode, '/blog');
+  const codeHref = localeCode !== DEFAULT_LOCALE_CODE ? `/code?lang=${encodeURIComponent(localeCode)}` : '/code';
   const nav = [
     { href: homeHref, label: loc ? loc.nav.create : 'Create a Calendar', isCta: true },
-    { href: '/code', label: loc ? loc.nav.enterCode : 'Enter Code' },
+    { href: codeHref, label: loc ? loc.nav.enterCode : 'Enter Code' },
     { href: messagesHref, label: loc ? loc.nav.messages : 'Messages' },
     { href: blogHref, label: loc ? loc.nav.blog : 'Blog' },
   ];
@@ -556,6 +566,8 @@ function renderHomePage() {
     <p>Friends can keep filling empty windows through December 24 in the calendar’s timezone. If someone fills an earlier date after it has unlocked, you can read that note when you refresh. A late start can still become a shared December tradition. Send the link with a short invitation explaining who the calendar is for and asking friends to choose an empty window.</p>
 
     <h2>Questions Before You Create</h2>
+    <h3>What is a virtual Advent calendar?</h3>
+    <p>A virtual Advent calendar is a browser-based 24-day December countdown with no app or shipping required. Here, friends fill your 24 winter windows with short personal notes, and you open one glowing window each day from December 1 to 24—even if December has already started.</p>
     <h3>Is this Advent calendar free?</h3>
     <p>Yes. Creating a calendar, choosing a house theme, sharing it, leaving notes, and reading your daily surprises are free. You can create your first house directly on this page.</p>
     <h3>Do friends need an account?</h3>
@@ -932,7 +944,7 @@ function renderLocalizedHomePage(loc) {
     '<svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><rect x="9" y="11" width="22" height="20" rx="3" fill="#6E352C" stroke="#EEDCC9" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-weight="700" fill="#F6C36B">14</text></svg>',
   ];
 
-  const stepsHtml = h.steps
+  const stepsHtml = (h.steps || [])
     .map(
       (step, idx) => `<article class="paper-card">
         <div aria-hidden="true" style="margin-bottom: 12px;">

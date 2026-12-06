@@ -105,6 +105,22 @@
     return null;
   }
 
+  function getActiveLangCode() {
+    var loc = getActiveLocale();
+    return (loc && loc.code) ? loc.code : '';
+  }
+
+  function appendLangParam(url) {
+    var code = getActiveLangCode();
+    if (!code) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'lang=' + encodeURIComponent(code);
+  }
+
+  function getLocaleHomeHref() {
+    var code = getActiveLangCode();
+    return code ? '/' + code : '/';
+  }
+
   function formatRuntimeTemplate(tpl, vars) {
     if (!vars) return tpl;
     return String(tpl).replace(/\{(\w+)\}/g, function (_, k) {
@@ -1245,7 +1261,7 @@
             } catch (_) {}
           }
           trackEvent('calendar_created', { theme: selectedTheme, entry_source: entrySource });
-          window.location.href = '/calendar?t=' + encodeURIComponent(data.shareId) + '&created=1';
+          window.location.href = appendLangParam('/calendar?t=' + encodeURIComponent(data.shareId) + '&created=1');
         })
         .catch(function (err) {
           errorBox.textContent = err.message || tRuntime('createError', 'Something went wrong. Please try again.');
@@ -1550,23 +1566,53 @@
 
       // Owner Share Card (NEVER contains recoveryCode)
       if (role === 'owner') {
-        var shareUrl = window.location.origin + '/calendar?t=' + encodeURIComponent(cal.shareId);
+        var shareUrl = appendLangParam(window.location.origin + '/calendar?t=' + encodeURIComponent(cal.shareId));
         var formattedCode = formatShareCode(cal.shareId);
+        var inviteMsg = tRuntime(
+          'inviteMessage',
+          'I made a little Advent calendar. Will you pick one window and leave me a short note? No account needed: {url}',
+          { url: shareUrl, code: formattedCode }
+        );
 
         var shareCard = el('div', { className: 'awf-share-card' });
-        shareCard.appendChild(el('h2', { textContent: 'Invite Friends to Light Your Windows', style: 'font-size:1.12rem;margin-bottom:6px;' }));
+        shareCard.appendChild(el('h2', {
+          textContent: tRuntime('shareHeading', 'Send to one friend to light your first window'),
+          style: 'font-size:1.12rem;margin-bottom:6px;'
+        }));
         shareCard.appendChild(el('p', {
-          textContent: 'Share your link or 10-character code. Each friend can light up to ' + maxWriter + ' dark windows.',
+          textContent: tRuntime('shareSub', 'Share your link or 10-character code. Each friend can light up to {max} dark windows.', { max: maxWriter }),
           style: 'margin:0 0 14px;font-size:0.9rem;color:rgba(251,247,240,0.82);'
         }));
 
-        var copyLinkBtn = el('button', {
+        var shareBtn = el('button', {
           type: 'button',
           className: 'awf-btn awf-btn-primary awf-btn-sm',
-          textContent: 'Copy link',
+          textContent: tRuntime('sharePrimaryBtn', 'Send invite to a friend'),
+          onClick: function () {
+            if (navigator.share) {
+              navigator.share({
+                title: (cal.displayName || 'Winter') + "'s Winter House",
+                text: inviteMsg,
+                url: shareUrl
+              }).then(function () {
+                trackEvent('calendar_shared', { share_channel: 'native_share' });
+              }).catch(function () {});
+            } else {
+              copyText(inviteMsg).then(function () {
+                flashButtonLabel(shareBtn, tRuntime('inviteCopied', 'Invite copied!'));
+                trackEvent('calendar_shared', { share_channel: 'copy_invite' });
+              }).catch(function () {});
+            }
+          }
+        });
+
+        var copyLinkBtn = el('button', {
+          type: 'button',
+          className: 'awf-btn awf-btn-dusk awf-btn-sm',
+          textContent: tRuntime('shareCopyBtn', 'Copy link'),
           onClick: function () {
             copyText(shareUrl).then(function () {
-              flashButtonLabel(copyLinkBtn, 'Link copied!');
+              flashButtonLabel(copyLinkBtn, tRuntime('copiedText', 'Link copied!'));
               trackEvent('calendar_shared', { share_channel: 'copy_link' });
             }).catch(function () {});
           }
@@ -1575,36 +1621,12 @@
         var copyCodeBtn = el('button', {
           type: 'button',
           className: 'awf-btn awf-btn-dusk awf-btn-sm',
-          textContent: 'Copy code',
+          textContent: tRuntime('shareCopyCodeBtn', 'Copy code'),
           onClick: function () {
             copyText(formattedCode).then(function () {
-              flashButtonLabel(copyCodeBtn, 'Code copied!');
+              flashButtonLabel(copyCodeBtn, tRuntime('codeCopied', 'Code copied!'));
               trackEvent('calendar_shared', { share_channel: 'copy_code' });
             }).catch(function () {});
-          }
-        });
-
-        var shareBtn = el('button', {
-          type: 'button',
-          className: 'awf-btn awf-btn-dusk awf-btn-sm',
-          textContent: 'Share',
-          onClick: function () {
-            var inviteText = 'Help light up my 24 winter windows — pick a dark window and leave a note! ' +
-              shareUrl + ' (or enter code ' + formattedCode + ' at ' + window.location.origin + '/code)';
-            if (navigator.share) {
-              navigator.share({
-                title: (cal.displayName || 'Winter') + "'s Winter House",
-                text: 'Help light up my 24 winter windows — pick a dark window and leave a note!',
-                url: shareUrl
-              }).then(function () {
-                trackEvent('calendar_shared', { share_channel: 'native_share' });
-              }).catch(function () {});
-            } else {
-              copyText(inviteText).then(function () {
-                flashButtonLabel(shareBtn, 'Invite copied!');
-                trackEvent('calendar_shared', { share_channel: 'copy_invite' });
-              }).catch(function () {});
-            }
           }
         });
 
@@ -2172,6 +2194,32 @@
               relayBannerState = { day: selectedDay };
               closeModal();
               loadCalendar();
+
+              var successBody = el('div', { style: 'display:flex;flex-direction:column;gap:12px;' }, [
+                el('p', {
+                  style: 'margin:0;font-size:0.98rem;line-height:1.5;',
+                  textContent: tRuntime(
+                    'noteSuccessBody',
+                    'Window #{day} is now glowing! Want friends to fill 24 windows for you too? Create your own free winter house in 30 seconds.',
+                    { day: selectedDay }
+                  )
+                })
+              ]);
+              var backCalBtn = el('button', {
+                type: 'button',
+                className: 'awf-btn awf-btn-secondary',
+                textContent: tRuntime('backToCalendarBtn', 'Back to calendar'),
+                onClick: closeModal
+              });
+              var makeMineBtn = el('a', {
+                className: 'awf-btn awf-btn-paper-primary',
+                href: getLocaleHomeHref(),
+                textContent: tRuntime('makeOwnBtn', 'Make my own calendar'),
+                onClick: function () {
+                  trackEvent('referred_create_click', { from_day: selectedDay });
+                }
+              });
+              openModal(tRuntime('noteSuccessTitle', 'Your note is in!'), successBody, [backCalBtn, makeMineBtn]);
             })
             .catch(function (err) {
               alertBox.className = 'awf-alert awf-alert-error';
@@ -2278,7 +2326,7 @@
       fetch('/api/calendars/' + encodeURIComponent(clean))
         .then(function (res) {
           if (res.ok) {
-            window.location.href = '/calendar?t=' + encodeURIComponent(clean);
+            window.location.href = appendLangParam('/calendar?t=' + encodeURIComponent(clean));
             return;
           }
           if (res.status === 410) throw new Error('This calendar was deleted by its owner.');
@@ -2409,7 +2457,7 @@
             throw new Error(resp.data.error || resp.data.message || 'Recovery failed. Please check your details.');
           }
           trackEvent('owner_recovered', {});
-          window.location.href = '/calendar?t=' + encodeURIComponent(resp.data.shareId || cleanCode);
+          window.location.href = appendLangParam('/calendar?t=' + encodeURIComponent(resp.data.shareId || cleanCode));
         })
         .catch(function (err) {
           errorBox.textContent = err.message || 'Recovery failed.';

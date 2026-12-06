@@ -170,15 +170,16 @@
   // Suggest the page in the browser's preferred language on all localized content pages.
   // Never redirects: crawlers and shared links keep their URL; user choice is stored in awf_lang.
   var LANG_SUGGEST = {
-    en: { name: 'English', prefix: '', text: 'This page is also available in English.', go: 'Switch to English', stay: 'Stay here' },
-    it: { name: 'Italiano', prefix: '/it', text: 'Questa pagina è disponibile anche in italiano.', go: 'Passa all’italiano', stay: 'Resta qui' }
+    en: { name: 'English', prefix: '', allPages: true, text: 'This page is also available in English.', go: 'Switch to English', stay: 'Stay here' },
+    it: { name: 'Italiano', prefix: '/it', allPages: true, text: 'Questa pagina è disponibile anche in italiano.', go: 'Passa all’italiano', stay: 'Resta qui' },
+    fr: { name: 'Français', prefix: '/fr', allPages: false, text: 'Cette page est aussi disponible en français.', go: 'Passer en français', stay: 'Rester ici' }
   };
 
   function initLanguageSuggestion() {
     var path = (window.location && window.location.pathname) || '/';
-    var m = /^\/it(\/.*)?$/.exec(path);
-    var current = m ? 'it' : 'en';
-    var rest = m ? (m[1] || '/') : path;
+    var m = /^\/(it|fr)(\/.*)?$/.exec(path);
+    var current = m ? m[1] : 'en';
+    var rest = m ? (m[2] || '/') : path;
     if (!/^\/((advent-calendar-messages|blog(\/[a-z0-9-]+)?|privacy-policy|terms)\/?)?$/.test(rest)) return;
     if (document.querySelector('.awf-lang-suggest')) return;
 
@@ -196,6 +197,8 @@
     if (!target || target === current) return;
 
     var cfg = LANG_SUGGEST[target];
+    var isHomeOrMsg = /^\/(advent-calendar-messages\/?)?$/.test(rest);
+    if (!cfg.allPages && !isHomeOrMsg) return;
     var href = cfg.prefix + (rest === '/' ? (cfg.prefix ? '' : '/') : rest.replace(/\/$/, ''));
     href = href || '/';
 
