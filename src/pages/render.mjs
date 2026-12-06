@@ -250,6 +250,202 @@ function toolMount(toolKey, mode, fallbackHtml) {
   return `<!-- AWF_TOOL_START:${toolKey} -->\n<div class="app-container" data-gf-mode="${mode}">\n${fallbackHtml}\n</div>\n<!-- AWF_TOOL_END:${toolKey} -->`;
 }
 
+const EN_WALKTHROUGH = {
+  brand: 'Advent With Friends',
+  sub: '24 winter windows for friends · free, no app',
+  ownerHouse: 'Maya’s house',
+  litBadge: '6 / 24 lit',
+  s1Title: 'Make your calendar',
+  s1Body: 'Type your name, pick Brick Dusk, Pine Cabin, or Frost Stone, and tap Create. It takes about ten seconds.',
+  s1NameLabel: 'Your name',
+  s1NameVal: 'Maya',
+  s1StyleLabel: 'Facade style',
+  s1Themes: ['Brick Dusk', 'Pine Cabin', 'Frost Stone'],
+  s1Btn: 'Create my winter house',
+  s2Title: 'Send one link',
+  s2Body: 'Share it to your group chats, copy it for your bio, or pass along your 10-character code when apps block external links.',
+  s2StatusTitle: '6 windows lit so far',
+  s2StatusSub: 'Window 1 opens Dec 1. Send your link to friends.',
+  s2Btn: 'Copy invite link',
+  s2Pills: ['Copy code', 'WhatsApp', 'Share'],
+  s2CodeHint: 'Calendar code: 7K4M 9P2Q X8',
+  s2CodeUrl: 'adventwithfriends.lat/code',
+  s3Title: 'Friends fill the windows',
+  s3Body: 'Each friend picks an empty window, leaves their name and a note up to 200 characters—no sign-up needed.',
+  s3DoorMeta: 'Window 7 for Maya · Opens Dec 7',
+  s3FromLabel: 'From',
+  s3FromVal: 'Ava',
+  s3NoteLabel: 'Your note',
+  s3NoteVal: 'Merry Christmas! Movie night at mine on the 20th?',
+  s3Cancel: 'Cancel',
+  s3Submit: 'Light Window 7',
+  s4Title: 'Open a window every day',
+  s4Body: 'From December 1 to 24, tap that day’s glowing window after midnight in your timezone and read the note behind it.',
+  s4TodayTitle: 'Today is Window 7',
+  s4TodaySub: 'Windows 1–6 are unlocked to read anytime.',
+  s4ModalDoor: 'Window 2 · Dec 2',
+  s4ModalFrom: 'Noah',
+  s4ModalNote: 'Remember the late-night hot chocolate walk? Best winter day.',
+  s4ModalClose: 'Close',
+  litNames: ['Lilly', 'Noah', 'Sam', 'Mia', 'Leo', 'Jake'],
+};
+
+function renderMiniGrid(mode, litNames) {
+  const cells = [];
+  for (let d = 1; d <= 24; d++) {
+    if (mode === 'all-lit') {
+      cells.push(`<span class="awf-pm-win is-lit">${d}</span>`);
+    } else if (mode === 'six-lit') {
+      const isLit = d <= 6;
+      const label = isLit && litNames[d - 1] ? `<small>${escapeHtml(litNames[d - 1])}</small>` : '';
+      cells.push(`<span class="awf-pm-win${isLit ? ' is-lit' : ''}"><span>${d}</span>${label}</span>`);
+    } else if (mode === 'select-7') {
+      const isLit = d <= 6;
+      const isActive = d === 7;
+      cells.push(`<span class="awf-pm-win${isLit ? ' is-lit' : ''}${isActive ? ' is-active' : ''}"><span>${d}</span></span>`);
+    } else {
+      const isOpened = d <= 6;
+      const isActive = d === 7;
+      const label = isOpened && litNames[d - 1] ? `<small>${escapeHtml(litNames[d - 1])}</small>` : '';
+      cells.push(`<span class="awf-pm-win${isOpened ? ' is-opened' : ''}${isActive ? ' is-active' : ''}"><span>${d}</span>${label}</span>`);
+    }
+  }
+  return `<div class="awf-pm-house"><div class="awf-pm-garland"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="awf-pm-grid">${cells.join('')}</div></div>`;
+}
+
+function renderWalkthroughPhones(wt) {
+  const names = wt.litNames || EN_WALKTHROUGH.litNames;
+  return `<div class="awf-walkthrough-grid">
+      <article class="awf-wt-step">
+        <div class="awf-phone" aria-hidden="true">
+          <div class="awf-phone-notch"></div>
+          <div class="awf-phone-screen">
+            <div class="awf-pm-top">
+              <strong>${escapeHtml(wt.brand)}</strong>
+              <span>${escapeHtml(wt.sub)}</span>
+            </div>
+            ${renderMiniGrid('all-lit', names)}
+            <div class="awf-pm-card">
+              <div class="awf-pm-label">${escapeHtml(wt.s1NameLabel)}</div>
+              <div class="awf-pm-input">${escapeHtml(wt.s1NameVal)}</div>
+              <div class="awf-pm-label">${escapeHtml(wt.s1StyleLabel)}</div>
+              <div class="awf-pm-chips">
+                <span class="is-on">${escapeHtml(wt.s1Themes[0])}</span>
+                <span>${escapeHtml(wt.s1Themes[1])}</span>
+                <span>${escapeHtml(wt.s1Themes[2])}</span>
+              </div>
+              <div class="awf-pm-cta">${escapeHtml(wt.s1Btn)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="awf-wt-caption">
+          <span class="awf-wt-num">&bull; 1</span>
+          <div>
+            <h3>${escapeHtml(wt.s1Title)}</h3>
+            <p>${escapeHtml(wt.s1Body)}</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="awf-wt-step">
+        <div class="awf-phone" aria-hidden="true">
+          <div class="awf-phone-notch"></div>
+          <div class="awf-phone-screen">
+            <div class="awf-pm-bar">
+              <span>${escapeHtml(wt.ownerHouse)}</span>
+              <span class="awf-pm-pill">${escapeHtml(wt.litBadge)}</span>
+            </div>
+            ${renderMiniGrid('six-lit', names)}
+            <div class="awf-pm-card">
+              <div class="awf-pm-notice">
+                <strong>${escapeHtml(wt.s2StatusTitle)}</strong>
+                <span>${escapeHtml(wt.s2StatusSub)}</span>
+              </div>
+              <div class="awf-pm-cta">${escapeHtml(wt.s2Btn)}</div>
+              <div class="awf-pm-pills">
+                <span>${escapeHtml(wt.s2Pills[0])}</span>
+                <span>${escapeHtml(wt.s2Pills[1])}</span>
+                <span>${escapeHtml(wt.s2Pills[2])}</span>
+              </div>
+              <div class="awf-pm-code">
+                <strong>${escapeHtml(wt.s2CodeHint)}</strong>
+                <span>${escapeHtml(wt.s2CodeUrl)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="awf-wt-caption">
+          <span class="awf-wt-num">&bull; 2</span>
+          <div>
+            <h3>${escapeHtml(wt.s2Title)}</h3>
+            <p>${escapeHtml(wt.s2Body)}</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="awf-wt-step">
+        <div class="awf-phone" aria-hidden="true">
+          <div class="awf-phone-notch"></div>
+          <div class="awf-phone-screen awf-pm-screen--compact">
+            ${renderMiniGrid('select-7', names)}
+            <div class="awf-pm-card awf-pm-sheet">
+              <div class="awf-pm-meta">${escapeHtml(wt.s3DoorMeta)}</div>
+              <div class="awf-pm-label">${escapeHtml(wt.s3FromLabel)}</div>
+              <div class="awf-pm-input">${escapeHtml(wt.s3FromVal)}</div>
+              <div class="awf-pm-label">${escapeHtml(wt.s3NoteLabel)}</div>
+              <div class="awf-pm-textarea">${escapeHtml(wt.s3NoteVal)}</div>
+              <div class="awf-pm-actions">
+                <span class="awf-pm-ghost">${escapeHtml(wt.s3Cancel)}</span>
+                <span class="awf-pm-cta awf-pm-cta--sm">${escapeHtml(wt.s3Submit)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="awf-wt-caption">
+          <span class="awf-wt-num">&bull; 3</span>
+          <div>
+            <h3>${escapeHtml(wt.s3Title)}</h3>
+            <p>${escapeHtml(wt.s3Body)}</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="awf-wt-step">
+        <div class="awf-phone" aria-hidden="true">
+          <div class="awf-phone-notch"></div>
+          <div class="awf-phone-screen">
+            <div class="awf-pm-bar">
+              <span>${escapeHtml(wt.ownerHouse)}</span>
+              <span class="awf-pm-pill">${escapeHtml(wt.litBadge)}</span>
+            </div>
+            ${renderMiniGrid('opened', names)}
+            <div class="awf-pm-card awf-pm-card--dim">
+              <div class="awf-pm-notice">
+                <strong>${escapeHtml(wt.s4TodayTitle)}</strong>
+                <span>${escapeHtml(wt.s4TodaySub)}</span>
+              </div>
+            </div>
+            <div class="awf-pm-modal">
+              <div class="awf-pm-modal-head">${escapeHtml(wt.s4ModalDoor)}</div>
+              <div class="awf-pm-modal-note">
+                <strong>&#9733; ${escapeHtml(wt.s4ModalFrom)}</strong>
+                <p>${escapeHtml(wt.s4ModalNote)}</p>
+              </div>
+              <div class="awf-pm-modal-foot">${escapeHtml(wt.s4ModalClose)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="awf-wt-caption">
+          <span class="awf-wt-num">&bull; 4</span>
+          <div>
+            <h3>${escapeHtml(wt.s4Title)}</h3>
+            <p>${escapeHtml(wt.s4Body)}</p>
+          </div>
+        </div>
+      </article>
+    </div>`;
+}
+
 function renderHomePage() {
   const fallbackHtml = `  <section class="awf-scene" data-theme="brick">
     <div class="awf-container">
@@ -294,36 +490,7 @@ function renderHomePage() {
   <div class="container">
     <h2 id="how-it-works-heading">How Your Winter House Works</h2>
     <p>Four simple steps from darkened dusk windows to 24 daily surprises.</p>
-    <div class="cards-grid">
-      <article class="paper-card">
-        <div aria-hidden="true" style="margin-bottom: 12px;">
-          <svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><path d="M10 21 L20 12 L30 21 V31 H10 Z" fill="#6E352C"/><path d="M16 31 V23 A4 4 0 0 1 24 23 V31 Z" fill="#F6C36B"/></svg>
-        </div>
-        <h3>1. Build your winter house</h3>
-        <p>Name your calendar, choose Brick Dusk, Pine Cabin, or Frost Stone, and set the timezone that controls when December doors unlock.</p>
-      </article>
-      <article class="paper-card">
-        <div aria-hidden="true" style="margin-bottom: 12px;">
-          <svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><rect x="8" y="14" width="24" height="12" rx="4" fill="#6E352C" stroke="#F6C36B" stroke-width="1.5"/><text x="20" y="23" text-anchor="middle" font-family="monospace" font-size="9" fill="#F6C36B">7K4M</text></svg>
-        </div>
-        <h3>2. Share one link or 10-char code</h3>
-        <p>Drop your calendar link in a group chat or give friends your unambiguous 10-character code if social apps block external links.</p>
-      </article>
-      <article class="paper-card">
-        <div aria-hidden="true" style="margin-bottom: 12px;">
-          <svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><path d="M13 30 V18 A7 7 0 0 1 27 18 V30 Z" fill="#F6C36B" stroke="#EEDCC9" stroke-width="2"/></svg>
-        </div>
-        <h3>3. Friends light up empty windows</h3>
-        <p>Friends pick an empty window that’s still available for notes, leave a message up to 200 characters, and watch that dark glass glow warm amber.</p>
-      </article>
-      <article class="paper-card">
-        <div aria-hidden="true" style="margin-bottom: 12px;">
-          <svg viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="10" fill="#25232E"/><rect x="9" y="11" width="22" height="20" rx="3" fill="#6E352C" stroke="#EEDCC9" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-weight="700" fill="#F6C36B">14</text></svg>
-        </div>
-        <h3>4. Open one window each day Dec 1–24</h3>
-        <p>Notes stay safely locked on our server until 00:00 on each December day in your timezone—no peeking before midnight.</p>
-      </article>
-    </div>
+    ${renderWalkthroughPhones(EN_WALKTHROUGH)}
 
     <div class="paper-card" style="margin-top: 28px;" aria-labelledby="sample-window-heading">
       <p class="awf-badge awf-badge-amber" style="display: inline-block; margin-bottom: 10px;">Sample Unlocked Window &bull; Dec 14</p>
@@ -771,9 +938,7 @@ function renderLocalizedHomePage(loc) {
   <div class="container">
     <h2 id="how-it-works-heading">${escapeHtml(h.howHeading)}</h2>
     <p>${escapeHtml(h.howSub)}</p>
-    <div class="cards-grid">
-      ${stepsHtml}
-    </div>
+    ${h.walkthrough ? renderWalkthroughPhones(h.walkthrough) : `<div class="cards-grid">\n      ${stepsHtml}\n    </div>`}
 
     <div class="paper-card" style="margin-top: 28px;" aria-labelledby="sample-window-heading">
       <p class="awf-badge awf-badge-amber" style="display: inline-block; margin-bottom: 10px;">${escapeHtml(h.sampleBadge)}</p>
