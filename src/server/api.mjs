@@ -742,7 +742,11 @@ export async function handleApiRequest(request, env, options = {}) {
         return jsonResponse({ error: 'WRITER_LIMIT_REACHED' }, 429);
       }
 
-      const silhouetteIndex = cryptoRandomInt(0, 6);
+      const rawIcon = body.silhouetteIndex;
+      const silhouetteIndex =
+        Number.isInteger(rawIcon) && rawIcon >= 0 && rawIcon < 12
+          ? rawIcon
+          : cryptoRandomInt(0, 12);
 
       try {
         await db
@@ -865,12 +869,25 @@ export async function handleApiRequest(request, env, options = {}) {
         return jsonResponse({ error: 'FILLING_CLOSED' }, 403);
       }
 
-      await db
-        .prepare('UPDATE door_notes SET sender_name = ?, message = ? WHERE id = ?')
-        .bind(senderName, message, note.id)
-        .run();
+      const rawIcon = body.silhouetteIndex;
+      const hasValidIcon = Number.isInteger(rawIcon) && rawIcon >= 0 && rawIcon < 12;
 
-      return jsonResponse({ ok: true, day, senderName, message }, 200);
+      if (hasValidIcon) {
+        await db
+          .prepare('UPDATE door_notes SET sender_name = ?, message = ?, silhouette_index = ? WHERE id = ?')
+          .bind(senderName, message, rawIcon, note.id)
+          .run();
+      } else {
+        await db
+          .prepare('UPDATE door_notes SET sender_name = ?, message = ? WHERE id = ?')
+          .bind(senderName, message, note.id)
+          .run();
+      }
+
+      return jsonResponse(
+        { ok: true, day, senderName, message, ...(hasValidIcon ? { silhouetteIndex: rawIcon } : {}) },
+        200,
+      );
     }
 
     if (method === 'DELETE') {

@@ -271,7 +271,7 @@ const EN_WALKTHROUGH = {
   s2CodeHint: 'Calendar code: 7K4M 9P2Q X8',
   s2CodeUrl: 'adventwithfriends.lat/code',
   s3Title: 'Friends fill the windows',
-  s3Body: 'Each friend picks an empty window, leaves their name and a note up to 200 characters—no sign-up needed.',
+  s3Body: 'Each friend picks an empty window, chooses a festive icon, and writes a note up to 200 characters—no sign-up needed.',
   s3DoorMeta: 'Window 7 for Maya · Opens Dec 7',
   s3FromLabel: 'From',
   s3FromVal: 'Ava',
@@ -290,24 +290,39 @@ const EN_WALKTHROUGH = {
   litNames: ['Lilly', 'Noah', 'Sam', 'Mia', 'Leo', 'Jake'],
 };
 
+const MINI_ICONS = ['⭐', '🎁', '🔔', '🎄', '❤️', '⛄', '☕', '🧦', '🦌', '🍪', '🕯️', '🧸'];
+
 function renderMiniGrid(mode, litNames) {
   const cells = [];
   for (let d = 1; d <= 24; d++) {
+    const icon = MINI_ICONS[(d - 1) % MINI_ICONS.length];
     if (mode === 'all-lit') {
-      cells.push(`<span class="awf-pm-win is-lit">${d}</span>`);
+      cells.push(`<span class="awf-pm-win is-lit"><i class="awf-pm-ico">${icon}</i><span class="awf-pm-day">${d}</span></span>`);
     } else if (mode === 'six-lit') {
       const isLit = d <= 6;
       const label = isLit && litNames[d - 1] ? `<small>${escapeHtml(litNames[d - 1])}</small>` : '';
-      cells.push(`<span class="awf-pm-win${isLit ? ' is-lit' : ''}"><span>${d}</span>${label}</span>`);
+      cells.push(
+        isLit
+          ? `<span class="awf-pm-win is-lit"><i class="awf-pm-ico">${icon}</i>${label}</span>`
+          : `<span class="awf-pm-win"><span>${d}</span></span>`,
+      );
     } else if (mode === 'select-7') {
       const isLit = d <= 6;
       const isActive = d === 7;
-      cells.push(`<span class="awf-pm-win${isLit ? ' is-lit' : ''}${isActive ? ' is-active' : ''}"><span>${d}</span></span>`);
+      cells.push(
+        isLit
+          ? `<span class="awf-pm-win is-lit"><i class="awf-pm-ico">${icon}</i></span>`
+          : `<span class="awf-pm-win${isActive ? ' is-active' : ''}"><span>${d}</span></span>`,
+      );
     } else {
       const isOpened = d <= 6;
       const isActive = d === 7;
       const label = isOpened && litNames[d - 1] ? `<small>${escapeHtml(litNames[d - 1])}</small>` : '';
-      cells.push(`<span class="awf-pm-win${isOpened ? ' is-opened' : ''}${isActive ? ' is-active' : ''}"><span>${d}</span>${label}</span>`);
+      cells.push(
+        isOpened
+          ? `<span class="awf-pm-win is-opened"><i class="awf-pm-ico">${icon}</i>${label}</span>`
+          : `<span class="awf-pm-win${isActive ? ' is-active' : ''}"><span>${d}</span></span>`,
+      );
     }
   }
   return `<div class="awf-pm-house"><div class="awf-pm-garland"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="awf-pm-grid">${cells.join('')}</div></div>`;
@@ -390,6 +405,16 @@ function renderWalkthroughPhones(wt) {
             ${renderMiniGrid('select-7', names)}
             <div class="awf-pm-card awf-pm-sheet">
               <div class="awf-pm-meta">${escapeHtml(wt.s3DoorMeta)}</div>
+              <div class="awf-pm-stickers">
+                <span>⭐</span>
+                <span>🎁</span>
+                <span>🔔</span>
+                <span>🎄</span>
+                <span>❤️</span>
+                <span class="is-on">⛄</span>
+                <span>☕</span>
+                <span>🧦</span>
+              </div>
               <div class="awf-pm-label">${escapeHtml(wt.s3FromLabel)}</div>
               <div class="awf-pm-input">${escapeHtml(wt.s3FromVal)}</div>
               <div class="awf-pm-label">${escapeHtml(wt.s3NoteLabel)}</div>

@@ -624,10 +624,13 @@
           }));
         }
       } else {
-        var festivePictures = ['🎄', '🎁', '☃️', '🔮', '🧸', '🕯️', '🦌', '🏠', '🎅', '❄️', '🍪', '🧦'];
+        var festivePictures = ['⭐', '🎁', '🔔', '🎄', '❤️', '⛄', '☕', '🧦', '🦌', '🍪', '🕯️', '🧸'];
+        var picIdx = (door.silhouetteIndex !== undefined && door.silhouetteIndex !== null && !isNaN(Number(door.silhouetteIndex)))
+          ? ((Number(door.silhouetteIndex) % festivePictures.length) + festivePictures.length) % festivePictures.length
+          : (door.day - 1) % festivePictures.length;
         frame.appendChild(el('span', {
           className: 'awf-window-picture',
-          textContent: festivePictures[(door.day - 1) % festivePictures.length],
+          textContent: festivePictures[picIdx],
           'aria-hidden': 'true'
         }));
         if (st === 'unlocked') {
@@ -2019,7 +2022,35 @@
         var alertBox = el('div', { className: 'awf-alert awf-alert-error', hidden: true });
         var pillsWrap = el('div', { className: 'awf-empty-pills', hidden: true });
 
+        var pickerIcons = ['⭐', '🎁', '🔔', '🎄', '❤️', '⛄', '☕', '🧦', '🦌', '🍪', '🕯️', '🧸'];
+        var selectedIcon = (selectedDay - 1) % pickerIcons.length;
+        var iconPicker = el('div', { className: 'awf-icon-picker', role: 'radiogroup', 'aria-label': tRuntime('iconLabel', 'Choose a window icon') });
+        var iconBtns = [];
+        pickerIcons.forEach(function (ico, idx) {
+          var btn = el('button', {
+            type: 'button',
+            className: 'awf-icon-opt' + (idx === selectedIcon ? ' is-selected' : ''),
+            textContent: ico,
+            'aria-checked': idx === selectedIcon ? 'true' : 'false',
+            role: 'radio',
+            onClick: function () {
+              selectedIcon = idx;
+              iconBtns.forEach(function (b, j) {
+                var on = j === idx;
+                b.classList.toggle('is-selected', on);
+                b.setAttribute('aria-checked', on ? 'true' : 'false');
+              });
+            }
+          });
+          iconBtns.push(btn);
+          iconPicker.appendChild(btn);
+        });
+
         var formWrap = el('form', { className: 'awf-form-stack', novalidate: true }, [
+          el('div', null, [
+            el('span', { className: 'awf-label', textContent: tRuntime('iconLabel', 'Choose a window icon') }),
+            iconPicker
+          ]),
           el('div', null, [
             el('label', { className: 'awf-label', for: 'awf-door-from', textContent: 'From' }),
             fromInput
@@ -2088,7 +2119,7 @@
           fetch('/api/calendars/' + encodeURIComponent(cal.shareId) + '/doors/' + selectedDay, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ senderName: senderName, message: message })
+            body: JSON.stringify({ senderName: senderName, message: message, silhouetteIndex: selectedIcon })
           })
             .then(function (res) {
               return res.json().catch(function () { return {}; }).then(function (data) {

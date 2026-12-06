@@ -79,7 +79,7 @@ export const IT_LOCALE = {
       s2CodeHint: 'Codice calendario: 7K4M 9P2Q X8',
       s2CodeUrl: 'adventwithfriends.lat/code',
       s3Title: 'Gli amici accendono le finestrelle',
-      s3Body: 'Ogni amico sceglie una finestrella spenta, lascia il proprio nome e un biglietto fino a 200 caratteri senza registrarsi.',
+      s3Body: 'Ogni amico sceglie una finestrella spenta, seleziona un’icona festiva e scrive un biglietto fino a 200 caratteri senza registrarsi.',
       s3DoorMeta: 'Finestrella 7 per Giulia · Si apre il 7 dic',
       s3FromLabel: 'Da',
       s3FromVal: 'Luca',
@@ -278,5 +278,6 @@ export const IT_LOCALE = {
     returnBannerDoor: 'Pronto a finire la Finestrella #{door}?',
     returnBannerDefault: 'Pronto a tornare alla tua casa d’inverno?',
     returnBannerLink: 'Torna alla finestrella',
+    iconLabel: 'Scegli un’icona per la finestrella',
   },
 };
