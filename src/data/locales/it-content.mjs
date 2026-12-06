@@ -1,5 +1,5 @@
 export const IT_BLOG_UI = {
-  indexTitle: 'Blog | Advent With Friends',
+  indexTitle: 'Blog Italiano | Advent With Friends',
   indexDescription:
     'Guide pratiche in italiano per creare e condividere il tuo calendario dell’Avvento online, aprire i biglietti degli amici e recuperare l’accesso creatore.',
   indexH1: 'Blog',
@@ -20,7 +20,7 @@ export const IT_BLOG_POSTS = [
     slug: 'what-is-a-friends-online-advent-calendar',
     title: 'Cos’è un calendario dell’Avvento online tra amici?',
     description:
-      'Scopri come funziona un calendario dell’Avvento collaborativo online, perché gli amici riempiono 24 finestrelle con biglietti invece di cioccolato e come usarlo.',
+      'Come funziona un calendario dell’Avvento collaborativo online: gli amici riempiono 24 finestrelle con biglietti veri e ne apri una al giorno.',
     publishedAt: '2026-12-02',
     readTime: '4 min di lettura',
     summary:
@@ -142,7 +142,7 @@ export const IT_BLOG_POSTS = [
   },
   {
     slug: 'how-to-make-an-advent-calendar-online-2026',
-    title: 'Come creare un calendario dell’Avvento online per amici (2026)',
+    title: 'Creare un calendario dell’Avvento online per amici (2026)',
     description:
       'Guida 2026 passo dopo passo per creare gratis un calendario dell’Avvento online per amici: video di 1 minuto, scelta della casa e condivisione del link.',
     publishedAt: '2026-12-03',
@@ -202,7 +202,7 @@ export const IT_BLOG_POSTS = [
   },
   {
     slug: 'find-and-open-my-advent-calendar',
-    title: 'Come ritrovare, aprire e gestire il tuo calendario dell’Avvento',
+    title: 'Come ritrovare e aprire il tuo calendario dell’Avvento',
     description:
       'Cerchi il tuo calendario dell’Avvento? Aprilo con il codice a 10 caratteri, ripristina l’accesso creatore o scopri come riempire la finestrella di un amico.',
     publishedAt: '2026-12-03',
@@ -333,7 +333,7 @@ export const IT_LEGAL = {
   terms: {
     title: 'Termini di Servizio | Advent With Friends',
     description:
-      'Termini di Servizio di Advent With Friends: calendari d’inverno gratuiti e collaborativi, regole di comportamento e segnalazioni via contact@adventwithfriends.lat.',
+      'Termini di Servizio di Advent With Friends: calendari d’inverno gratuiti, regole sui contenuti e segnalazioni via contact@adventwithfriends.lat.',
     eyebrow: 'Note legali',
     h1: 'Termini di Servizio',
     effectiveDate: 'Data di efficacia: 2 dicembre 2026',

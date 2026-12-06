@@ -750,8 +750,8 @@ function renderPrivacyPage() {
 
       <h2>1. Information We Store</h2>
       <ul>
-        <li><strong>Calendar details:</strong> Your calendar title, chosen winter house style, IANA timezone, 10-character share code, and a cryptographic hash of your private owner recovery code.</li>
-        <li><strong>Friend notes:</strong> The door number (1–24), optional sender display name, and short message text (up to 200 characters) submitted by visitors to your calendar.</li>
+        <li><strong>Server-stored calendar details:</strong> Your calendar title, chosen winter house style, IANA timezone, 10-character share code, and a cryptographic hash of your private owner recovery code are stored on our server so your house stays reachable across sessions.</li>
+        <li><strong>Server-stored friend notes:</strong> The door number (1–24), required sender display name (1–40 characters), chosen festive icon, and short message text (up to 200 characters) submitted by visitors are stored on our server.</li>
         <li><strong>Browser sessions:</strong> Random session tokens stored in your browser so the calendar owner can manage their house and each note writer can review or delete their own note without an email login.</li>
         <li><strong>Optional Google account:</strong> If you choose Google sign-in, Google provides your email address, name, and profile picture for your site account. Your calendar owner access continues to use its separate browser session and private recovery code.</li>
         <li><strong>Usage analytics:</strong> PVUV and Google Analytics measure page views and interactions, including browser, device, and referral information. Google Analytics may use cookies to distinguish visits. Essential technical logs also help prevent spam and abuse.</li>
@@ -766,7 +766,7 @@ function renderPrivacyPage() {
 
       <h2>3. Note Privacy &amp; Deletion Controls</h2>
       <p>Calendar owners can read a note after December <code>n</code> at 00:00 in the calendar’s configured timezone. Writers can review their own notes from the browser used to submit them. Other visitors can see which windows are filled and leave notes in empty windows. Share your calendar link or 10-character code with the people you want to invite.</p>
-      <p>Writers can delete their own notes from their browser session, and calendar owners can remove individual notes or delete an entire calendar at any time (including after restoring access via <a href="/recover">owner recovery</a>).</p>
+      <p>Writers can delete their own notes from their browser session, and calendar owners can remove individual notes or delete an entire calendar at any time (including after restoring access via <a href="/recover">owner recovery</a>). Deleting an entire calendar makes it unavailable and removes its active door notes from the database, while the calendar metadata record remains marked with a deleted status.</p>
 
       <h2>4. Contact</h2>
       <p>For privacy questions or removal requests, email <a href="mailto:contact@adventwithfriends.lat">contact@adventwithfriends.lat</a>.</p>

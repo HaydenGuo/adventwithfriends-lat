@@ -34,7 +34,7 @@ export const FR_LOCALE = {
   },
   home: {
     title: 'Calendrier de l’Avent en ligne gratuit à créer entre amis',
-    description: 'Créez un calendrier de l’Avent en ligne personnalisé et gratuit : partagez un lien, vos amis remplissent 24 fenêtres sans compte et vous en ouvrez une chaque jour.',
+    description: 'Créez un calendrier de l’Avent en ligne gratuit : partagez un lien, vos amis remplissent 24 fenêtres sans compte et vous en ouvrez une chaque jour.',
     eyebrow: '24 FENÊTRES D’HIVER · GRATUIT · SANS INSCRIPTION',
     h1: 'Créez un calendrier de l’Avent que vos amis remplissent',
     lead: 'Partagez un lien. Vos amis glissent un petit mot derrière une fenêtre, sans compte. Même en décembre, il n’est pas trop tard pour commencer.',
@@ -143,7 +143,7 @@ export const FR_LOCALE = {
     ],
   },
   messagesPage: {
-    title: '24 Idées de Messages pour un Calendrier de l’Avent (Entre Amis)',
+    title: '24 Idées de Messages pour le Calendrier de l’Avent',
     description: '24 idées de messages prêts à copier pour un calendrier de l’Avent en ligne entre amis : souvenirs, blagues, gratitude et vœux de décembre sous 200 caractères.',
     breadcrumbHome: 'Accueil',
     breadcrumbCurrent: '24 idées de messages',
