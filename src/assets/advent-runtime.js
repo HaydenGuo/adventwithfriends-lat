@@ -73,10 +73,10 @@
         var code = err && (err.code || err.message);
         if (code === 'login_required') {
           if (window.GF && typeof window.GF.login === 'function') window.GF.login();
-          throw new Error('Please sign in with Google to use Snowflake Credits.');
+          throw new Error('Please sign in with Google first to claim your free Winter Credits (3 ❄ starter + 1 ❄ daily check-in) and unlock this feature.');
         }
         if (code === 'not_enough_credits') {
-          throw new Error('Not enough Snowflake Credits (need ' + amount + '). Visit Credits & Pricing to claim daily check-in credits!');
+          throw new Error('Not enough Winter Credits (need ' + amount + '). Visit Credits & Pricing to claim daily check-in credits!');
         }
         throw new Error(err && err.message ? err.message : 'Could not spend credits.');
       }

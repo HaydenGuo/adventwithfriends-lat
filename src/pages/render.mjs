@@ -219,6 +219,7 @@ function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, enPath = ''
       </nav>
       ${renderLanguageSwitcher(localeCode, enPath)}
       <a href="/pricing" class="awf-credits-pill" data-gf-if-member hidden aria-label="Your credits balance">&#10052; <span data-gf-credits>0</span></a>
+      <button type="button" class="awf-credits-pill" data-gf-login data-gf-if-guest aria-label="Sign in to claim free credits">&#10052; Sign in for 3 Free Credits</button>
       <button type="button" class="awf-login-btn" data-awf-login="google" aria-haspopup="dialog">${escapeHtml(loc ? loc.nav.login : 'Log in')}</button>
     </div>
   </header>`;
@@ -604,12 +605,13 @@ function renderPricingPage() {
           <span style="color:var(--paper-ink-muted);font-size:0.9rem;margin-left:8px;">(Sign-up bonus &amp; daily check-in credits included)</span>
         </div>
         <div data-gf-if-guest>
-          <strong>Sign in with Google</strong> to get starter credits and claim your daily check-in bonus.
+          <strong style="font-size:1.05rem;">&#10052; Sign in first to claim your free Winter Credits!</strong>
+          <p style="margin:4px 0 0;color:var(--paper-ink-muted);font-size:0.92rem;">Log in with Google to receive <strong>3 starter credits</strong> plus <strong>+1 free credit</strong> every day you check in.</p>
         </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
         <button type="button" class="awf-btn awf-btn-secondary" data-gf-checkin data-gf-if-member hidden>Daily Check-in (+1 &#10052;)</button>
-        <button type="button" class="awf-btn awf-btn-primary" data-gf-login data-gf-if-guest>Sign in with Google</button>
+        <button type="button" class="awf-btn awf-btn-primary" data-gf-login data-gf-if-guest>Sign in with Google to Claim Credits</button>
       </div>
     </div>
 
