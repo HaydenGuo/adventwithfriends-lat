@@ -716,15 +716,30 @@ function renderPricingPage() {
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="paper-card" style="margin-top:24px;">
-      <h2>Pricing FAQ</h2>
-      <ul style="line-height:1.8;padding-left:20px;margin-top:12px;">
-        <li><strong>Is there any subscription?</strong> No. All credit packs are one-time purchases in USD and never auto-renew.</li>
-        <li><strong>Can I use Advent With Friends completely for free?</strong> Yes! Creating houses, choosing from all 6 themes, sharing links or codes, leaving classic notes, and opening doors daily are always free.</li>
-        <li><strong>How do I get free credits right now?</strong> Sign in with Google to receive 3 starter credits, then click <em>Daily Check-in</em> once a day for +1 free credit.</li>
-      </ul>
-    </div>
+<section class="paper-section" aria-labelledby="pricing-guide-heading">
+  <div class="container prose">
+    <h2 id="pricing-guide-heading">How Winter Credits Work</h2>
+    <p>Advent With Friends is designed so anyone can create a 24-window December calendar, choose from all 6 house themes, share a link or 10-character code, leave classic notes, and open one door a day completely free. You never need a credit card or subscription to enjoy the full core experience.</p>
+    <p>Optional <strong>Winter Credits</strong> let friends and calendar owners add extra keepsake touches—such as attaching a photo to a window, wrapping a note in glowing Gold Foil, Frosted Crystal, Northern Lights, or Deluxe Keepsake styles, upgrading an entire house to a Golden Calendar, or taking a 15-second early peek at tomorrow’s door.</p>
+
+    <h2>Earn Free Credits Before Checkout Opens</h2>
+    <p>Paid credit top-ups are currently paused while we finalize payment onboarding. In the meantime, every Google member receives <strong>3 free starter credits</strong> on sign-up and can claim <strong>+1 free credit every day</strong> via the Daily Check-in button above. Credits earned or purchased never expire.</p>
+
+    <h2>Sharing a Window That’s Already Taken</h2>
+    <p>When a popular date (like Dec 1 or Dec 24) has already been claimed by another friend, you can still add your own surprise to that same window by choosing any glowing paid window style (starting at 5 credits). Both notes—and any attached photos—are revealed together when the calendar owner opens that window.</p>
+
+    <h2>Pricing FAQ</h2>
+    <h3>Is there any subscription or recurring charge?</h3>
+    <p>No. Every credit pack ($4.99, $9.99, or $19.99 USD) is a one-time purchase. Nothing ever renews automatically.</p>
+
+    <h3>Do unused Winter Credits expire?</h3>
+    <p>No. Purchased Winter Credits never expire and can be used across any calendar you create or contribute to.</p>
+
+    <h3>Can I attach a photo to a note for free?</h3>
+    <p>Classic text notes (up to 200 characters + 12 window icons) are always free. Attaching a keepsake photo costs 5 Winter Credits, which you can unlock using free check-in credits or a one-time pack once checkout opens.</p>
   </div>
 </section>`;
 }
