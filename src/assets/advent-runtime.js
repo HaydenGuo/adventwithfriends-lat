@@ -2256,7 +2256,7 @@
           if (requirePaidStyle && st.cost === 0) return;
           var btn = el('button', {
             type: 'button',
-            className: 'awf-style-option' + (st.key === selectedStyle ? ' is-selected' : ''),
+            className: 'awf-style-option awf-style-option--' + st.key + (st.key === selectedStyle ? ' is-selected' : ''),
             onClick: function () {
               selectedStyle = st.key;
               styleBtns.forEach(function (item) {
@@ -2265,6 +2265,9 @@
               refreshSubmitLabel();
             }
           }, [
+            el('span', { className: 'awf-style-swatch awf-style-swatch--' + st.key, 'aria-hidden': 'true' }, [
+              el('span', { className: 'awf-style-swatch-pane' })
+            ]),
             el('strong', { textContent: st.name }),
             el('span', { textContent: st.cost === 0 ? 'Free' : st.cost + ' ❄', style: 'color:var(--paper-ink-muted);font-size:0.78rem;' })
           ]);
@@ -2272,8 +2275,19 @@
           stylePicker.appendChild(btn);
         });
 
-        // Paid Photo Upload
-        var photoInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', style: 'font-size:0.86rem;' });
+        // Paid Photo Upload (custom English UI, hides native browser file input)
+        var photoInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
+        var photoFileName = el('span', { textContent: 'No photo selected', style: 'font-size:0.84rem;color:var(--paper-ink-muted);' });
+        var photoTriggerBtn = el('button', {
+          type: 'button',
+          className: 'awf-btn awf-btn-secondary awf-btn-sm',
+          textContent: '📷 Choose photo',
+          onClick: function () { photoInput.click(); }
+        });
+        var photoRow = el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;' }, [
+          photoTriggerBtn,
+          photoFileName
+        ]);
         var photoPreview = el('img', { className: 'awf-note-photo', hidden: true, alt: 'Selected photo preview' });
         var photoClearBtn = el('button', {
           type: 'button',
@@ -2283,6 +2297,7 @@
           onClick: function () {
             attachedPhotoData = null;
             photoInput.value = '';
+            photoFileName.textContent = 'No photo selected';
             photoPreview.hidden = true;
             photoClearBtn.hidden = true;
             refreshSubmitLabel();
@@ -2292,9 +2307,11 @@
           var f = photoInput.files && photoInput.files[0];
           if (!f) return;
           alertBox.hidden = true;
+          photoFileName.textContent = 'Optimizing photo…';
           compressImageFile(f).then(
             function (dataUrl) {
               attachedPhotoData = dataUrl;
+              photoFileName.textContent = f.name || 'Photo attached';
               photoPreview.src = dataUrl;
               photoPreview.hidden = false;
               photoClearBtn.hidden = false;
@@ -2305,6 +2322,7 @@
               alertBox.textContent = err.message;
               alertBox.hidden = false;
               photoInput.value = '';
+              photoFileName.textContent = 'No photo selected';
             }
           );
         });
@@ -2455,6 +2473,7 @@
           el('div', null, [
             el('span', { className: 'awf-label', textContent: 'Attach a keepsake photo (+' + PHOTO_UPLOAD_COST + ' ❄, optional)' }),
             photoInput,
+            photoRow,
             photoPreview,
             photoClearBtn
           ]),
