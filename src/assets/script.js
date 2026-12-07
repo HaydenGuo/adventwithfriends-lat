@@ -767,7 +767,12 @@
         window.__awfAuthSession = session;
         var loggedIn = Boolean(session && session.logged_in);
         document.querySelectorAll('[data-awf-login]').forEach(function (trigger) {
-          trigger.textContent = loggedIn ? 'Account' : 'Log in';
+          var labelNode = trigger.querySelector('[data-awf-login-label]');
+          if (labelNode) {
+            labelNode.textContent = loggedIn ? 'Account' : 'Log in';
+          } else {
+            trigger.textContent = loggedIn ? 'Account' : 'Log in';
+          }
           if (loggedIn) trigger.setAttribute('data-awf-signed-in', '1');
           else trigger.removeAttribute('data-awf-signed-in');
         });
