@@ -173,7 +173,7 @@ export const IT_LOCALE = {
     breadcrumbCurrent: "24 frasi per il calendario dell'Avvento",
     eyebrow: '24 FRASI PRONTE DA COPIARE · 1–24 DICEMBRE',
     h1: "24 Frasi per il Calendario dell'Avvento",
-    intro1: "Cerchi 24 frasi per il calendario dell'Avvento pronte da copiare per amici, partner o famiglia? Ogni frase qui sotto resta comodamente sotto i 200 caratteri: copiala così com’è o personalizzala con un vostro ricordo.",
+    intro1: "Cerchi 24 frasi per il calendario dell'Avvento pronte da copiare per amici, partner o famiglia? Qui trovi 24 frasi gentili, ricordi e auguri di Avvento sotto i 200 caratteri: copiali così come sono o personalizzali con un vostro dettaglio.",
     intro2Prefix: 'Copia il biglietto, torna al link che ti ha mandato il tuo amico e incollalo in una finestrella libera. Se hai solo il codice, ',
     intro2LinkText: 'apri il calendario con il codice',
     intro2Suffix: '.',
@@ -219,7 +219,7 @@ export const IT_LOCALE = {
       {
         id: 'gratitude',
         title: 'Grazie di cuore',
-        description: 'Pensieri sinceri per gli amici che ci sono sempre stati, anche nei giorni complicati.',
+        description: "Frasi gentili e pensieri sinceri per completare il calendario dell'Avvento degli amici che ci sono sempre stati, anche nei giorni complicati.",
         messages: [
           'Grazie perché posso scriverti un messaggio a metà a qualsiasi ora e tu capisci sempre al volo cosa intendo.',
           'Quest’anno non è stato sempre facile, ma sapere che ci sei tu ha reso le settimane pesanti molto più leggere.',
@@ -232,7 +232,7 @@ export const IT_LOCALE = {
       {
         id: 'holiday-wishes',
         title: 'Auguri di dicembre',
-        description: 'Auguri caldi per giornate lente, luci accese e un nuovo anno sereno.',
+        description: 'Auguri di Avvento e frasi di inizio Avvento per giornate lente, luci accese dal 1° dicembre e un nuovo anno sereno.',
         messages: [
           'Ti auguro mattine lente, calzettoni caldi, luci accese in strada e zero corse dell’ultimo minuto.',
           'Che questo dicembre ti porti riposo vero, tavole piene di gente a cui vuoi bene e una Vigilia piena di risate.',
