@@ -218,9 +218,8 @@ function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, enPath = ''
         ${links}
       </nav>
       ${renderLanguageSwitcher(localeCode, enPath)}
-      <a href="/pricing" class="awf-credits-pill" data-gf-if-member hidden aria-label="Your credits balance">&#10052; <span data-gf-credits>0</span></a>
       <button type="button" class="awf-credits-cta" data-gf-login data-gf-if-guest aria-label="Sign in to claim free credits">&#10052; Sign in for 3 Free Credits</button>
-      <button type="button" class="awf-login-btn" data-awf-login="google" data-gf-if-member hidden aria-haspopup="dialog">${escapeHtml(loc ? loc.nav.login : 'Log in')}</button>
+      <button type="button" class="awf-login-btn" data-awf-login="google" data-gf-if-member hidden aria-haspopup="dialog"><span data-awf-login-label>Account</span><span class="awf-account-credits-badge">&#10052; <span data-gf-credits>0</span></span></button>
     </div>
   </header>`;
 }
