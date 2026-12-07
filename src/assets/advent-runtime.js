@@ -3,13 +3,85 @@
 
   var SHARE_ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   var SHARE_ID_LENGTH = 10;
-  var THEMES = ['brick', 'pine', 'frost'];
+  var THEMES = ['brick', 'pine', 'frost', 'aurora', 'royal', 'sugarplum'];
   var DEFAULT_THEME = 'brick';
   var MAX_DOORS = 24;
   var MAX_DOORS_PER_WRITER = 3;
   var MAX_DISPLAY_NAME = 60;
   var MAX_SENDER_NAME = 40;
   var MAX_MESSAGE_LENGTH = 200;
+
+  var DOOR_STYLES = [
+    { key: 'classic', name: 'Classic', cost: 0 },
+    { key: 'gold', name: 'Gold Foil', cost: 5 },
+    { key: 'frost', name: 'Frosted', cost: 8 },
+    { key: 'aurora', name: 'Aurora', cost: 12 },
+    { key: 'deluxe', name: 'Deluxe', cost: 15 }
+  ];
+  var PHOTO_UPLOAD_COST = 5;
+  var GOLDEN_CALENDAR_COST = 15;
+  var PEEK_TOMORROW_COST = 3;
+
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+        reject(new Error('Please choose a valid image file (JPG, PNG, or WebP).'));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Could not read the image file.')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('Unsupported image format.')); };
+        img.onload = function () {
+          var maxDim = 960;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          var out = canvas.toDataURL('image/jpeg', 0.78);
+          if (out.length > 250000) {
+            out = canvas.toDataURL('image/jpeg', 0.58);
+          }
+          if (out.length > 255000) {
+            reject(new Error('Image is still too large after compression. Please pick a smaller photo.'));
+            return;
+          }
+          resolve(out);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function spendGfCredits(key, amount, note) {
+    if (!amount || amount <= 0) return Promise.resolve({ ok: true, key: '' });
+    if (!window.GF || !window.GF.credits || typeof window.GF.credits.spend !== 'function') {
+      return Promise.reject(new Error('Credits system is loading. Please refresh or sign in first.'));
+    }
+    return window.GF.credits.spend(key, amount, note).then(
+      function (res) { return { ok: true, key: key, res: res }; },
+      function (err) {
+        var code = err && (err.code || err.message);
+        if (code === 'login_required') {
+          if (window.GF && typeof window.GF.login === 'function') window.GF.login();
+          throw new Error('Please sign in with Google to use Snowflake Credits.');
+        }
+        if (code === 'not_enough_credits') {
+          throw new Error('Not enough Snowflake Credits (need ' + amount + '). Visit Credits & Pricing to claim daily check-in credits!');
+        }
+        throw new Error(err && err.message ? err.message : 'Could not spend credits.');
+      }
+    );
+  }
 
   var THEME_META = {
     brick: {
@@ -47,6 +119,42 @@
       trim: '#E8EEF5',
       paneDark: '#18202B',
       glow: '#F6C36B'
+    },
+    aurora: {
+      key: 'aurora',
+      name: 'Aurora Night',
+      tagline: 'Midnight emerald aurora & gilded starlight trim',
+      skyTop: '#0A1624',
+      skyBottom: '#122B3A',
+      facade: '#1C3F52',
+      roof: '#0D2230',
+      trim: '#A8E6CF',
+      paneDark: '#0D1E2B',
+      glow: '#7CE8C5'
+    },
+    royal: {
+      key: 'royal',
+      name: 'Royal Palace',
+      tagline: 'Velvet sapphire masonry & antique champagne gold',
+      skyTop: '#141129',
+      skyBottom: '#231D46',
+      facade: '#342B66',
+      roof: '#1B1538',
+      trim: '#F0D58C',
+      paneDark: '#171330',
+      glow: '#FFD166'
+    },
+    sugarplum: {
+      key: 'sugarplum',
+      name: 'Sugar Plum',
+      tagline: 'Rose pearl facade & champagne lilac balconies',
+      skyTop: '#26162A',
+      skyBottom: '#3B2040',
+      facade: '#764065',
+      roof: '#381B34',
+      trim: '#F7D9E3',
+      paneDark: '#261428',
+      glow: '#FFC2D4'
     }
   };
 
@@ -1692,7 +1800,7 @@
       // 24-Window House Grid
       var houseObj = buildHouseElement({
         theme: theme,
-        title: (cal.displayName || 'Winter') + "'s Winter House",
+        title: (cal.displayName || 'Winter') + "'s Winter House" + (cal.isGolden ? ' ✨' : ''),
         litCount: litCount,
         doors: doors,
         interactive: true,
@@ -1701,15 +1809,107 @@
           handleDoorClick(door);
         }
       });
+      if (cal.isGolden && houseObj && houseObj.node) {
+        houseObj.node.classList.add('awf-house--golden');
+      }
       container.appendChild(houseObj.node);
 
       // Footer bar & Owner Manage section
-      var footerLeft = el('div', null, [
+      var footerLeft = el('div', { style: 'display:flex;align-items:center;gap:12px;flex-wrap:wrap;' }, [
         el('a', { href: '/recover?t=' + encodeURIComponent(cal.shareId), textContent: 'I made this calendar' })
       ]);
+      if (!cal.isGolden) {
+        var goldenBtn = el('button', {
+          type: 'button',
+          className: 'awf-btn awf-btn-dusk awf-btn-sm',
+          textContent: '✨ Golden Calendar (' + GOLDEN_CALENDAR_COST + ' ❄)',
+          onClick: function () {
+            var creditKey = 'golden:' + cal.shareId;
+            goldenBtn.disabled = true;
+            goldenBtn.textContent = 'Upgrading…';
+            spendGfCredits(creditKey, GOLDEN_CALENDAR_COST, 'Golden Calendar: ' + cal.shareId)
+              .then(function () {
+                return fetch('/api/calendars/' + encodeURIComponent(cal.shareId) + '/golden', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ creditKey: creditKey })
+                });
+              })
+              .then(function (res) {
+                if (!res.ok) throw new Error('Could not upgrade to Golden Calendar.');
+                loadCalendar();
+              })
+              .catch(function (err) {
+                alert(err.message || 'Upgrade failed.');
+                goldenBtn.disabled = false;
+                goldenBtn.textContent = '✨ Golden Calendar (' + GOLDEN_CALENDAR_COST + ' ❄)';
+              });
+          }
+        });
+        footerLeft.appendChild(goldenBtn);
+      }
       var footerRight = el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;' });
 
       if (role === 'owner') {
+        var editHouseBtn = el('button', {
+          type: 'button',
+          className: 'awf-btn awf-btn-dusk awf-btn-sm',
+          textContent: 'Edit house',
+          onClick: function () {
+            var nameIn = el('input', { type: 'text', className: 'awf-input', maxlength: MAX_DISPLAY_NAME, value: cal.displayName || '' });
+            var themeSel = el('select', { className: 'awf-select' }, THEMES.map(function (k) {
+              var opt = el('option', { value: k, textContent: THEME_META[k].name });
+              if (k === theme) opt.selected = true;
+              return opt;
+            }));
+            var tzSel = el('select', { className: 'awf-select' }, COMMON_TIMEZONES.map(function (z) {
+              var opt = el('option', { value: z, textContent: z });
+              if (z === cal.timezone) opt.selected = true;
+              return opt;
+            }));
+            var editErr = el('div', { className: 'awf-alert awf-alert-error', hidden: true });
+            var editForm = el('div', { className: 'awf-form-stack' }, [
+              el('div', null, [el('label', { className: 'awf-label', textContent: 'House name' }), nameIn]),
+              el('div', null, [el('label', { className: 'awf-label', textContent: 'Facade style' }), themeSel]),
+              el('div', null, [el('label', { className: 'awf-label', textContent: 'Time zone' }), tzSel]),
+              editErr
+            ]);
+            var saveBtn = el('button', {
+              type: 'button',
+              className: 'awf-btn awf-btn-paper-primary',
+              textContent: 'Save changes',
+              onClick: function () {
+                saveBtn.disabled = true;
+                editErr.hidden = true;
+                fetch('/api/calendars/' + encodeURIComponent(cal.shareId), {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    displayName: nameIn.value.trim(),
+                    theme: themeSel.value,
+                    timezone: tzSel.value
+                  })
+                })
+                  .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                  .then(function (res) {
+                    if (!res.ok) throw new Error(res.d.error || 'Could not save changes.');
+                    closeModal();
+                    loadCalendar();
+                  })
+                  .catch(function (e) {
+                    editErr.textContent = e.message;
+                    editErr.hidden = false;
+                    saveBtn.disabled = false;
+                  });
+              }
+            });
+            openModal('Edit Your Winter House', editForm, [
+              el('button', { type: 'button', className: 'awf-btn awf-btn-secondary', textContent: 'Cancel', onClick: closeModal }),
+              saveBtn
+            ]);
+          }
+        });
+        footerRight.appendChild(editHouseBtn);
         var unlockedDoors = doors.filter(function (d) { return d.status === 'unlocked' && d.message; });
         if (unlockedDoors.length > 0) {
           var exportBtn = el('button', {
@@ -1821,6 +2021,7 @@
         }
 
         if (door.state === 'locked') {
+          var lockedErr = el('div', { className: 'awf-alert awf-alert-error', hidden: true, style: 'margin-top:10px;' });
           var lockedBody = el('div', null, [
             el('p', {
               textContent: 'Window #' + door.day + ' is lit by ' + door.senderName + '.',
@@ -1829,11 +2030,74 @@
             el('p', {
               textContent: 'Opens Dec ' + door.day + ' at midnight (' + (cal.timezone || 'UTC').replace(/_/g, ' ') + ').',
               style: 'margin:0;color:var(--paper-ink-muted);'
-            })
+            }),
+            lockedErr
           ]);
-          openModal('Window #' + door.day + ' · Sealed', lockedBody, [
-            el('button', { type: 'button', className: 'awf-btn awf-btn-paper-primary', textContent: 'Back to house', onClick: closeModal })
-          ]);
+          var lockedActions = [];
+          if (role === 'owner') {
+            var peekBtn = el('button', {
+              type: 'button',
+              className: 'awf-btn awf-btn-secondary',
+              textContent: '👀 Peek for 15s (' + PEEK_TOMORROW_COST + ' ❄)',
+              onClick: function () {
+                var creditKey = 'peek:' + cal.shareId + ':d' + door.day;
+                peekBtn.disabled = true;
+                peekBtn.textContent = 'Unlocking peek…';
+                lockedErr.hidden = true;
+                spendGfCredits(creditKey, PEEK_TOMORROW_COST, 'Peek Window #' + door.day)
+                  .then(function () {
+                    return fetch('/api/calendars/' + encodeURIComponent(cal.shareId) + '/doors/' + door.day + '/peek', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ creditKey: creditKey })
+                    });
+                  })
+                  .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                  .then(function (res) {
+                    if (!res.ok) throw new Error(res.d.error || 'Could not peek this window.');
+                    closeModal();
+                    var secs = Number(res.d.peekSeconds || 15);
+                    var timerPill = el('span', { className: 'awf-peek-timer', textContent: 'Sneak peek · ' + secs + 's left' });
+                    var pCard = createLetterCard(res.d, 'Sneak peek');
+                    if (res.d.photoData) {
+                      pCard.appendChild(el('img', { src: res.d.photoData, alt: 'Peek photo', className: 'awf-note-photo' }));
+                    }
+                    var pWrap = el('div', null, [timerPill, pCard]);
+                    openModal('Window #' + door.day + ' · Sneak Peek', pWrap, [
+                      el('button', { type: 'button', className: 'awf-btn awf-btn-paper-primary', textContent: 'Close', onClick: closeModal })
+                    ]);
+                    var iv = setInterval(function () {
+                      secs--;
+                      if (secs <= 0) {
+                        clearInterval(iv);
+                        closeModal();
+                      } else {
+                        timerPill.textContent = 'Sneak peek · ' + secs + 's left';
+                      }
+                    }, 1000);
+                  })
+                  .catch(function (e) {
+                    lockedErr.textContent = e.message || 'Peek failed.';
+                    lockedErr.hidden = false;
+                    peekBtn.disabled = false;
+                    peekBtn.textContent = '👀 Peek for 15s (' + PEEK_TOMORROW_COST + ' ❄)';
+                  });
+              }
+            });
+            lockedActions.push(peekBtn);
+          } else if (canAcceptNotes) {
+            lockedActions.push(el('button', {
+              type: 'button',
+              className: 'awf-btn awf-btn-secondary',
+              textContent: '✨ Share this window (paid style)',
+              onClick: function () {
+                closeModal();
+                openLightWindowModal(door.day, { requirePaidStyle: true });
+              }
+            }));
+          }
+          lockedActions.push(el('button', { type: 'button', className: 'awf-btn awf-btn-paper-primary', textContent: 'Back to house', onClick: closeModal }));
+          openModal('Window #' + door.day + ' · Sealed', lockedBody, lockedActions);
           return;
         }
 
@@ -1865,8 +2129,24 @@
 
       function openStationeryModal(door, isWriterMine) {
         var card = createLetterCard(door, isWriterMine ? 'Your note' : 'A note for you');
+        if (door.photoData) {
+          card.appendChild(el('img', {
+            src: door.photoData,
+            alt: 'Attached memory photo for Window #' + door.day,
+            className: 'awf-note-photo'
+          }));
+        }
 
         var bodyWrap = el('div', { style: 'display:flex;flex-direction:column;gap:12px;' }, [card]);
+        if (Array.isArray(door.sharedNotes) && door.sharedNotes.length > 0) {
+          door.sharedNotes.forEach(function (sn) {
+            var sc = createLetterCard(sn, 'Shared note (' + (sn.doorStyle || 'gold') + ')');
+            if (sn.photoData) {
+              sc.appendChild(el('img', { src: sn.photoData, alt: 'Shared memory photo', className: 'awf-note-photo' }));
+            }
+            bodyWrap.appendChild(sc);
+          });
+        }
         if (isWriterMine) {
           bodyWrap.appendChild(el('p', {
             textContent: 'Opens for ' + (cal.displayName || 'the recipient') + ' on Dec ' + door.day + '.',
@@ -1934,8 +2214,11 @@
         decorateLetterModal(openModal('Window #' + door.day, bodyWrap, [deleteBtn, confirmBox, doneBtn]));
       }
 
-      function openLightWindowModal(initialDay) {
+      function openLightWindowModal(initialDay, modalOpts) {
         var selectedDay = Number(initialDay);
+        var requirePaidStyle = Boolean(modalOpts && modalOpts.requirePaidStyle);
+        var selectedStyle = requirePaidStyle ? 'gold' : 'classic';
+        var attachedPhotoData = null;
 
         var fromInput = el('input', {
           id: 'awf-door-from',
@@ -1945,6 +2228,93 @@
           required: true,
           placeholder: 'Your name'
         });
+
+        var anonCheckbox = el('input', { type: 'checkbox', id: 'awf-door-anon' });
+        var anonRow = el('label', { className: 'awf-check-row', for: 'awf-door-anon' }, [
+          anonCheckbox,
+          el('span', { textContent: 'Hide my name (appear as Anonymous)' })
+        ]);
+        anonCheckbox.addEventListener('change', function () {
+          fromInput.disabled = anonCheckbox.checked;
+          if (anonCheckbox.checked) fromInput.placeholder = 'Anonymous';
+          else fromInput.placeholder = 'Your name';
+        });
+
+        // Paid Door Style Picker
+        var stylePicker = el('div', { className: 'awf-style-picker' });
+        var styleBtns = [];
+        function getSelectedCost() {
+          var st = DOOR_STYLES.find(function (s) { return s.key === selectedStyle; });
+          return (st ? st.cost : 0) + (attachedPhotoData ? PHOTO_UPLOAD_COST : 0);
+        }
+        function refreshSubmitLabel() {
+          var cost = getSelectedCost();
+          var base = requirePaidStyle ? 'Share Window #' + selectedDay : 'Light Window #' + selectedDay;
+          submitDoorBtn.textContent = cost > 0 ? base + ' (' + cost + ' ❄)' : base;
+        }
+        DOOR_STYLES.forEach(function (st) {
+          if (requirePaidStyle && st.cost === 0) return;
+          var btn = el('button', {
+            type: 'button',
+            className: 'awf-style-option' + (st.key === selectedStyle ? ' is-selected' : ''),
+            onClick: function () {
+              selectedStyle = st.key;
+              styleBtns.forEach(function (item) {
+                item.btn.classList.toggle('is-selected', item.key === selectedStyle);
+              });
+              refreshSubmitLabel();
+            }
+          }, [
+            el('strong', { textContent: st.name }),
+            el('span', { textContent: st.cost === 0 ? 'Free' : st.cost + ' ❄', style: 'color:var(--paper-ink-muted);font-size:0.78rem;' })
+          ]);
+          styleBtns.push({ key: st.key, btn: btn });
+          stylePicker.appendChild(btn);
+        });
+
+        // Paid Photo Upload
+        var photoInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', style: 'font-size:0.86rem;' });
+        var photoPreview = el('img', { className: 'awf-note-photo', hidden: true, alt: 'Selected photo preview' });
+        var photoClearBtn = el('button', {
+          type: 'button',
+          className: 'awf-btn awf-btn-ghost awf-btn-sm',
+          textContent: 'Remove photo',
+          hidden: true,
+          onClick: function () {
+            attachedPhotoData = null;
+            photoInput.value = '';
+            photoPreview.hidden = true;
+            photoClearBtn.hidden = true;
+            refreshSubmitLabel();
+          }
+        });
+        photoInput.addEventListener('change', function () {
+          var f = photoInput.files && photoInput.files[0];
+          if (!f) return;
+          alertBox.hidden = true;
+          compressImageFile(f).then(
+            function (dataUrl) {
+              attachedPhotoData = dataUrl;
+              photoPreview.src = dataUrl;
+              photoPreview.hidden = false;
+              photoClearBtn.hidden = false;
+              refreshSubmitLabel();
+            },
+            function (err) {
+              alertBox.className = 'awf-alert awf-alert-error';
+              alertBox.textContent = err.message;
+              alertBox.hidden = false;
+              photoInput.value = '';
+            }
+          );
+        });
+
+        // Viral "Also create my own winter house" checkbox
+        var viralCheckbox = el('input', { type: 'checkbox', id: 'awf-door-viral' });
+        var viralRow = el('label', { className: 'awf-check-row', for: 'awf-door-viral' }, [
+          viralCheckbox,
+          el('span', { textContent: 'Also create my own free winter house right after sending' })
+        ]);
 
         var msgInput = el('textarea', {
           id: 'awf-door-msg',
@@ -2075,7 +2445,18 @@
           ]),
           el('div', null, [
             el('label', { className: 'awf-label', for: 'awf-door-from', textContent: 'From' }),
-            fromInput
+            fromInput,
+            el('div', { style: 'margin-top:6px;' }, [anonRow])
+          ]),
+          el('div', null, [
+            el('span', { className: 'awf-label', textContent: requirePaidStyle ? 'Choose a paid style to share this window' : 'Window style (optional upgrade)' }),
+            stylePicker
+          ]),
+          el('div', null, [
+            el('span', { className: 'awf-label', textContent: 'Attach a keepsake photo (+' + PHOTO_UPLOAD_COST + ' ❄, optional)' }),
+            photoInput,
+            photoPreview,
+            photoClearBtn
           ]),
           el('div', null, [
             el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;' }, [
@@ -2089,6 +2470,7 @@
             ])
           ]),
           ideasDrawer,
+          el('div', { style: 'padding-top:4px;border-top:1px solid var(--paper-border);' }, [viralRow]),
           alertBox,
           pillsWrap
         ]);
@@ -2119,11 +2501,12 @@
 
         function submitDoorNote() {
           alertBox.hidden = true;
-          var senderName = fromInput.value.trim();
+          var isAnonymous = Boolean(anonCheckbox.checked);
+          var senderName = isAnonymous ? 'Anonymous' : fromInput.value.trim();
           var message = msgInput.value.trim();
 
-          if (!senderName) {
-            alertBox.textContent = 'Please add your name in the From field.';
+          if (!isAnonymous && !senderName) {
+            alertBox.textContent = 'Please add your name in the From field (or tick Hide my name).';
             alertBox.hidden = false;
             fromInput.focus();
             return;
@@ -2135,14 +2518,31 @@
             return;
           }
 
-          submitDoorBtn.disabled = true;
-          submitDoorBtn.textContent = 'Lighting window…';
+          var totalCost = getSelectedCost();
+          var creditKey = totalCost > 0
+            ? 'door:' + cal.shareId + ':d' + selectedDay + ':' + Date.now().toString(36)
+            : '';
 
-          fetch('/api/calendars/' + encodeURIComponent(cal.shareId) + '/doors/' + selectedDay, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ senderName: senderName, message: message, silhouetteIndex: selectedIcon })
-          })
+          submitDoorBtn.disabled = true;
+          submitDoorBtn.textContent = totalCost > 0 ? 'Spending credits…' : 'Lighting window…';
+
+          spendGfCredits(creditKey, totalCost, 'Window #' + selectedDay + ' (' + selectedStyle + (attachedPhotoData ? '+photo' : '') + ')')
+            .then(function () {
+              submitDoorBtn.textContent = 'Lighting window…';
+              return fetch('/api/calendars/' + encodeURIComponent(cal.shareId) + '/doors/' + selectedDay, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  senderName: senderName,
+                  isAnonymous: isAnonymous,
+                  message: message,
+                  silhouetteIndex: selectedIcon,
+                  doorStyle: selectedStyle,
+                  photoData: attachedPhotoData,
+                  creditKey: creditKey
+                })
+              });
+            })
             .then(function (res) {
               return res.json().catch(function () { return {}; }).then(function (data) {
                 return { status: res.status, ok: res.ok, data: data };
@@ -2156,8 +2556,8 @@
 
                 alertBox.className = 'awf-alert awf-alert-warn';
                 alertBox.textContent = emptyDays.length
-                  ? 'Window #' + selectedDay + ' was just lit by someone else! Pick another dark window below:'
-                  : 'Window #' + selectedDay + ' was just lit, and all 24 windows are now full!';
+                  ? 'Window #' + selectedDay + ' was just lit! Pick another dark window below, or choose a paid style above to share this window:'
+                  : 'Window #' + selectedDay + ' is already lit—choose a paid style above to share it!';
                 alertBox.hidden = false;
 
                 pillsWrap.innerHTML = '';
@@ -2182,7 +2582,7 @@
                   });
                 }
                 submitDoorBtn.disabled = false;
-                submitDoorBtn.textContent = 'Light Window #' + selectedDay;
+                refreshSubmitLabel();
                 return;
               }
 
@@ -2192,7 +2592,37 @@
 
               trackEvent('door_filled', { day: selectedDay, theme: theme, used_idea_drawer: usedIdeaDrawer });
               relayBannerState = { day: selectedDay };
+              var wantsViral = Boolean(viralCheckbox.checked);
               closeModal();
+
+              if (wantsViral) {
+                var myName = isAnonymous ? 'My' : senderName;
+                fetch('/api/calendars', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    displayName: myName.slice(0, MAX_DISPLAY_NAME),
+                    theme: theme,
+                    timezone: cal.timezone || 'UTC'
+                  })
+                })
+                  .then(function (r) { return r.json(); })
+                  .then(function (created) {
+                    if (created && created.shareId) {
+                      try {
+                        if (created.recoveryCode) {
+                          sessionStorage.setItem('awf_new_recovery_' + created.shareId, created.recoveryCode);
+                        }
+                      } catch (_) {}
+                      window.location.href = '/calendar?t=' + encodeURIComponent(created.shareId);
+                    } else {
+                      loadCalendar();
+                    }
+                  })
+                  .catch(function () { loadCalendar(); });
+                return;
+              }
+
               loadCalendar();
 
               var successBody = el('div', { style: 'display:flex;flex-direction:column;gap:12px;' }, [

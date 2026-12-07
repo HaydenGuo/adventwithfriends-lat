@@ -1,11 +1,15 @@
 import {
   ALLOWED_EVENTS,
   CALENDAR_STATUS,
+  CREDIT_COSTS,
   DEFAULT_THEME,
+  DOOR_STYLES,
+  DOOR_STYLE_KEYS,
   MAX_DISPLAY_NAME,
   MAX_DOORS,
   MAX_DOORS_PER_WRITER,
   MAX_MESSAGE_LENGTH,
+  MAX_PHOTO_DATA_BYTES,
   MAX_SENDER_NAME,
   THEMES,
   formatShareCode,
@@ -21,6 +25,7 @@ import {
   resolveMember,
   serializeCookie,
   sha256Hex,
+  verifyCreditUnlock,
   verifyHashed,
 } from './auth.mjs';
 import {
@@ -115,6 +120,25 @@ async function hasValidOwnerSession(db, calendarId, ownerToken, nowIso) {
 
 function formatLocalDate(parts) {
   return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+}
+
+const PROFANITY_RE = /\b(fuck(?:ing|ed|er|s)?|shit(?:ty|s)?|bitch(?:es)?|asshole|bastard|cunt|dickhead|motherfucker)\b/gi;
+
+function maskProfanity(text) {
+  return String(text || '').replace(PROFANITY_RE, (word) => {
+    if (word.length <= 2) return '*'.repeat(word.length);
+    return word[0] + '*'.repeat(word.length - 2) + word[word.length - 1];
+  });
+}
+
+function validatePhotoData(raw) {
+  if (raw === undefined || raw === null || raw === '') return { ok: true, value: null };
+  if (typeof raw !== 'string') return { ok: false, error: 'INVALID_PHOTO' };
+  if (raw.length > MAX_PHOTO_DATA_BYTES) return { ok: false, error: 'PHOTO_TOO_LARGE' };
+  if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw)) {
+    return { ok: false, error: 'INVALID_PHOTO' };
+  }
+  return { ok: true, value: raw };
 }
 
 export async function handleApiRequest(request, env, options = {}) {
@@ -660,6 +684,144 @@ export async function handleApiRequest(request, env, options = {}) {
     return jsonResponse({ ok: true }, 202);
   }
 
+  // POST /api/calendars/:shareId/golden
+  const goldenMatch = pathname.match(/^\/api\/calendars\/([^/]+)\/golden$/);
+  if (goldenMatch && method === 'POST') {
+    const shareId = normalizeShareCode(safeDecodeParam(goldenMatch[1]));
+    if (!isValidShareCode(shareId)) {
+      return jsonResponse({ error: 'INVALID_CODE_FORMAT' }, 400);
+    }
+    const body = await readJsonBody(request);
+    if (!body) return jsonResponse({ error: 'INVALID_JSON' }, 400);
+
+    const calendar = await db
+      .prepare('SELECT id, share_id, status, is_golden FROM calendars WHERE share_id = ?')
+      .bind(shareId)
+      .first();
+    if (!calendar) return jsonResponse({ error: 'NOT_FOUND' }, 404);
+    if (calendar.status === CALENDAR_STATUS.DELETED) {
+      return jsonResponse({ error: 'CALENDAR_DELETED' }, 410);
+    }
+    if (Number(calendar.is_golden) === 1) {
+      return jsonResponse({ ok: true, isGolden: true, already: true }, 200);
+    }
+
+    const creditKey = typeof body.creditKey === 'string' ? body.creditKey.trim() : '';
+    const verified = await verifyCreditUnlock(
+      request,
+      env,
+      creditKey,
+      CREDIT_COSTS.GOLDEN_CALENDAR,
+      options,
+    );
+    if (!verified) {
+      return jsonResponse(
+        { error: 'CREDITS_REQUIRED', requiredCredits: CREDIT_COSTS.GOLDEN_CALENDAR },
+        402,
+      );
+    }
+
+    const giftedBy =
+      typeof body.giftedBy === 'string' && body.giftedBy.trim()
+        ? maskProfanity(body.giftedBy.trim().slice(0, MAX_SENDER_NAME))
+        : null;
+
+    await db
+      .prepare('UPDATE calendars SET is_golden = 1, golden_gifted_by = ?, updated_at = ? WHERE id = ?')
+      .bind(giftedBy, nowIso, calendar.id)
+      .run();
+
+    return jsonResponse({ ok: true, isGolden: true, goldenGiftedBy: giftedBy }, 200);
+  }
+
+  // POST /api/calendars/:shareId/doors/:day/peek
+  const peekMatch = pathname.match(/^\/api\/calendars\/([^/]+)\/doors\/([^/]+)\/peek$/);
+  if (peekMatch && method === 'POST') {
+    const shareId = normalizeShareCode(safeDecodeParam(peekMatch[1]));
+    const dayStr = safeDecodeParam(peekMatch[2]);
+    if (!isValidShareCode(shareId)) return jsonResponse({ error: 'INVALID_CODE_FORMAT' }, 400);
+    const day = /^\d+$/.test(dayStr) ? Number(dayStr) : NaN;
+    if (!Number.isInteger(day) || day < 1 || day > MAX_DOORS) {
+      return jsonResponse({ error: 'INVALID_DAY' }, 400);
+    }
+    const body = await readJsonBody(request);
+    if (!body) return jsonResponse({ error: 'INVALID_JSON' }, 400);
+
+    const calendar = await db
+      .prepare('SELECT id, year, timezone, status, owner_member_id FROM calendars WHERE share_id = ?')
+      .bind(shareId)
+      .first();
+    if (!calendar) return jsonResponse({ error: 'NOT_FOUND' }, 404);
+    if (calendar.status === CALENDAR_STATUS.DELETED) {
+      return jsonResponse({ error: 'CALENDAR_DELETED' }, 410);
+    }
+
+    const cookies = parseCookies(request);
+    const ownerToken = cookies[OWNER_COOKIE_NAME];
+    const member = await getMember();
+    const isOwner =
+      (await hasValidOwnerSession(db, calendar.id, ownerToken, nowIso)) ||
+      Boolean(member && calendar.owner_member_id && calendar.owner_member_id === member.id);
+    if (!isOwner) {
+      return jsonResponse({ error: 'OWNER_SESSION_REQUIRED' }, 401);
+    }
+
+    const note = await db
+      .prepare(
+        `SELECT sender_name, is_anonymous, message, door_style, photo_data, silhouette_index, created_at
+         FROM door_notes WHERE calendar_id = ? AND day = ?`,
+      )
+      .bind(calendar.id, day)
+      .first();
+    if (!note) return jsonResponse({ error: 'NOT_FOUND' }, 404);
+
+    const creditKey = typeof body.creditKey === 'string' ? body.creditKey.trim() : '';
+    const verified = await verifyCreditUnlock(
+      request,
+      env,
+      creditKey,
+      CREDIT_COSTS.PEEK_TOMORROW,
+      options,
+    );
+    if (!verified) {
+      return jsonResponse(
+        { error: 'CREDITS_REQUIRED', requiredCredits: CREDIT_COSTS.PEEK_TOMORROW },
+        402,
+      );
+    }
+
+    const { results: sharedRows } = await db
+      .prepare(
+        `SELECT sender_name, is_anonymous, message, door_style, photo_data, silhouette_index, created_at
+         FROM door_shared_notes WHERE calendar_id = ? AND day = ? ORDER BY created_at ASC`,
+      )
+      .bind(calendar.id, day)
+      .all();
+
+    return jsonResponse(
+      {
+        ok: true,
+        day,
+        peekSeconds: 15,
+        senderName: Number(note.is_anonymous) ? 'Anonymous' : note.sender_name,
+        message: note.message,
+        doorStyle: note.door_style || 'classic',
+        photoData: note.photo_data || null,
+        silhouetteIndex: Number(note.silhouette_index),
+        createdAt: note.created_at,
+        sharedNotes: sharedRows.map((row) => ({
+          senderName: Number(row.is_anonymous) ? 'Anonymous' : row.sender_name,
+          message: row.message,
+          doorStyle: row.door_style || 'gold',
+          photoData: row.photo_data || null,
+          silhouetteIndex: Number(row.silhouette_index),
+          createdAt: row.created_at,
+        })),
+      },
+      200,
+    );
+  }
+
   // /api/calendars/:shareId/doors/:day
   const doorMatch = pathname.match(/^\/api\/calendars\/([^/]+)\/doors\/([^/]+)$/);
   if (doorMatch) {
@@ -686,14 +848,46 @@ export async function handleApiRequest(request, env, options = {}) {
         return jsonResponse({ error: 'INVALID_JSON' }, 400);
       }
 
-      const senderName = typeof body.senderName === 'string' ? body.senderName.trim() : '';
-      if (senderName.length < 1 || senderName.length > MAX_SENDER_NAME) {
+      const isAnonymous = Boolean(body.isAnonymous);
+      const rawSenderName = typeof body.senderName === 'string' ? body.senderName.trim() : '';
+      const senderName = isAnonymous
+        ? 'Anonymous'
+        : maskProfanity(rawSenderName);
+      if (!isAnonymous && (rawSenderName.length < 1 || rawSenderName.length > MAX_SENDER_NAME)) {
         return jsonResponse({ error: 'INVALID_SENDER_NAME' }, 400);
       }
 
-      const message = typeof body.message === 'string' ? body.message.trim() : '';
-      if (message.length < 1 || message.length > MAX_MESSAGE_LENGTH) {
+      const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
+      if (rawMessage.length < 1 || rawMessage.length > MAX_MESSAGE_LENGTH) {
         return jsonResponse({ error: 'INVALID_MESSAGE' }, 400);
+      }
+      const message = maskProfanity(rawMessage);
+
+      const doorStyle =
+        typeof body.doorStyle === 'string' && DOOR_STYLE_KEYS.includes(body.doorStyle)
+          ? body.doorStyle
+          : 'classic';
+      const photoCheck = validatePhotoData(body.photoData);
+      if (!photoCheck.ok) {
+        return jsonResponse({ error: photoCheck.error }, 400);
+      }
+      const photoData = photoCheck.value;
+      const styleCost = DOOR_STYLES[doorStyle]?.cost || 0;
+      const photoCost = photoData ? CREDIT_COSTS.PHOTO_UPLOAD : 0;
+      const requiredCredits = styleCost + photoCost;
+      const creditKey = typeof body.creditKey === 'string' ? body.creditKey.trim() : '';
+
+      if (requiredCredits > 0) {
+        const verified = await verifyCreditUnlock(
+          request,
+          env,
+          creditKey,
+          requiredCredits,
+          options,
+        );
+        if (!verified) {
+          return jsonResponse({ error: 'CREDITS_REQUIRED', requiredCredits }, 402);
+        }
       }
 
       const calendar = await db
@@ -748,38 +942,73 @@ export async function handleApiRequest(request, env, options = {}) {
           ? rawIcon
           : cryptoRandomInt(0, 12);
 
+      let shared = false;
       try {
         await db
           .prepare(
             `INSERT INTO door_notes (
-               id, calendar_id, day, sender_name, message,
-               writer_token_hash, writer_member_id, silhouette_index, created_at
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               id, calendar_id, day, sender_name, is_anonymous, message,
+               door_style, photo_data, writer_token_hash, writer_member_id,
+               silhouette_index, credit_unlock_key, created_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(
             uuid(),
             calendar.id,
             day,
             senderName,
+            isAnonymous ? 1 : 0,
             message,
+            doorStyle,
+            photoData,
             writerTokenHash,
             member ? member.id : null,
             silhouetteIndex,
+            creditKey || null,
             nowIso,
           )
           .run();
       } catch (err) {
         if (!isUniqueConstraintError(err)) throw err;
-        const { results: takenRows } = await db
-          .prepare('SELECT day FROM door_notes WHERE calendar_id = ?')
-          .bind(calendar.id)
-          .all();
-        const takenSet = new Set(takenRows.map((row) => Number(row.day)));
-        const emptyDays = [];
-        for (let d = 1; d <= MAX_DOORS; d++) {
-          if (!takenSet.has(d)) emptyDays.push(d);
+        // Paid door style allows sharing an already-taken door
+        if (doorStyle !== 'classic' && styleCost > 0) {
+          await db
+            .prepare(
+              `INSERT INTO door_shared_notes (
+                 id, calendar_id, day, sender_name, is_anonymous, message,
+                 door_style, photo_data, writer_token_hash, writer_member_id,
+                 silhouette_index, credit_unlock_key, created_at
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            )
+            .bind(
+              uuid(),
+              calendar.id,
+              day,
+              senderName,
+              isAnonymous ? 1 : 0,
+              message,
+              doorStyle,
+              photoData,
+              writerTokenHash,
+              member ? member.id : null,
+              silhouetteIndex,
+              creditKey || null,
+              nowIso,
+            )
+            .run();
+          shared = true;
+        } else {
+          const { results: takenRows } = await db
+            .prepare('SELECT day FROM door_notes WHERE calendar_id = ?')
+            .bind(calendar.id)
+            .all();
+          const takenSet = new Set(takenRows.map((row) => Number(row.day)));
+          const emptyDays = [];
+          for (let d = 1; d <= MAX_DOORS; d++) {
+            if (!takenSet.has(d)) emptyDays.push(d);
+          }
+          return jsonResponse({ error: 'DOOR_TAKEN', emptyDays, canSharePaid: true }, 409);
         }
-        return jsonResponse({ error: 'DOOR_TAKEN', emptyDays }, 409);
       }
 
       const writerCookie = serializeCookie(WRITER_COOKIE_NAME, writerToken, {
@@ -794,6 +1023,9 @@ export async function handleApiRequest(request, env, options = {}) {
         {
           ok: true,
           day,
+          shared,
+          doorStyle,
+          hasPhoto: Boolean(photoData),
           status: 'mine',
           unlockedForOwner: isDoorUnlocked(calendar.year, day, calendar.timezone, now),
         },
@@ -813,14 +1045,46 @@ export async function handleApiRequest(request, env, options = {}) {
         return jsonResponse({ error: 'INVALID_JSON' }, 400);
       }
 
-      const senderName = typeof body.senderName === 'string' ? body.senderName.trim() : '';
-      if (senderName.length < 1 || senderName.length > MAX_SENDER_NAME) {
+      const isAnonymous = Boolean(body.isAnonymous);
+      const rawSenderName = typeof body.senderName === 'string' ? body.senderName.trim() : '';
+      const senderName = isAnonymous
+        ? 'Anonymous'
+        : maskProfanity(rawSenderName);
+      if (!isAnonymous && (rawSenderName.length < 1 || rawSenderName.length > MAX_SENDER_NAME)) {
         return jsonResponse({ error: 'INVALID_SENDER_NAME' }, 400);
       }
 
-      const message = typeof body.message === 'string' ? body.message.trim() : '';
-      if (message.length < 1 || message.length > MAX_MESSAGE_LENGTH) {
+      const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
+      if (rawMessage.length < 1 || rawMessage.length > MAX_MESSAGE_LENGTH) {
         return jsonResponse({ error: 'INVALID_MESSAGE' }, 400);
+      }
+      const message = maskProfanity(rawMessage);
+
+      const doorStyle =
+        typeof body.doorStyle === 'string' && DOOR_STYLE_KEYS.includes(body.doorStyle)
+          ? body.doorStyle
+          : 'classic';
+      const photoCheck = validatePhotoData(body.photoData);
+      if (!photoCheck.ok) {
+        return jsonResponse({ error: photoCheck.error }, 400);
+      }
+      const photoData = photoCheck.value;
+      const styleCost = DOOR_STYLES[doorStyle]?.cost || 0;
+      const photoCost = photoData ? CREDIT_COSTS.PHOTO_UPLOAD : 0;
+      const requiredCredits = styleCost + photoCost;
+      const creditKey = typeof body.creditKey === 'string' ? body.creditKey.trim() : '';
+
+      if (requiredCredits > 0) {
+        const verified = await verifyCreditUnlock(
+          request,
+          env,
+          creditKey,
+          requiredCredits,
+          options,
+        );
+        if (!verified) {
+          return jsonResponse({ error: 'CREDITS_REQUIRED', requiredCredits }, 402);
+        }
       }
 
       const calendar = await db
@@ -954,7 +1218,9 @@ export async function handleApiRequest(request, env, options = {}) {
 
       const calendar = await db
         .prepare(
-          'SELECT id, share_id, display_name, year, timezone, theme, status, owner_member_id FROM calendars WHERE share_id = ?',
+          `SELECT id, share_id, display_name, year, timezone, theme, status,
+                  owner_member_id, is_golden, golden_gifted_by
+           FROM calendars WHERE share_id = ?`,
         )
         .bind(shareId)
         .first();
@@ -982,13 +1248,32 @@ export async function handleApiRequest(request, env, options = {}) {
 
       const { results: noteRows } = await db
         .prepare(
-          `SELECT day, sender_name, message, writer_token_hash, writer_member_id, silhouette_index, created_at
+          `SELECT day, sender_name, is_anonymous, message, door_style, photo_data,
+                  writer_token_hash, writer_member_id, silhouette_index, created_at
            FROM door_notes
            WHERE calendar_id = ?
            ORDER BY day ASC`,
         )
         .bind(calendar.id)
         .all();
+
+      const { results: sharedRows } = await db
+        .prepare(
+          `SELECT day, sender_name, is_anonymous, message, door_style, photo_data,
+                  writer_token_hash, writer_member_id, silhouette_index, created_at
+           FROM door_shared_notes
+           WHERE calendar_id = ?
+           ORDER BY created_at ASC`,
+        )
+        .bind(calendar.id)
+        .all();
+
+      const sharedByDay = new Map();
+      for (const row of sharedRows) {
+        const d = Number(row.day);
+        if (!sharedByDay.has(d)) sharedByDay.set(d, []);
+        sharedByDay.get(d).push(row);
+      }
 
       const notesByDay = new Map();
       for (const row of noteRows) {
@@ -1021,35 +1306,60 @@ export async function handleApiRequest(request, env, options = {}) {
         }
 
         const opensOn = `${calendar.year}-12-${String(day).padStart(2, '0')}`;
+        const displaySender = Number(note.is_anonymous) ? 'Anonymous' : note.sender_name;
+        const doorStyle = note.door_style || 'classic';
+        const hasPhoto = Boolean(note.photo_data);
+        const dayShared = sharedByDay.get(day) || [];
 
         if (role === 'owner' && unlocked) {
           doors.push({
             day,
             status: 'unlocked',
-            senderName: note.sender_name,
+            senderName: displaySender,
+            isAnonymous: Boolean(note.is_anonymous),
             message: note.message,
+            doorStyle,
+            hasPhoto,
+            photoData: note.photo_data || null,
             silhouetteIndex: Number(note.silhouette_index),
             createdAt: note.created_at,
             isMineWriter,
+            sharedNotes: dayShared.map((s) => ({
+              senderName: Number(s.is_anonymous) ? 'Anonymous' : s.sender_name,
+              message: s.message,
+              doorStyle: s.door_style || 'gold',
+              hasPhoto: Boolean(s.photo_data),
+              photoData: s.photo_data || null,
+              silhouetteIndex: Number(s.silhouette_index),
+              createdAt: s.created_at,
+            })),
           });
         } else if (isMineWriter) {
           doors.push({
             day,
             status: 'mine',
-            senderName: note.sender_name,
+            senderName: displaySender,
+            isAnonymous: Boolean(note.is_anonymous),
             message: note.message,
+            doorStyle,
+            hasPhoto,
+            photoData: note.photo_data || null,
             silhouetteIndex: Number(note.silhouette_index),
             createdAt: note.created_at,
             isMineWriter: true,
             opensOn,
+            sharedCount: dayShared.length,
           });
         } else {
           doors.push({
             day,
             status: 'locked',
-            senderName: note.sender_name,
+            senderName: displaySender,
+            doorStyle,
+            hasPhoto,
             silhouetteIndex: Number(note.silhouette_index),
             opensOn,
+            sharedCount: dayShared.length,
           });
         }
       }
@@ -1064,6 +1374,8 @@ export async function handleApiRequest(request, env, options = {}) {
           year: Number(calendar.year),
           timezone: calendar.timezone,
           theme: calendar.theme,
+          isGolden: Boolean(calendar.is_golden),
+          goldenGiftedBy: calendar.golden_gifted_by || null,
           status: calendar.status,
           role,
           hadOwnerCookie,
@@ -1076,6 +1388,70 @@ export async function handleApiRequest(request, env, options = {}) {
           localDate,
           doors,
         },
+        200,
+      );
+    }
+
+    if (method === 'PATCH') {
+      if (!isValidShareCode(shareId)) {
+        return jsonResponse({ error: 'INVALID_CODE_FORMAT' }, 400);
+      }
+      const body = await readJsonBody(request);
+      if (!body) return jsonResponse({ error: 'INVALID_JSON' }, 400);
+
+      const calendar = await db
+        .prepare('SELECT id, display_name, theme, timezone, status, owner_member_id FROM calendars WHERE share_id = ?')
+        .bind(shareId)
+        .first();
+      if (!calendar) return jsonResponse({ error: 'NOT_FOUND' }, 404);
+      if (calendar.status === CALENDAR_STATUS.DELETED) {
+        return jsonResponse({ error: 'CALENDAR_DELETED' }, 410);
+      }
+
+      const cookies = parseCookies(request);
+      const ownerToken = cookies[OWNER_COOKIE_NAME];
+      const member = await getMember();
+      const isOwner =
+        (await hasValidOwnerSession(db, calendar.id, ownerToken, nowIso)) ||
+        Boolean(member && calendar.owner_member_id && calendar.owner_member_id === member.id);
+      if (!isOwner) {
+        return jsonResponse({ error: 'OWNER_SESSION_REQUIRED' }, 401);
+      }
+
+      let nextName = calendar.display_name;
+      if (body.displayName !== undefined) {
+        const trimmed = typeof body.displayName === 'string' ? body.displayName.trim() : '';
+        if (trimmed.length < 1 || trimmed.length > MAX_DISPLAY_NAME) {
+          return jsonResponse({ error: 'INVALID_DISPLAY_NAME' }, 400);
+        }
+        nextName = trimmed;
+      }
+
+      let nextTheme = calendar.theme;
+      if (body.theme !== undefined) {
+        const candidate = String(body.theme);
+        if (!THEMES.includes(candidate)) {
+          return jsonResponse({ error: 'INVALID_THEME' }, 400);
+        }
+        nextTheme = candidate;
+      }
+
+      let nextTimezone = calendar.timezone;
+      if (body.timezone !== undefined) {
+        const tz = typeof body.timezone === 'string' ? body.timezone.trim() : '';
+        if (!isValidTimeZone(tz)) {
+          return jsonResponse({ error: 'INVALID_TIMEZONE' }, 400);
+        }
+        nextTimezone = tz;
+      }
+
+      await db
+        .prepare('UPDATE calendars SET display_name = ?, theme = ?, timezone = ?, updated_at = ? WHERE id = ?')
+        .bind(nextName, nextTheme, nextTimezone, nowIso, calendar.id)
+        .run();
+
+      return jsonResponse(
+        { ok: true, displayName: nextName, theme: nextTheme, timezone: nextTimezone },
         200,
       );
     }
@@ -1107,14 +1483,13 @@ export async function handleApiRequest(request, env, options = {}) {
         return jsonResponse({ error: 'OWNER_SESSION_REQUIRED' }, 401);
       }
 
-      await db.batch([
-        db
-          .prepare('UPDATE calendars SET status = ? WHERE id = ?')
-          .bind(CALENDAR_STATUS.DELETED, calendar.id),
-        db.prepare('DELETE FROM door_notes WHERE calendar_id = ?').bind(calendar.id),
-      ]);
+      // Soft delete (30-day recycle bin retention)
+      await db
+        .prepare('UPDATE calendars SET status = ?, deleted_at = ?, updated_at = ? WHERE id = ?')
+        .bind(CALENDAR_STATUS.DELETED, nowIso, nowIso, calendar.id)
+        .run();
 
-      return jsonResponse({ ok: true }, 200);
+      return jsonResponse({ ok: true, recycleBinDays: 30 }, 200);
     }
   }
 

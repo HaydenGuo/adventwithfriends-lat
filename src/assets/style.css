@@ -65,6 +65,169 @@
   --awf-trim: #E8EEF5;
 }
 
+[data-theme="aurora"] {
+  --awf-sky-top: #0A1624;
+  --awf-sky-bottom: #122B3A;
+  --awf-facade: #1C3F52;
+  --awf-trim: #A8E6CF;
+  --awf-amber: #7CE8C5;
+}
+
+[data-theme="royal"] {
+  --awf-sky-top: #141129;
+  --awf-sky-bottom: #231D46;
+  --awf-facade: #342B66;
+  --awf-trim: #F0D58C;
+  --awf-amber: #FFD166;
+}
+
+[data-theme="sugarplum"] {
+  --awf-sky-top: #26162A;
+  --awf-sky-bottom: #3B2040;
+  --awf-facade: #764065;
+  --awf-trim: #F7D9E3;
+  --awf-amber: #FFC2D4;
+}
+
+/* Golden Calendar upgrade */
+.awf-house--golden .awf-house-wall,
+.awf-house--golden {
+  box-shadow: 0 0 0 2px #f6c36b, 0 22px 60px rgba(246, 195, 107, 0.32);
+}
+.awf-house--golden .awf-window-frame {
+  border-color: #f6c36b !important;
+  box-shadow: inset 0 0 14px rgba(246, 195, 107, 0.35), 0 0 12px rgba(246, 195, 107, 0.25);
+}
+
+/* Paid Door Styles */
+.awf-window--style-gold .awf-window-frame {
+  border-color: #f6c36b;
+  box-shadow: 0 0 14px rgba(246, 195, 107, 0.55), inset 0 0 12px rgba(255, 224, 130, 0.45);
+}
+.awf-window--style-frost .awf-window-frame {
+  border-color: #a8e6ff;
+  box-shadow: 0 0 14px rgba(168, 230, 255, 0.55), inset 0 0 12px rgba(215, 245, 255, 0.45);
+}
+.awf-window--style-aurora .awf-window-frame {
+  border-color: #7ce8c5;
+  box-shadow: 0 0 16px rgba(124, 232, 197, 0.6), inset 0 0 14px rgba(155, 124, 255, 0.4);
+}
+.awf-window--style-deluxe .awf-window-frame {
+  border-color: #ff9ec4;
+  box-shadow: 0 0 18px rgba(255, 158, 196, 0.65), inset 0 0 14px rgba(255, 215, 128, 0.5);
+}
+
+/* Credits Pill & Pricing Page */
+.awf-credits-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(246, 195, 107, 0.16);
+  border: 1px solid rgba(246, 195, 107, 0.48);
+  color: #f6c36b;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.awf-credits-pill:hover {
+  background: rgba(246, 195, 107, 0.26);
+}
+.awf-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin: 24px 0 32px;
+}
+.awf-pricing-card {
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-soft);
+}
+.awf-pricing-card--featured {
+  border: 2px solid var(--paper-accent);
+  position: relative;
+}
+.awf-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.awf-price-main {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--paper-ink);
+}
+.awf-price-orig {
+  text-decoration: line-through;
+  color: var(--paper-ink-muted);
+  font-size: 0.95rem;
+}
+.awf-price-discount {
+  background: #fdf2dc;
+  color: #8e3b2e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.awf-note-photo {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin: 12px 0;
+  border: 1px solid var(--paper-border);
+}
+.awf-style-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.awf-style-option {
+  border: 1px solid var(--paper-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  background: var(--paper-surface);
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.awf-style-option.is-selected {
+  border-color: var(--paper-accent);
+  background: #fdf6ec;
+  box-shadow: 0 0 0 1px var(--paper-accent);
+}
+.awf-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.awf-peek-timer {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #241e1c;
+  color: #f6c36b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
 /* Derive each house's surfaces from its own four foundation colors. */
 :root,
 [data-theme] {

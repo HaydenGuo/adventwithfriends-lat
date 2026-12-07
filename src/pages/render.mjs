@@ -15,6 +15,7 @@ import { SHARE_ID_ALPHABET, SHARE_ID_LENGTH } from '../shared/constants.mjs';
 
 export const PAGES = [
   { path: '/', enPath: '/', kind: 'page', noindex: false, toolKey: 'awf-home', mode: 'home', locale: 'en', pageType: 'home' },
+  { path: '/pricing', enPath: '/pricing', kind: 'page', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'pricing' },
   { path: '/advent-calendar-messages', enPath: '/advent-calendar-messages', kind: 'page', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'messages' },
   { path: '/blog', enPath: '/blog', kind: 'blog', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'blog' },
   ...BLOG_POSTS.map((post) => ({
@@ -188,13 +189,15 @@ function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, enPath = ''
   const loc = localeCode !== DEFAULT_LOCALE_CODE ? LOCALE_BY_CODE[localeCode] : null;
   const homeHref = localeHomePath(localeCode);
   const messagesHref = localeMessagesPath(localeCode);
-  const blogHref = localePath(localeCode, '/blog');
+  const hasLocBlog = Boolean(loc && loc.blogPosts && loc.blogPosts.length > 0);
+  const blogHref = hasLocBlog ? localePath(localeCode, '/blog') : '/blog';
   const codeHref = localeCode !== DEFAULT_LOCALE_CODE ? `/code?lang=${encodeURIComponent(localeCode)}` : '/code';
   const nav = [
     { href: homeHref, label: loc ? loc.nav.create : 'Create a Calendar', isCta: true },
     { href: codeHref, label: loc ? loc.nav.enterCode : 'Enter Code' },
     { href: messagesHref, label: loc ? loc.nav.messages : 'Messages' },
     { href: blogHref, label: loc ? loc.nav.blog : 'Blog' },
+    { href: '/pricing', label: 'Credits & Pricing' },
   ];
   const links = nav
     .map((item) => {
@@ -215,6 +218,7 @@ function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, enPath = ''
         ${links}
       </nav>
       ${renderLanguageSwitcher(localeCode, enPath)}
+      <a href="/pricing" class="awf-credits-pill" data-gf-if-member hidden aria-label="Your credits balance">&#10052; <span data-gf-credits>0</span></a>
       <button type="button" class="awf-login-btn" data-awf-login="google" aria-haspopup="dialog">${escapeHtml(loc ? loc.nav.login : 'Log in')}</button>
     </div>
   </header>`;
@@ -224,10 +228,13 @@ function renderFooter(siteConfig, localeCode = DEFAULT_LOCALE_CODE, enPath = '')
   const loc = localeCode !== DEFAULT_LOCALE_CODE ? LOCALE_BY_CODE[localeCode] : null;
   const homeHref = localeHomePath(localeCode);
   const messagesHref = localeMessagesPath(localeCode);
-  const blogHref = localePath(localeCode, '/blog');
-  const helpHref = localePath(localeCode, '/blog/how-our-online-advent-calendar-works');
-  const privacyHref = localePath(localeCode, '/privacy-policy');
-  const termsHref = localePath(localeCode, '/terms');
+  const hasLocBlog = Boolean(loc && loc.blogPosts && loc.blogPosts.length > 0);
+  const blogHref = hasLocBlog ? localePath(localeCode, '/blog') : '/blog';
+  const helpHref = hasLocBlog
+    ? localePath(localeCode, '/blog/how-our-online-advent-calendar-works')
+    : '/blog/how-our-online-advent-calendar-works';
+  const privacyHref = loc && loc.legal ? localePath(localeCode, '/privacy-policy') : '/privacy-policy';
+  const termsHref = loc && loc.legal ? localePath(localeCode, '/terms') : '/terms';
   const langLinks = LOCALE_LIST.map((item) => {
     const href = enPath ? localePath(item.code, enPath) : localeHomePath(item.code);
     const active = item.code === localeCode;
@@ -576,6 +583,105 @@ function renderHomePage() {
     <p>The calendar owner can read a note once its date unlocks. A friend can review the notes written from their own browser. Other visitors can see which windows are filled, while the message contents stay private. Anyone with the share link can visit the house and fill available windows, so share it with the people you want to invite.</p>
     <h3>What if my friend only sent a code?</h3>
     <p>Go to <a href="/code">Enter Code</a> and type the 10-character code. Spaces, dashes, and letter case are handled automatically. If you need to restore your own calendar controls, use <a href="/recover">Owner Recovery</a> with both your calendar code and private recovery code. The <a href="/blog/how-our-online-advent-calendar-works">step-by-step guide</a> explains sharing, window dates, and recovery in more detail.</p>
+  </div>
+</section>`;
+}
+
+function renderPricingPage() {
+  return `<section class="paper-section" aria-labelledby="pricing-heading">
+  <div class="container">
+    <p class="awf-badge awf-badge-amber" style="display:inline-block;margin-bottom:10px;">Winter Credits &bull; One-Time Packs &bull; No Subscriptions</p>
+    <h1 id="pricing-heading">Credits &amp; Premium Keepsakes</h1>
+    <p class="awf-lead" style="max-width:680px;color:var(--paper-ink-muted);">Creating a 24-window winter house, sharing links, and leaving classic notes are always free. Use Winter Credits to unlock photo uploads, glowing window styles, Golden Calendars, and early peeks.</p>
+
+    <div class="awf-alert awf-alert-info" data-gf-if-paid hidden style="margin:16px 0;">Payment successful! Your credits have been added to your balance.</div>
+    <div class="awf-alert awf-alert-warn" data-gf-if-pending hidden style="margin:16px 0;">Your payment is still being confirmed. Credits will appear automatically once cleared.</div>
+
+    <div class="paper-card" style="margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+      <div>
+        <div data-gf-if-member hidden>
+          <strong>Your Balance:</strong> &#10052; <span data-gf-credits style="font-size:1.25rem;font-weight:700;">0</span> credits
+          <span style="color:var(--paper-ink-muted);font-size:0.9rem;margin-left:8px;">(Sign-up bonus &amp; daily check-in credits included)</span>
+        </div>
+        <div data-gf-if-guest>
+          <strong>Sign in with Google</strong> to get starter credits and claim your daily check-in bonus.
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="awf-btn awf-btn-secondary" data-gf-checkin data-gf-if-member hidden>Daily Check-in (+1 &#10052;)</button>
+        <button type="button" class="awf-btn awf-btn-primary" data-gf-login data-gf-if-guest>Sign in with Google</button>
+      </div>
+    </div>
+
+    <div class="awf-alert awf-alert-warn" data-gf-if-paused="pay" hidden style="margin:18px 0;">
+      <strong>Credit top-ups are opening soon.</strong> Paid checkout is temporarily paused while we finalize payment setup—in the meantime, sign in and check in daily to earn free Winter Credits!
+    </div>
+
+    <h2 style="margin-top:28px;">One-Time Credit Packs</h2>
+    <p style="color:var(--paper-ink-muted);">Credits never expire and nothing renews automatically.</p>
+
+    <div class="awf-pricing-grid">
+      <article class="awf-pricing-card">
+        <span class="awf-badge">Starter</span>
+        <h3>20 Winter Credits</h3>
+        <div class="awf-price-row">
+          <span class="awf-price-main" data-gf-price="credits-20">--</span>
+          <span class="awf-price-orig" data-gf-original-price="credits-20"></span>
+          <span class="awf-price-discount" data-gf-discount="credits-20"></span>
+        </div>
+        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Great for 4 photo notes or 4 Gold Foil window wraps.</p>
+        <div data-gf-if-open="pay">
+          <button type="button" class="awf-btn awf-btn-primary awf-btn-full" data-gf-buy="credits-20">Buy 20 Credits</button>
+        </div>
+        <div data-gf-if-paused="pay" hidden>
+          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Top-up Opening Soon</button>
+        </div>
+      </article>
+
+      <article class="awf-pricing-card awf-pricing-card--featured">
+        <span class="awf-badge awf-badge-amber">Most Popular</span>
+        <h3>45 Winter Credits</h3>
+        <div class="awf-price-row">
+          <span class="awf-price-main" data-gf-price="credits-45">--</span>
+          <span class="awf-price-orig" data-gf-original-price="credits-45"></span>
+          <span class="awf-price-discount" data-gf-discount="credits-45"></span>
+        </div>
+        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Upgrade a full Golden Calendar plus photo notes and Deluxe wraps.</p>
+        <div data-gf-if-open="pay">
+          <button type="button" class="awf-btn awf-btn-primary awf-btn-full" data-gf-buy="credits-45">Buy 45 Credits</button>
+        </div>
+        <div data-gf-if-paused="pay" hidden>
+          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Top-up Opening Soon</button>
+        </div>
+      </article>
+
+      <article class="awf-pricing-card">
+        <span class="awf-badge">Best Value</span>
+        <h3>100 Winter Credits</h3>
+        <div class="awf-price-row">
+          <span class="awf-price-main" data-gf-price="credits-100">--</span>
+          <span class="awf-price-orig" data-gf-original-price="credits-100"></span>
+          <span class="awf-price-discount" data-gf-discount="credits-100"></span>
+        </div>
+        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Enough for multiple friend houses, photo memories, and Golden upgrades.</p>
+        <div data-gf-if-open="pay">
+          <button type="button" class="awf-btn awf-btn-primary awf-btn-full" data-gf-buy="credits-100">Buy 100 Credits</button>
+        </div>
+        <div data-gf-if-paused="pay" hidden>
+          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Top-up Opening Soon</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="paper-card" style="margin-top:24px;">
+      <h2>What You Can Unlock With Credits</h2>
+      <ul style="line-height:1.8;padding-left:20px;margin-top:12px;">
+        <li><strong>Photo Upload on a Note (5 credits)</strong> &mdash; Attach a keepsake photo to your Advent window, revealed when the door opens.</li>
+        <li><strong>Glowing Window Styles (5 / 8 / 12 / 15 credits)</strong> &mdash; Wrap your note in Gold Foil (5), Frosted Crystal (8), Northern Lights (12), or Deluxe Keepsake (15). Paid styles also let you share a window that another friend already claimed.</li>
+        <li><strong>Peek at Tomorrow’s Door (3 credits)</strong> &mdash; Calendar owners can take a 15-second early peek at a filled future door.</li>
+        <li><strong>Golden Calendar Upgrade (15 credits)</strong> &mdash; Turn all 24 windows of a house into gilded gold foil all season long.</li>
+      </ul>
+    </div>
   </div>
 </section>`;
 }
@@ -1183,6 +1289,11 @@ export function renderAllPages({
         'Create a free online Advent calendar, share one link, and let friends leave surprise notes behind 24 doors.';
       hreflangLinks = homeHreflangLinks;
       bodyHtml = renderHomePage();
+    } else if (entry.path === '/pricing') {
+      title = 'Credits & Pricing | Advent With Friends';
+      description =
+        'One-time Winter Credit packs for photo uploads, glowing window styles, Golden Calendars, and early peeks. No subscriptions.';
+      bodyHtml = renderPricingPage();
     } else if (entry.path === '/advent-calendar-messages') {
       title = '24 Advent Calendar Messages for Friends';
       description =

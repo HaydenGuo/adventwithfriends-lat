@@ -12,7 +12,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const migrationSql =
   fs.readFileSync(path.join(root, 'migrations', '0001_init.sql'), 'utf8') +
   '\n' +
-  fs.readFileSync(path.join(root, 'migrations', '0002_member_accounts.sql'), 'utf8');
+  fs.readFileSync(path.join(root, 'migrations', '0002_member_accounts.sql'), 'utf8') +
+  '\n' +
+  fs.readFileSync(path.join(root, 'migrations', '0003_paid_and_viral_features.sql'), 'utf8');
 
 function createTestDb() {
   return createSqliteAdapter(':memory:', migrationSql);
@@ -908,6 +910,141 @@ test('10. Google account post-login lifecycle: sync, cross-device owner/writer, 
     const setCookies = logoutRes.res.headers.getSetCookie();
     assert.ok(setCookies.some((c) => c.startsWith('awf_owner=;') && c.includes('Max-Age=0')));
     assert.ok(setCookies.some((c) => c.startsWith('awf_writer=;') && c.includes('Max-Age=0')));
+  } finally {
+    db.close();
+  }
+});
+
+test('11. Phase 1 & 2: edit house, 6 themes, anonymous, profanity, paid photo/styles, shared door, golden & peek', async () => {
+  const db = createTestDb();
+  const samplePhoto = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==';
+  const engineMock = {
+    SITE_HOST: 'adventwithfriends.lat',
+    ENGINE: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        if (u.pathname === '/_auth/me') {
+          return new Response(
+            JSON.stringify({ logged_in: true, member: { id: 'm_pro', name: 'Pro User', email: 'pro@example.com' } }),
+            { status: 200, headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (u.pathname === '/_auth/credits/unlocked') {
+          const keys = (u.searchParams.get('keys') || '').split(',').filter(Boolean);
+          const out = {};
+          for (const k of keys) {
+            if (k.startsWith('valid:')) out[k] = { amount: 25, at: Date.now() };
+          }
+          return new Response(JSON.stringify(out), { status: 200, headers: { 'content-type': 'application/json' } });
+        }
+        return new Response('{}', { status: 404 });
+      },
+    },
+  };
+
+  try {
+    // 1) Create with new theme 'aurora'
+    const created = await apiCall(db, {
+      method: 'POST',
+      route: '/api/calendars',
+      body: { displayName: 'Elena', theme: 'aurora', timezone: 'UTC' },
+    });
+    assert.equal(created.res.status, 201);
+    const shareId = created.data.shareId;
+    const ownerCookie = getCookiePair(created.res, 'awf_owner');
+
+    // 2) Edit calendar post-creation
+    const edited = await apiCall(db, {
+      method: 'PATCH',
+      route: `/api/calendars/${shareId}`,
+      cookies: [ownerCookie],
+      body: { displayName: 'Elena Star', theme: 'royal', timezone: 'America/New_York' },
+    });
+    assert.equal(edited.res.status, 200);
+    assert.equal(edited.data.theme, 'royal');
+    assert.equal(edited.data.displayName, 'Elena Star');
+
+    // 3) Paid photo + style rejected with 402 when no creditKey
+    const unpaid = await apiCall(db, {
+      method: 'POST',
+      route: `/api/calendars/${shareId}/doors/5`,
+      body: { senderName: 'Bob', message: 'What a shit day turned great!', doorStyle: 'gold', photoData: samplePhoto },
+    });
+    assert.equal(unpaid.res.status, 402);
+    assert.equal(unpaid.data.requiredCredits, 10);
+
+    // 4) Paid photo + style + anonymous + profanity mask succeeds with valid creditKey
+    const paid = await apiCall(db, {
+      method: 'POST',
+      route: `/api/calendars/${shareId}/doors/5`,
+      cookies: ['gf_session=ok'],
+      envExtra: engineMock,
+      body: {
+        isAnonymous: true,
+        message: 'What a shit day turned great!',
+        doorStyle: 'gold',
+        photoData: samplePhoto,
+        creditKey: 'valid:door5',
+      },
+    });
+    assert.equal(paid.res.status, 201);
+    assert.equal(paid.data.hasPhoto, true);
+
+    // 5) Second friend shares same door #5 using paid style
+    const shared = await apiCall(db, {
+      method: 'POST',
+      route: `/api/calendars/${shareId}/doors/5`,
+      cookies: ['gf_session=ok'],
+      envExtra: engineMock,
+      body: {
+        senderName: 'Clara',
+        message: 'Joining door 5 too!',
+        doorStyle: 'aurora',
+        creditKey: 'valid:door5_shared',
+      },
+    });
+    assert.equal(shared.res.status, 201);
+    assert.equal(shared.data.shared, true);
+
+    // 6) Owner peeks locked door #5 on Dec 2 (3 credits)
+    const peek = await apiCall(db, {
+      method: 'POST',
+      route: `/api/calendars/${shareId}/doors/5/peek`,
+      cookies: [ownerCookie, 'gf_session=ok'],
+      now: new Date('2026-12-02T12:00:00Z'),
+      envExtra: engineMock,
+      body: { creditKey: 'valid:peek5' },
+    });
+    assert.equal(peek.res.status, 200);
+    assert.equal(peek.data.senderName, 'Anonymous');
+    assert.equal(peek.data.message, 'What a s**t day turned great!');
+    assert.equal(peek.data.photoData, samplePhoto);
+    assert.equal(peek.data.sharedNotes.length, 1);
+
+    // 7) Upgrade to Golden Calendar (15 credits)
+    const golden = await apiCall(db, {
+      method: 'POST',
+      route: `/api/calendars/${shareId}/golden`,
+      cookies: ['gf_session=ok'],
+      envExtra: engineMock,
+      body: { creditKey: 'valid:golden', giftedBy: 'Clara' },
+    });
+    assert.equal(golden.res.status, 200);
+    assert.equal(golden.data.isGolden, true);
+
+    // 8) Verify GET returns isGolden and unlocked photo/sharedNotes on Dec 6
+    const fetched = await apiCall(db, {
+      method: 'GET',
+      route: `/api/calendars/${shareId}`,
+      cookies: [ownerCookie],
+      now: new Date('2026-12-06T12:00:00Z'),
+    });
+    assert.equal(fetched.res.status, 200);
+    assert.equal(fetched.data.isGolden, true);
+    const door5 = fetched.data.doors.find((d) => d.day === 5);
+    assert.equal(door5.status, 'unlocked');
+    assert.equal(door5.photoData, samplePhoto);
+    assert.equal(door5.sharedNotes.length, 1);
   } finally {
     db.close();
   }

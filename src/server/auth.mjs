@@ -130,3 +130,46 @@ export async function resolveMember(request, env, options = {}) {
     return null;
   }
 }
+
+/**
+ * Verify that the signed-in GeFeiSites member has spent at least `minAmount`
+ * credits on `unlockKey` via `/_auth/credits/unlocked`.
+ */
+export async function verifyCreditUnlock(request, env, unlockKey, minAmount, options = {}) {
+  if (!unlockKey || typeof unlockKey !== 'string') return false;
+  if (!Number.isInteger(minAmount) || minAmount <= 0) return true;
+
+  if (typeof options?.verifyCreditUnlock === 'function') {
+    return Boolean(await options.verifyCreditUnlock(request, env, unlockKey, minAmount));
+  }
+
+  const cookieHeader = request?.headers?.get?.('cookie') || '';
+  if (!cookieHeader || !env?.ENGINE || typeof env.ENGINE.fetch !== 'function') {
+    return false;
+  }
+
+  try {
+    const reqUrl = new URL(request.url);
+    const targetHost = env.SITE_HOST || reqUrl.host;
+    const checkRes = await env.ENGINE.fetch(
+      new Request(
+        `https://${targetHost}/_auth/credits/unlocked?keys=${encodeURIComponent(unlockKey)}`,
+        {
+          method: 'GET',
+          headers: {
+            cookie: cookieHeader,
+            accept: 'application/json',
+          },
+          redirect: 'manual',
+        },
+      ),
+    );
+    if (!checkRes.ok) return false;
+    const data = await checkRes.json();
+    const record = data?.[unlockKey] || data?.unlocked?.[unlockKey];
+    if (!record || typeof record !== 'object') return false;
+    return Number(record.amount || 0) >= minAmount;
+  } catch {
+    return false;
+  }
+}

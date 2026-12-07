@@ -1,7 +1,7 @@
 export const SHARE_ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const SHARE_ID_LENGTH = 10;
 
-export const THEMES = ['brick', 'pine', 'frost'];
+export const THEMES = ['brick', 'pine', 'frost', 'aurora', 'royal', 'sugarplum'];
 export const DEFAULT_THEME = 'brick';
 
 export const THEME_META = {
@@ -32,7 +32,53 @@ export const THEME_META = {
     trim: '#E8EEF5',
     glow: '#F6C36B',
   },
+  aurora: {
+    key: 'aurora',
+    name: 'Aurora Night',
+    tagline: 'Midnight emerald aurora & gilded starlight trim',
+    sky: '#0D1B2A',
+    facade: '#1B3A4B',
+    trim: '#A8E6CF',
+    glow: '#7CE8C5',
+  },
+  royal: {
+    key: 'royal',
+    name: 'Royal Palace',
+    tagline: 'Velvet sapphire masonry & antique champagne gold',
+    sky: '#16142B',
+    facade: '#2C2654',
+    trim: '#F0D58C',
+    glow: '#FFD166',
+  },
+  sugarplum: {
+    key: 'sugarplum',
+    name: 'Sugar Plum',
+    tagline: 'Rose pearl facade & champagne lilac balconies',
+    sky: '#2B1B2E',
+    facade: '#6D3B5E',
+    trim: '#F7D9E3',
+    glow: '#FFC2D4',
+  },
 };
+
+export const DOOR_STYLES = {
+  classic: { key: 'classic', name: 'Classic Window', cost: 0 },
+  gold: { key: 'gold', name: 'Gold Foil', cost: 5 },
+  frost: { key: 'frost', name: 'Frosted Crystal', cost: 8 },
+  aurora: { key: 'aurora', name: 'Northern Lights', cost: 12 },
+  deluxe: { key: 'deluxe', name: 'Deluxe Keepsake', cost: 15 },
+};
+
+export const DOOR_STYLE_KEYS = Object.keys(DOOR_STYLES);
+
+export const CREDIT_COSTS = {
+  PHOTO_UPLOAD: 5,
+  GOLDEN_CALENDAR: 15,
+  PEEK_TOMORROW: 3,
+};
+
+export const MAX_PHOTO_DATA_BYTES = 260_000; // ~190KB compressed image as base64 data URL
+export const RECYCLE_BIN_DAYS = 30;
 
 export const MAX_DOORS = 24;
 export const MAX_DOORS_PER_WRITER = 3;
