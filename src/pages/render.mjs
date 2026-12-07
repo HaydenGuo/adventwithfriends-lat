@@ -197,7 +197,7 @@ function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, enPath = ''
     { href: codeHref, label: loc ? loc.nav.enterCode : 'Enter Code' },
     { href: messagesHref, label: loc ? loc.nav.messages : 'Messages' },
     { href: blogHref, label: loc ? loc.nav.blog : 'Blog' },
-    { href: '/pricing', label: 'Credits & Pricing' },
+    { href: '/pricing', label: 'Pricing' },
   ];
   const links = nav
     .map((item) => {
