@@ -173,6 +173,21 @@
   font-weight: 700;
   line-height: 1.2;
 }
+
+/* Unify top header nav controls height, pill radius, and vertical alignment */
+.site-header-inner .site-nav a,
+.site-header-inner .awf-lang-btn,
+.site-header-inner .awf-login-btn,
+.site-header-inner .awf-credits-cta,
+.site-header-inner .awf-bgm-btn {
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  line-height: 1;
+}
 .awf-pricing-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
