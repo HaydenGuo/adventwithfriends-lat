@@ -591,9 +591,9 @@ function renderHomePage() {
 function renderPricingPage() {
   return `<section class="paper-section" aria-labelledby="pricing-heading">
   <div class="container">
-    <p class="awf-badge awf-badge-amber" style="display:inline-block;margin-bottom:10px;">Winter Credits &bull; One-Time Packs &bull; No Subscriptions</p>
-    <h1 id="pricing-heading">Credits &amp; Premium Keepsakes</h1>
-    <p class="awf-lead" style="max-width:680px;color:var(--paper-ink-muted);">Creating a 24-window winter house, sharing links, and leaving classic notes are always free. Use Winter Credits to unlock photo uploads, glowing window styles, Golden Calendars, and early peeks.</p>
+    <p class="awf-badge awf-badge-amber" style="display:inline-block;margin-bottom:10px;">One-Time Payments in USD &bull; No Subscriptions &bull; Credits Never Expire</p>
+    <h1 id="pricing-heading">Simple, One-Time Pricing</h1>
+    <p class="awf-lead" style="max-width:720px;color:var(--paper-ink-muted);">Creating a 24-window winter house, switching among all 6 themes, sharing links or 10-character codes, leaving classic notes, and opening doors each day are <strong>100% free</strong>. Optional Winter Credits unlock keepsake photo uploads, glowing window wraps, Golden Calendars, and early peeks.</p>
 
     <div class="awf-alert awf-alert-info" data-gf-if-paid hidden style="margin:16px 0;">Payment successful! Your credits have been added to your balance.</div>
     <div class="awf-alert awf-alert-warn" data-gf-if-pending hidden style="margin:16px 0;">Your payment is still being confirmed. Credits will appear automatically once cleared.</div>
@@ -616,27 +616,27 @@ function renderPricingPage() {
     </div>
 
     <div class="awf-alert awf-alert-warn" data-gf-if-paused="pay" hidden style="margin:18px 0;">
-      <strong>Credit top-ups are opening soon.</strong> Paid checkout is temporarily paused while we finalize payment setup—in the meantime, sign in and check in daily to earn free Winter Credits!
+      <strong>Credit top-ups are not open yet.</strong> Paid checkout is currently paused while we finalize payment onboarding. In the meantime, sign in with Google and check in daily to earn free Winter Credits!
     </div>
 
     <h2 style="margin-top:28px;">One-Time Credit Packs</h2>
-    <p style="color:var(--paper-ink-muted);">Credits never expire and nothing renews automatically.</p>
+    <p style="color:var(--paper-ink-muted);">Pay once—nothing renews automatically, and unused credits never expire.</p>
 
     <div class="awf-pricing-grid">
       <article class="awf-pricing-card">
-        <span class="awf-badge">Starter</span>
+        <span class="awf-badge">Starter Pack</span>
         <h3>20 Winter Credits</h3>
         <div class="awf-price-row">
-          <span class="awf-price-main" data-gf-price="credits-20">--</span>
+          <span class="awf-price-main" data-gf-price="credits-20">$4.99</span>
           <span class="awf-price-orig" data-gf-original-price="credits-20"></span>
           <span class="awf-price-discount" data-gf-discount="credits-20"></span>
         </div>
-        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Great for 4 photo notes or 4 Gold Foil window wraps.</p>
+        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Enough for <strong>4 photo notes</strong> or <strong>4 Gold Foil</strong> glowing window wraps.</p>
         <div data-gf-if-open="pay">
           <button type="button" class="awf-btn awf-btn-primary awf-btn-full" data-gf-buy="credits-20">Buy 20 Credits</button>
         </div>
         <div data-gf-if-paused="pay" hidden>
-          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Top-up Opening Soon</button>
+          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Not Open Yet</button>
         </div>
       </article>
 
@@ -644,16 +644,16 @@ function renderPricingPage() {
         <span class="awf-badge awf-badge-amber">Most Popular</span>
         <h3>45 Winter Credits</h3>
         <div class="awf-price-row">
-          <span class="awf-price-main" data-gf-price="credits-45">--</span>
-          <span class="awf-price-orig" data-gf-original-price="credits-45"></span>
-          <span class="awf-price-discount" data-gf-discount="credits-45"></span>
+          <span class="awf-price-main" data-gf-price="credits-45">$9.99</span>
+          <span class="awf-price-orig" data-gf-original-price="credits-45">$11.99</span>
+          <span class="awf-price-discount" data-gf-discount="credits-45">-17%</span>
         </div>
-        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Upgrade a full Golden Calendar plus photo notes and Deluxe wraps.</p>
+        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Upgrade a full <strong>Golden Calendar</strong> plus photo notes, early peeks, and Frosted/Aurora wraps.</p>
         <div data-gf-if-open="pay">
           <button type="button" class="awf-btn awf-btn-primary awf-btn-full" data-gf-buy="credits-45">Buy 45 Credits</button>
         </div>
         <div data-gf-if-paused="pay" hidden>
-          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Top-up Opening Soon</button>
+          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Not Open Yet</button>
         </div>
       </article>
 
@@ -661,27 +661,68 @@ function renderPricingPage() {
         <span class="awf-badge">Best Value</span>
         <h3>100 Winter Credits</h3>
         <div class="awf-price-row">
-          <span class="awf-price-main" data-gf-price="credits-100">--</span>
-          <span class="awf-price-orig" data-gf-original-price="credits-100"></span>
-          <span class="awf-price-discount" data-gf-discount="credits-100"></span>
+          <span class="awf-price-main" data-gf-price="credits-100">$19.99</span>
+          <span class="awf-price-orig" data-gf-original-price="credits-100">$24.99</span>
+          <span class="awf-price-discount" data-gf-discount="credits-100">-20%</span>
         </div>
-        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Enough for multiple friend houses, photo memories, and Golden upgrades.</p>
+        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Enough for multiple friend houses, 20 photo memories, or Deluxe keepsake wraps all season.</p>
         <div data-gf-if-open="pay">
           <button type="button" class="awf-btn awf-btn-primary awf-btn-full" data-gf-buy="credits-100">Buy 100 Credits</button>
         </div>
         <div data-gf-if-paused="pay" hidden>
-          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Top-up Opening Soon</button>
+          <button type="button" class="awf-btn awf-btn-secondary awf-btn-full" disabled>Not Open Yet</button>
         </div>
       </article>
     </div>
 
     <div class="paper-card" style="margin-top:24px;">
-      <h2>What You Can Unlock With Credits</h2>
+      <h2>Per-Note Upgrades &amp; Special Gifts</h2>
+      <p style="color:var(--paper-ink-muted);margin-bottom:16px;">Every upgrade is unlocked using your Winter Credits—either earned for free via sign-up &amp; daily check-in, or topped up once checkout opens.</p>
+      <div class="awf-pricing-grid" style="margin:12px 0 0;">
+        <div class="awf-pricing-card" style="padding:18px;">
+          <strong>&#128247; Photo Upload on a Note</strong>
+          <span style="font-weight:700;color:var(--paper-accent);">5 Credits</span>
+          <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Attach a keepsake photo to your Advent window. Automatically optimized and revealed when the door opens.</p>
+        </div>
+        <div class="awf-pricing-card" style="padding:18px;">
+          <strong>&#10024; Gold Foil Window</strong>
+          <span style="font-weight:700;color:var(--paper-accent);">5 Credits &middot; ($2.99 value)</span>
+          <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Glowing gold foil frame &amp; unwrapping moment. Also lets you share a window already claimed by another friend.</p>
+        </div>
+        <div class="awf-pricing-card" style="padding:18px;">
+          <strong>&#10052; Frosted Crystal Window</strong>
+          <span style="font-weight:700;color:var(--paper-accent);">8 Credits &middot; ($4.99 value)</span>
+          <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Icy crystal shimmer frame that stands out on the house facade. Supports shared windows.</p>
+        </div>
+        <div class="awf-pricing-card" style="padding:18px;">
+          <strong>&#127756; Northern Lights Window</strong>
+          <span style="font-weight:700;color:var(--paper-accent);">12 Credits &middot; ($9.99 value)</span>
+          <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Aurora emerald-and-violet glowing glass for your most memorable December note.</p>
+        </div>
+        <div class="awf-pricing-card" style="padding:18px;">
+          <strong>&#127873; Deluxe Keepsake Window</strong>
+          <span style="font-weight:700;color:var(--paper-accent);">15 Credits &middot; ($19.99 value)</span>
+          <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Our signature rose-and-gold luxury keepsake frame for extra-special holiday surprises.</p>
+        </div>
+        <div class="awf-pricing-card" style="padding:18px;">
+          <strong>&#127968; Golden Calendar Upgrade</strong>
+          <span style="font-weight:700;color:var(--paper-accent);">15 Credits &middot; ($7.99 value)</span>
+          <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Turns all 24 windows of one winter house into gilded gold foil all season long.</p>
+        </div>
+        <div class="awf-pricing-card" style="padding:18px;">
+          <strong>&#128064; Peek at Tomorrow’s Door</strong>
+          <span style="font-weight:700;color:var(--paper-accent);">3 Credits</span>
+          <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Calendar owners can take a 15-second early sneak peek at any filled future window.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="paper-card" style="margin-top:24px;">
+      <h2>Pricing FAQ</h2>
       <ul style="line-height:1.8;padding-left:20px;margin-top:12px;">
-        <li><strong>Photo Upload on a Note (5 credits)</strong> &mdash; Attach a keepsake photo to your Advent window, revealed when the door opens.</li>
-        <li><strong>Glowing Window Styles (5 / 8 / 12 / 15 credits)</strong> &mdash; Wrap your note in Gold Foil (5), Frosted Crystal (8), Northern Lights (12), or Deluxe Keepsake (15). Paid styles also let you share a window that another friend already claimed.</li>
-        <li><strong>Peek at Tomorrow’s Door (3 credits)</strong> &mdash; Calendar owners can take a 15-second early peek at a filled future door.</li>
-        <li><strong>Golden Calendar Upgrade (15 credits)</strong> &mdash; Turn all 24 windows of a house into gilded gold foil all season long.</li>
+        <li><strong>Is there any subscription?</strong> No. All credit packs are one-time purchases in USD and never auto-renew.</li>
+        <li><strong>Can I use Advent With Friends completely for free?</strong> Yes! Creating houses, choosing from all 6 themes, sharing links or codes, leaving classic notes, and opening doors daily are always free.</li>
+        <li><strong>How do I get free credits right now?</strong> Sign in with Google to receive 3 starter credits, then click <em>Daily Check-in</em> once a day for +1 free credit.</li>
       </ul>
     </div>
   </div>
