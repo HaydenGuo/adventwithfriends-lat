@@ -597,11 +597,11 @@ function renderAccountPage() {
   return `<section class="paper-section" aria-labelledby="account-heading">
   <div class="container" style="max-width:860px;">
     <h1 id="account-heading">Your Account &amp; Credits</h1>
-    <p style="color:var(--paper-ink-muted);">Manage your Google sign-in profile, Winter Credits balance, daily check-in rewards, credit history, and purchase receipts.</p>
+    <p style="color:var(--paper-ink-muted);">Manage your Google sign-in profile, Winter Credits balance, credit history, and purchase receipts.</p>
 
     <div class="paper-card" data-gf-if-guest style="margin:20px 0;">
       <h2>Sign in to view your account</h2>
-      <p style="color:var(--paper-ink-muted);">Sign in with Google to receive <strong>3 starter credits</strong>, claim <strong>+1 daily check-in credit</strong>, sync your winter houses across devices, and view your credit history.</p>
+      <p style="color:var(--paper-ink-muted);">Sign in with Google to receive <strong>3 starter credits</strong>, sync your winter houses across devices, and view your credit history.</p>
       <button type="button" class="awf-btn awf-btn-primary" data-gf-login>Sign in with Google</button>
     </div>
 
@@ -629,7 +629,7 @@ function renderAccountPage() {
           </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="awf-btn awf-btn-primary" data-gf-checkin>Daily Check-in (+1 &#10052;)</button>
+          <a href="/pricing" class="awf-btn awf-btn-primary">View Credit Packs</a>
         </div>
       </div>
 
@@ -683,21 +683,20 @@ function renderPricingPage() {
       <div>
         <div data-gf-if-member hidden>
           <strong>Your Balance:</strong> &#10052; <span data-gf-credits style="font-size:1.25rem;font-weight:700;">0</span> credits
-          <span style="color:var(--paper-ink-muted);font-size:0.9rem;margin-left:8px;">(Sign-up bonus &amp; daily check-in credits included)</span>
+          <span style="color:var(--paper-ink-muted);font-size:0.9rem;margin-left:8px;">(Includes 3 free sign-up starter credits)</span>
         </div>
         <div data-gf-if-guest>
-          <strong style="font-size:1.05rem;">&#10052; Sign in first to claim your free Winter Credits!</strong>
-          <p style="margin:4px 0 0;color:var(--paper-ink-muted);font-size:0.92rem;">Log in with Google to receive <strong>3 starter credits</strong> plus <strong>+1 free credit</strong> every day you check in.</p>
+          <strong style="font-size:1.05rem;">&#10052; Sign in first to claim your 3 free Winter Credits!</strong>
+          <p style="margin:4px 0 0;color:var(--paper-ink-muted);font-size:0.92rem;">Log in with Google to receive <strong>3 starter credits</strong> to try keepsake upgrades.</p>
         </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="awf-btn awf-btn-secondary" data-gf-checkin data-gf-if-member hidden>Daily Check-in (+1 &#10052;)</button>
         <button type="button" class="awf-btn awf-btn-primary" data-gf-login data-gf-if-guest>Sign in with Google to Claim Credits</button>
       </div>
     </div>
 
     <div class="awf-alert awf-alert-warn" data-gf-if-paused="pay" hidden style="margin:18px 0;">
-      <strong>Credit top-ups are not open yet.</strong> Paid checkout is currently paused while we finalize payment onboarding. In the meantime, sign in with Google and check in daily to earn free Winter Credits!
+      <strong>Credit top-ups are not open yet.</strong> Paid checkout is currently paused while we finalize payment onboarding. In the meantime, sign in with Google to claim your 3 free starter Winter Credits!
     </div>
 
     <h2 style="margin-top:28px;">One-Time Credit Packs</h2>
@@ -758,7 +757,7 @@ function renderPricingPage() {
 
     <div class="paper-card" style="margin-top:24px;">
       <h2>What You Can Unlock With Credits</h2>
-      <p style="color:var(--paper-ink-muted);margin-bottom:16px;">Every upgrade is unlocked using your Winter Credits—either earned for free via sign-up &amp; daily check-in, or topped up once checkout opens.</p>
+      <p style="color:var(--paper-ink-muted);margin-bottom:16px;">Every upgrade is unlocked using your Winter Credits—either your 3 free sign-up starter credits, or topped up once checkout opens.</p>
       <div class="awf-pricing-grid" style="margin:12px 0 0;">
         <div class="awf-pricing-card" style="padding:18px;">
           <strong>&#128247; Photo Upload on a Note</strong>
@@ -806,8 +805,8 @@ function renderPricingPage() {
     <p>Advent With Friends is designed so anyone can create a 24-window December calendar, choose from all 6 house themes, share a link or 10-character code, leave classic notes, and open one door a day completely free. You never need a credit card or subscription to enjoy the full core experience.</p>
     <p>Optional <strong>Winter Credits</strong> let friends and calendar owners add extra keepsake touches—such as attaching a photo to a window, wrapping a note in glowing Gold Foil, Frosted Crystal, Northern Lights, or Deluxe Keepsake styles, upgrading an entire house to a Golden Calendar, or taking a 15-second early peek at tomorrow’s door.</p>
 
-    <h2>Earn Free Credits Before Checkout Opens</h2>
-    <p>Paid credit top-ups are currently paused while we finalize payment onboarding. In the meantime, every Google member receives <strong>3 free starter credits</strong> on sign-up and can claim <strong>+1 free credit every day</strong> via the Daily Check-in button above. Credits earned or purchased never expire.</p>
+    <h2>Free Starter Credits on Sign-Up</h2>
+    <p>Paid credit top-ups are currently paused while we finalize payment onboarding. Every new Google member receives <strong>3 free starter credits</strong> on sign-up. Credits earned or purchased never expire.</p>
 
     <h2>Sharing a Window That’s Already Taken</h2>
     <p>When a popular date (like Dec 1 or Dec 24) has already been claimed by another friend, you can still add your own surprise to that same window by choosing any glowing paid window style (starting at 5 credits). Both notes—and any attached photos—are revealed together when the calendar owner opens that window.</p>
@@ -820,7 +819,7 @@ function renderPricingPage() {
     <p>No. Purchased Winter Credits never expire and can be used across any calendar you create or contribute to.</p>
 
     <h3>Can I attach a photo to a note for free?</h3>
-    <p>Classic text notes (up to 200 characters + 12 window icons) are always free. Attaching a keepsake photo costs 5 Winter Credits, which you can unlock using free check-in credits or a one-time pack once checkout opens.</p>
+    <p>Classic text notes (up to 200 characters + 12 window icons) are always free. Attaching a keepsake photo costs 5 Winter Credits, which you can unlock with a one-time pack once checkout opens.</p>
   </div>
 </section>`;
 }
