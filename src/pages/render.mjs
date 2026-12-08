@@ -1434,7 +1434,7 @@ export function renderAllPages({
       bodyHtml = renderPricingPage();
     } else if (entry.path === '/account') {
       title = 'Account & Credits | Advent With Friends';
-      description = 'Manage your Advent With Friends account, Winter Credits balance, daily check-in, and order history.';
+      description = 'Manage your Advent With Friends account, Winter Credits balance, credit history, and order history.';
       bodyHtml = renderAccountPage();
     } else if (entry.path === '/refund') {
       title = 'Refund Policy | Advent With Friends';
