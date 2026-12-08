@@ -1,4 +1,5 @@
 import { DE_LOCALE } from './de.mjs';
+import { ES_LOCALE } from './es.mjs';
 import { FR_LOCALE } from './fr.mjs';
 import { IT_LOCALE } from './it.mjs';
 
@@ -18,6 +19,7 @@ export const LOCALE_LIST = [
   IT_LOCALE,
   FR_LOCALE,
   DE_LOCALE,
+  ES_LOCALE,
 ];
 
 export const NON_DEFAULT_LOCALES = LOCALE_LIST.filter((loc) => loc.code !== DEFAULT_LOCALE_CODE);

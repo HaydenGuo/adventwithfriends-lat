@@ -172,12 +172,14 @@
   var LANG_SUGGEST = {
     en: { name: 'English', prefix: '', allPages: true, text: 'This page is also available in English.', go: 'Switch to English', stay: 'Stay here' },
     it: { name: 'Italiano', prefix: '/it', allPages: true, text: 'Questa pagina è disponibile anche in italiano.', go: 'Passa all’italiano', stay: 'Resta qui' },
-    fr: { name: 'Français', prefix: '/fr', allPages: false, text: 'Cette page est aussi disponible en français.', go: 'Passer en français', stay: 'Rester ici' }
+    fr: { name: 'Français', prefix: '/fr', allPages: false, text: 'Cette page est aussi disponible en français.', go: 'Passer en français', stay: 'Rester ici' },
+    de: { name: 'Deutsch', prefix: '/de', allPages: false, text: 'Diese Seite ist auch auf Deutsch verfügbar.', go: 'Auf Deutsch wechseln', stay: 'Hier bleiben' },
+    es: { name: 'Español', prefix: '/es', allPages: false, text: 'Esta página también está disponible en español.', go: 'Cambiar a español', stay: 'Quedarme aquí' }
   };
 
   function initLanguageSuggestion() {
     var path = (window.location && window.location.pathname) || '/';
-    var m = /^\/(it|fr)(\/.*)?$/.exec(path);
+    var m = /^\/(it|fr|de|es)(\/.*)?$/.exec(path);
     var current = m ? m[1] : 'en';
     var rest = m ? (m[2] || '/') : path;
     if (!/^\/((advent-calendar-messages|blog(\/[a-z0-9-]+)?|privacy-policy|terms)\/?)?$/.test(rest)) return;
