@@ -63,7 +63,7 @@ const localizedPagesTotal = NON_DEFAULT_LOCALES.reduce(
 );
 
 test('all HTML files exist in dist with valid HTTP-ready structure', () => {
-  const expectedPages = 14 + localizedPagesTotal;
+  const expectedPages = 16 + localizedPagesTotal;
   assert.equal(PAGES.length, expectedPages);
   for (const page of PAGES) {
     const filePath = distHtmlPath(page.path);
@@ -99,7 +99,7 @@ test('home page matches exact Title, H1, and Meta Description', () => {
 
 test('public pages have self-referencing canonical and 1:1 sitemap.xml match', () => {
   const publicPages = PAGES.filter((p) => !p.noindex);
-  const expectedPublic = 11 + localizedPagesTotal;
+  const expectedPublic = 12 + localizedPagesTotal;
   assert.equal(publicPages.length, expectedPublic);
 
   const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
@@ -232,7 +232,7 @@ test('gefeisites migration export verifies payloadSha256, limits, tools, setting
     sha256(JSON.stringify({ pages, tools, theme, redirects, resources: manifest.resources, settings, runtime })),
     manifest.payloadSha256,
   );
-  const expectedPagesCount = 14 + localizedPagesTotal;
+  const expectedPagesCount = 16 + localizedPagesTotal;
   const expectedToolKeys = [
     'awf-home',
     ...NON_DEFAULT_LOCALES.map((loc) => `awf-home-${loc.code}`),

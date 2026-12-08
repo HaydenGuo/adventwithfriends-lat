@@ -1378,6 +1378,48 @@
 
     window.__awfOpenAccountModal = openLoginModal;
 
+    // Populate /account page credit history & order history via GeFeiSites GF API
+    function hydrateAccountPageLists() {
+      var creditsBox = document.getElementById('awf-account-credits-list');
+      var ordersBox = document.getElementById('awf-account-orders-list');
+      if (!creditsBox && !ordersBox) return;
+      if (!window.GF) return;
+      if (creditsBox && typeof window.GF.credits === 'function') {
+        window.GF.credits().then(function (rows) {
+          if (!Array.isArray(rows) || rows.length === 0) {
+            creditsBox.textContent = 'No credit transactions yet.';
+            return;
+          }
+          creditsBox.innerHTML = rows.slice(0, 30).map(function (r) {
+            var sign = Number(r.delta) > 0 ? '+' : '';
+            var when = r.at ? new Date(r.at).toLocaleString() : '';
+            return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--paper-border);"><span>' +
+              String(r.label || 'Credits').replace(/</g, '&lt;') + '</span><span><strong>' + sign + r.delta + ' &#10052;</strong> <small style="color:var(--paper-ink-muted);margin-left:6px;">' + when + '</small></span></div>';
+          }).join('');
+        }).catch(function () {
+          creditsBox.textContent = 'Sign in to view your credit history.';
+        });
+      }
+      if (ordersBox && typeof window.GF.orders === 'function') {
+        window.GF.orders().then(function (rows) {
+          if (!Array.isArray(rows) || rows.length === 0) {
+            ordersBox.textContent = 'No orders yet.';
+            return;
+          }
+          ordersBox.innerHTML = rows.slice(0, 30).map(function (o) {
+            var when = o.created_at ? new Date(o.created_at).toLocaleString() : '';
+            return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--paper-border);"><span><strong>' +
+              String(o.name || o.product || 'Order').replace(/</g, '&lt;') + '</strong> (' + String(o.id || '') + ')</span><span>' +
+              String(o.amount_text || '') + ' &middot; ' + String(o.status || '') + ' <small style="color:var(--paper-ink-muted);margin-left:6px;">' + when + '</small></span></div>';
+          }).join('');
+        }).catch(function () {
+          ordersBox.textContent = 'Sign in to view your orders.';
+        });
+      }
+    }
+    document.addEventListener('gf:me', hydrateAccountPageLists);
+    setTimeout(hydrateAccountPageLists, 600);
+
     document.addEventListener('click', function (e) {
       var trigger = e.target && e.target.closest ? e.target.closest('[data-awf-login]') : null;
       if (!trigger) return;

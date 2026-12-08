@@ -16,6 +16,8 @@ import { SHARE_ID_ALPHABET, SHARE_ID_LENGTH } from '../shared/constants.mjs';
 export const PAGES = [
   { path: '/', enPath: '/', kind: 'page', noindex: false, toolKey: 'awf-home', mode: 'home', locale: 'en', pageType: 'home' },
   { path: '/pricing', enPath: '/pricing', kind: 'page', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'pricing' },
+  { path: '/account', enPath: '/account', kind: 'page', noindex: true, toolKey: '', mode: '', locale: 'en', pageType: 'account' },
+  { path: '/refund', enPath: '/refund', kind: 'legal', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'refund' },
   { path: '/advent-calendar-messages', enPath: '/advent-calendar-messages', kind: 'page', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'messages' },
   { path: '/blog', enPath: '/blog', kind: 'blog', noindex: false, toolKey: '', mode: '', locale: 'en', pageType: 'blog' },
   ...BLOG_POSTS.map((post) => ({
@@ -219,7 +221,8 @@ function renderHeader(currentPath, localeCode = DEFAULT_LOCALE_CODE, enPath = ''
       </nav>
       ${renderLanguageSwitcher(localeCode, enPath)}
       <button type="button" class="awf-credits-cta" data-gf-login data-gf-if-guest aria-label="Sign in to claim free credits">&#10052; Sign in for 3 Free Credits</button>
-      <button type="button" class="awf-login-btn" data-awf-login="google" data-gf-if-member hidden aria-haspopup="dialog"><span data-awf-login-label>Account</span><span class="awf-account-credits-badge">&#10052; <span data-gf-credits>0</span></span></button>
+      <a href="/account" class="awf-login-btn" data-gf-if-member hidden aria-label="Your Account and credits"><span data-awf-login-label>Account</span><span class="awf-account-credits-badge">&#10052; <span data-gf-credits>0</span></span></a>
+      <button type="button" class="awf-login-btn" data-gf-logout data-gf-if-member hidden>Log out</button>
     </div>
   </header>`;
 }
@@ -254,6 +257,9 @@ function renderFooter(siteConfig, localeCode = DEFAULT_LOCALE_CODE, enPath = '')
         <a href="${messagesHref}">${escapeHtml(loc ? loc.footer.messages : 'Messages')}</a>
         <a href="${helpHref}">${escapeHtml(loc ? loc.footer.help : 'Help')}</a>
         <a href="${blogHref}">${escapeHtml(loc ? loc.footer.blog : 'Blog')}</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/account">Account</a>
+        <a href="/refund">Refund Policy</a>
         <a href="${privacyHref}">${escapeHtml(loc ? loc.footer.privacy : 'Privacy Policy')}</a>
         <a href="${termsHref}">${escapeHtml(loc ? loc.footer.terms : 'Terms of Service')}</a>
       </nav>
@@ -587,6 +593,82 @@ function renderHomePage() {
 </section>`;
 }
 
+function renderAccountPage() {
+  return `<section class="paper-section" aria-labelledby="account-heading">
+  <div class="container" style="max-width:860px;">
+    <h1 id="account-heading">Your Account &amp; Credits</h1>
+    <p style="color:var(--paper-ink-muted);">Manage your Google sign-in profile, Winter Credits balance, daily check-in rewards, credit history, and purchase receipts.</p>
+
+    <div class="paper-card" data-gf-if-guest style="margin:20px 0;">
+      <h2>Sign in to view your account</h2>
+      <p style="color:var(--paper-ink-muted);">Sign in with Google to receive <strong>3 starter credits</strong>, claim <strong>+1 daily check-in credit</strong>, sync your winter houses across devices, and view your credit history.</p>
+      <button type="button" class="awf-btn awf-btn-primary" data-gf-login>Sign in with Google</button>
+    </div>
+
+    <div data-gf-if-member hidden>
+      <div class="paper-card" style="margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img data-gf-member-avatar alt="" width="48" height="48" style="border-radius:999px;object-fit:cover;background:#f3e8d8;">
+          <div>
+            <strong data-gf-member-name style="display:block;font-size:1.05rem;">Member</strong>
+            <span data-gf-member-email style="color:var(--paper-ink-muted);font-size:0.9rem;"></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <a href="/pricing" class="awf-btn awf-btn-secondary awf-btn-sm">View Pricing</a>
+          <button type="button" class="awf-btn awf-btn-secondary awf-btn-sm" data-gf-logout>Log out</button>
+        </div>
+      </div>
+
+      <div class="paper-card" style="margin:20px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div>
+          <span style="display:block;font-size:0.86rem;color:var(--paper-ink-muted);">Current Balance</span>
+          <strong style="font-size:1.7rem;">&#10052; <span data-gf-credits>0</span> Winter Credits</strong>
+          <div style="font-size:0.84rem;color:var(--paper-ink-muted);margin-top:4px;">
+            Bonus: <span data-gf-credits="gift">0</span> &middot; Purchased: <span data-gf-credits="paid">0</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="awf-btn awf-btn-primary" data-gf-checkin>Daily Check-in (+1 &#10052;)</button>
+        </div>
+      </div>
+
+      <div class="paper-card" style="margin:20px 0;">
+        <h2>Credit History</h2>
+        <div id="awf-account-credits-list" style="margin-top:12px;color:var(--paper-ink-muted);font-size:0.92rem;">Loading credit history…</div>
+      </div>
+
+      <div class="paper-card" style="margin:20px 0;">
+        <h2>Order History</h2>
+        <div id="awf-account-orders-list" style="margin-top:12px;color:var(--paper-ink-muted);font-size:0.92rem;">Loading orders…</div>
+      </div>
+
+      <div class="paper-card" style="margin:20px 0;border-color:#e8c5c5;">
+        <h2>Delete Account</h2>
+        <p style="color:var(--paper-ink-muted);font-size:0.92rem;">To permanently delete your account, linked Google profile, and associated credit records, please email <a href="mailto:contact@adventwithfriends.lat?subject=Account%20Deletion%20Request">contact@adventwithfriends.lat</a> from your signed-in email address. We process deletion requests within 7 business days.</p>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+function renderRefundPage() {
+  return `<section class="paper-section" aria-labelledby="refund-heading">
+  <div class="container prose">
+    <h1 id="refund-heading">Refund Policy</h1>
+    <p>Effective date: December 8, 2026</p>
+    <h2>1. One-Time Credit Packs</h2>
+    <p>Advent With Friends sells optional one-time Winter Credit packs in USD. There are no recurring subscriptions and nothing renews automatically. Unused purchased credits never expire.</p>
+    <h2>2. Eligibility for Refunds</h2>
+    <p>If you purchased a Winter Credit pack by mistake or experienced a technical issue where credits were not delivered, you may request a refund within <strong>14 days</strong> of purchase for any unused credits.</p>
+    <h2>3. How Refunds Affect Credits</h2>
+    <p>When a full or partial refund is issued, the corresponding credits from that order are deducted proportionally from your account balance.</p>
+    <h2>4. How to Request a Refund</h2>
+    <p>Email <a href="mailto:contact@adventwithfriends.lat?subject=Refund%20Request">contact@adventwithfriends.lat</a> with your order ID (shown on your <a href="/account">Account</a> page or payment receipt) and the email address used at checkout. Approved refunds are returned to your original payment method within 5&ndash;10 business days depending on your card issuer or payment provider.</p>
+  </div>
+</section>`;
+}
+
 function renderPricingPage() {
   return `<section class="paper-section" aria-labelledby="pricing-heading">
   <div class="container">
@@ -626,7 +708,7 @@ function renderPricingPage() {
         <span class="awf-badge">Starter Pack</span>
         <h3>20 Winter Credits</h3>
         <div class="awf-price-row">
-          <span class="awf-price-main" data-gf-price="credits-20">$4.99</span>
+          <span class="awf-price-main" data-gf-price="credits-20"></span>
           <span class="awf-price-orig" data-gf-original-price="credits-20"></span>
           <span class="awf-price-discount" data-gf-discount="credits-20"></span>
         </div>
@@ -643,9 +725,9 @@ function renderPricingPage() {
         <span class="awf-badge awf-badge-amber">Most Popular</span>
         <h3>45 Winter Credits</h3>
         <div class="awf-price-row">
-          <span class="awf-price-main" data-gf-price="credits-45">$9.99</span>
-          <span class="awf-price-orig" data-gf-original-price="credits-45">$11.99</span>
-          <span class="awf-price-discount" data-gf-discount="credits-45">-17%</span>
+          <span class="awf-price-main" data-gf-price="credits-45"></span>
+          <span class="awf-price-orig" data-gf-original-price="credits-45"></span>
+          <span class="awf-price-discount" data-gf-discount="credits-45"></span>
         </div>
         <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Upgrade a full <strong>Golden Calendar</strong> plus photo notes, early peeks, and Frosted/Aurora wraps.</p>
         <div data-gf-if-open="pay">
@@ -660,9 +742,9 @@ function renderPricingPage() {
         <span class="awf-badge">Best Value</span>
         <h3>100 Winter Credits</h3>
         <div class="awf-price-row">
-          <span class="awf-price-main" data-gf-price="credits-100">$19.99</span>
-          <span class="awf-price-orig" data-gf-original-price="credits-100">$24.99</span>
-          <span class="awf-price-discount" data-gf-discount="credits-100">-20%</span>
+          <span class="awf-price-main" data-gf-price="credits-100"></span>
+          <span class="awf-price-orig" data-gf-original-price="credits-100"></span>
+          <span class="awf-price-discount" data-gf-discount="credits-100"></span>
         </div>
         <p style="color:var(--paper-ink-muted);font-size:0.92rem;">Enough for multiple friend houses, 20 photo memories, or Deluxe keepsake wraps all season.</p>
         <div data-gf-if-open="pay">
@@ -675,7 +757,7 @@ function renderPricingPage() {
     </div>
 
     <div class="paper-card" style="margin-top:24px;">
-      <h2>Per-Note Upgrades &amp; Special Gifts</h2>
+      <h2>What You Can Unlock With Credits</h2>
       <p style="color:var(--paper-ink-muted);margin-bottom:16px;">Every upgrade is unlocked using your Winter Credits—either earned for free via sign-up &amp; daily check-in, or topped up once checkout opens.</p>
       <div class="awf-pricing-grid" style="margin:12px 0 0;">
         <div class="awf-pricing-card" style="padding:18px;">
@@ -685,27 +767,27 @@ function renderPricingPage() {
         </div>
         <div class="awf-pricing-card" style="padding:18px;">
           <strong>&#10024; Gold Foil Window</strong>
-          <span style="font-weight:700;color:var(--paper-accent);">5 Credits &middot; ($2.99 value)</span>
+          <span style="font-weight:700;color:var(--paper-accent);">5 Credits</span>
           <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Glowing gold foil frame &amp; unwrapping moment. Also lets you share a window already claimed by another friend.</p>
         </div>
         <div class="awf-pricing-card" style="padding:18px;">
           <strong>&#10052; Frosted Crystal Window</strong>
-          <span style="font-weight:700;color:var(--paper-accent);">8 Credits &middot; ($4.99 value)</span>
+          <span style="font-weight:700;color:var(--paper-accent);">8 Credits</span>
           <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Icy crystal shimmer frame that stands out on the house facade. Supports shared windows.</p>
         </div>
         <div class="awf-pricing-card" style="padding:18px;">
           <strong>&#127756; Northern Lights Window</strong>
-          <span style="font-weight:700;color:var(--paper-accent);">12 Credits &middot; ($9.99 value)</span>
+          <span style="font-weight:700;color:var(--paper-accent);">12 Credits</span>
           <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Aurora emerald-and-violet glowing glass for your most memorable December note.</p>
         </div>
         <div class="awf-pricing-card" style="padding:18px;">
           <strong>&#127873; Deluxe Keepsake Window</strong>
-          <span style="font-weight:700;color:var(--paper-accent);">15 Credits &middot; ($19.99 value)</span>
+          <span style="font-weight:700;color:var(--paper-accent);">15 Credits</span>
           <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Our signature rose-and-gold luxury keepsake frame for extra-special holiday surprises.</p>
         </div>
         <div class="awf-pricing-card" style="padding:18px;">
           <strong>&#127968; Golden Calendar Upgrade</strong>
-          <span style="font-weight:700;color:var(--paper-accent);">15 Credits &middot; ($7.99 value)</span>
+          <span style="font-weight:700;color:var(--paper-accent);">15 Credits</span>
           <p style="margin:0;font-size:0.88rem;color:var(--paper-ink-muted);">Turns all 24 windows of one winter house into gilded gold foil all season long.</p>
         </div>
         <div class="awf-pricing-card" style="padding:18px;">
@@ -732,7 +814,7 @@ function renderPricingPage() {
 
     <h2>Pricing FAQ</h2>
     <h3>Is there any subscription or recurring charge?</h3>
-    <p>No. Every credit pack ($4.99, $9.99, or $19.99 USD) is a one-time purchase. Nothing ever renews automatically.</p>
+    <p>No. Every credit pack is a one-time purchase. Nothing ever renews automatically.</p>
 
     <h3>Do unused Winter Credits expire?</h3>
     <p>No. Purchased Winter Credits never expire and can be used across any calendar you create or contribute to.</p>
@@ -920,11 +1002,11 @@ function renderPrivacyPage() {
         <li><strong>Usage analytics:</strong> PVUV and Google Analytics measure page views and interactions, including browser, device, and referral information. Google Analytics may use cookies to distinguish visits. Essential technical logs also help prevent spam and abuse.</li>
       </ul>
 
-      <h2>2. Information We Do Not Collect</h2>
+      <h2>2. Google Sign-In &amp; Payment Processing</h2>
       <ul>
-        <li>You can use a display name and create or fill a calendar without an email address, password, or social login.</li>
-        <li>We collect zero billing, card, or financial details because the service is completely free.</li>
-        <li>We do not sell personal data or share notes with third-party ad networks or data brokers.</li>
+        <li><strong>Optional Google Sign-In</strong>: You can create or fill a calendar without signing in. If you choose to sign in with Google, we store your Google account ID, display name, email address, and profile avatar to sync your calendars, track your Winter Credits balance, and show your credit and order history on <a href="/account">/account</a>.</li>
+        <li><strong>Payments</strong>: Optional one-time Winter Credit purchases are processed securely by our configured third-party payment processor (such as Stripe or other enabled checkout providers). Advent With Friends never sees or stores your full payment card number or CVV; we only store order IDs, payment status, and credit ledger entries.</li>
+        <li>We do not sell personal data or share your notes with third-party data brokers.</li>
       </ul>
 
       <h2>3. Note Privacy &amp; Deletion Controls</h2>
@@ -948,8 +1030,8 @@ function renderTermsPage() {
 
       <p>By creating, viewing, or contributing to a calendar on Advent With Friends (<code>adventwithfriends.lat</code>), you agree to these simple terms.</p>
 
-      <h2>1. 100% Free Service</h2>
-      <p>Advent With Friends is offered completely free of charge, with no subscriptions, paid tiers, or hidden upgrades. Features are provided on an “as-is” and “as-available” basis.</p>
+      <h2>1. Free Core Service &amp; Optional One-Time Credits</h2>
+      <p>Creating a 24-window calendar, sharing links or codes, leaving classic notes, and opening doors daily are free. Optional one-time Winter Credit packs are available on <a href="/pricing">/pricing</a> for keepsake upgrades (photo uploads, glowing window styles, Golden Calendars, and early peeks). There are no recurring subscriptions; see our <a href="/refund">Refund Policy</a> for refund eligibility. Features are provided on an “as-is” and “as-available” basis.</p>
 
       <h2>2. Content Guidelines</h2>
       <p>You are responsible for the calendar titles, sender names, and notes you submit. You agree not to post:</p>
@@ -1347,10 +1429,18 @@ export function renderAllPages({
       hreflangLinks = homeHreflangLinks;
       bodyHtml = renderHomePage();
     } else if (entry.path === '/pricing') {
-      title = 'Credits & Pricing | Advent With Friends';
+      title = 'Pricing | Advent With Friends';
       description =
         'One-time Winter Credit packs for photo uploads, glowing window styles, Golden Calendars, and early peeks. No subscriptions.';
       bodyHtml = renderPricingPage();
+    } else if (entry.path === '/account') {
+      title = 'Account & Credits | Advent With Friends';
+      description = 'Manage your Advent With Friends account, Winter Credits balance, daily check-in, and order history.';
+      bodyHtml = renderAccountPage();
+    } else if (entry.path === '/refund') {
+      title = 'Refund Policy | Advent With Friends';
+      description = 'Refund policy for one-time Winter Credit packs on Advent With Friends.';
+      bodyHtml = renderRefundPage();
     } else if (entry.path === '/advent-calendar-messages') {
       title = '24 Advent Calendar Messages for Friends';
       description =
