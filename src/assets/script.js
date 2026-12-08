@@ -1378,7 +1378,7 @@
 
     window.__awfOpenAccountModal = openLoginModal;
 
-    // Populate /account page credit history & order history via GeFeiSites GF API
+    // Populate /account page credit history & order history via GF API
     function hydrateAccountPageLists() {
       var creditsBox = document.getElementById('awf-account-credits-list');
       var ordersBox = document.getElementById('awf-account-orders-list');
